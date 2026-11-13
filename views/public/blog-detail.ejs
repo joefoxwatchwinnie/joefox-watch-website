@@ -1,0 +1,107 @@
+<main>
+  <section class="page-hero">
+    <div class="wrap">
+      <div class="eyebrow">Blog</div>
+      <h1><%= post.title %></h1>
+      <div class="blog-hero-meta">
+        <span><%= new Date(post.created_at).toISOString().slice(0,10) %></span>
+        <span>·</span>
+        <span><%= post.author %></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="blog-article-section">
+    <div class="wrap">
+      <div class="blog-article-wrap">
+        <% if (post.image) { %>
+        <div class="blog-article-img reveal">
+          <img src="<%= post.image %>" alt="<%= post.title %>">
+        </div>
+        <% } %>
+        <article class="blog-article reveal">
+          <% if (post.excerpt) { %><p class="blog-excerpt"><%= post.excerpt %></p><% } %>
+          <% const paras = String(post.content||'').split(/\n\s*\n/).filter(s=>s.trim()); %>
+          <% paras.forEach(blk => { %>
+            <% if (/^<[a-z]/i.test(blk.trim())) { %><%- blk %><% } else { %><p><%= blk.trim() %></p><% } %>
+          <% }) %>
+        </article>
+
+        <div class="blog-cta reveal">
+          <p>Interested in our watches? Get factory-direct pricing and OEM support.</p>
+          <div class="blog-cta-actions">
+            <a href="/products" class="btn">Browse Catalog</a>
+            <a href="https://wa.me/<%= settings.whatsapp.replace(/\D/g,'') %>" target="_blank" rel="noopener" class="btn btn-outline" style="border-color:var(--ink);">Chat on WhatsApp</a>
+          </div>
+        </div>
+
+        <% if (recent.length) { %>
+        <div class="blog-recent reveal">
+          <h3>Recent Articles</h3>
+          <div class="blog-recent-grid">
+            <% recent.forEach(rp => { %>
+            <a href="/blog/<%= rp.slug %>" class="blog-recent-card">
+              <span class="blog-recent-title"><%= rp.title %></span>
+              <span class="blog-recent-date"><%= new Date(rp.created_at).toISOString().slice(0,10) %></span>
+            </a>
+            <% }) %>
+          </div>
+        </div>
+        <% } %>
+
+        <div class="blog-back"><a href="/blog">← Back to Blog</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": <%- JSON.stringify(post.title) %>,
+  "description": <%- JSON.stringify(post.excerpt || '') %>,
+  "author": { "@type": "Organization", "name": "JOEFOX Watch Factory" },
+  "publisher": { "@type": "Organization", "name": "JOEFOX" },
+  "datePublished": "<%= new Date(post.created_at).toISOString() %>"
+}
+</script>
+
+<style>
+  .page-hero{background:var(--ink);color:#fff;padding:130px 0 64px;}
+  .page-hero .eyebrow{color:rgba(255,255,255,.6);}
+  .page-hero h1{font-size:clamp(1.7rem,4vw,2.7rem);font-weight:700;letter-spacing:-.02em;line-height:1.18;max-width:900px;}
+  .blog-hero-meta{display:flex;gap:10px;color:rgba(255,255,255,.75);font-size:.85rem;margin-top:12px;}
+  .blog-article-section{padding:70px 0;}
+  .blog-article-wrap{max-width:820px;margin:0 auto;}
+  .blog-article-img{border-radius:var(--radius);overflow:hidden;margin-bottom:34px;border:1px solid var(--gray-300);}
+  .blog-article-img img{width:100%;display:block;}
+  .blog-excerpt{font-size:1.08rem;color:var(--gray-700);border-left:3px solid var(--ink);padding-left:18px;margin-bottom:26px;line-height:1.7;}
+  .blog-article p{font-size:.98rem;line-height:1.85;color:var(--gray-700);margin-bottom:20px;}
+  .blog-article h2{font-size:1.3rem;font-weight:700;margin:34px 0 16px;color:var(--ink);}
+  .blog-article h3{font-size:1.12rem;font-weight:700;margin:28px 0 14px;color:var(--ink);}
+  .blog-article ul,.blog-article ol{margin:0 0 20px 24px;color:var(--gray-700);line-height:1.8;}
+  .blog-article img{max-width:100%;border-radius:var(--radius);}
+  .blog-article figure{margin:28px 0;border:1px solid var(--gray-300);border-radius:var(--radius);overflow:hidden;background:var(--gray-100);}
+  .blog-article figure img{width:100%;display:block;border-radius:0;}
+  .blog-article figcaption{font-size:.8rem;color:var(--gray-500);padding:10px 14px;background:#fff;border-top:1px solid var(--gray-300);}
+  .blog-article blockquote{margin:24px 0;padding:16px 22px;border-left:3px solid var(--ink);background:var(--gray-100);color:var(--gray-700);font-size:.96rem;line-height:1.8;}
+  .blog-article table{width:100%;border-collapse:collapse;margin:22px 0;font-size:.9rem;}
+  .blog-article th,.blog-article td{padding:10px 12px;border-bottom:1px solid var(--gray-300);text-align:left;}
+  .blog-article th{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--gray-500);}
+  .blog-article strong{color:var(--ink);}
+  .blog-cta{background:var(--gray-100);border:1px solid var(--gray-300);border-radius:var(--radius);padding:30px;margin:40px 0;text-align:center;}
+  .blog-cta p{margin-bottom:18px;font-weight:600;color:var(--ink);}
+  .blog-cta-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+  .blog-recent{margin-top:46px;}
+  .blog-recent h3{font-size:1.15rem;font-weight:700;margin-bottom:18px;}
+  .blog-recent-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .blog-recent-card{background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:8px;transition:.3s var(--ease);}
+  .blog-recent-card:hover{border-color:var(--ink);transform:translateY(-3px);}
+  .blog-recent-title{font-weight:600;font-size:.92rem;line-height:1.45;color:var(--ink);}
+  .blog-recent-date{font-size:.75rem;color:var(--gray-500);}
+  .blog-back{margin-top:40px;}
+  .blog-back a{color:var(--gray-600);font-size:.9rem;}
+  .blog-back a:hover{color:var(--ink);}
+  @media(max-width:768px){.blog-recent-grid{grid-template-columns:1fr;}}
+</style>

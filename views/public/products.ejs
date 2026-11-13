@@ -17,10 +17,10 @@
         </select>
         <select name="category" onchange="document.getElementById('filterForm').submit()">
           <option value="">All Categories</option>
-          <option value="student" <%= filters.category==='student'?'selected':'' %>>Student Watches (学生表)</option>
-          <option value="steel-business" <%= filters.category==='steel-business'?'selected':'' %>>Steel Band · Business (钢带·商务)</option>
-          <option value="steel-casual" <%= filters.category==='steel-casual'?'selected':'' %>>Steel Band · Casual (钢带·休闲)</option>
-          <option value="sport" <%= filters.category==='sport'?'selected':'' %>>Sport Watches (运动表)</option>
+          <option value="student" <%= filters.category==='student'?'selected':'' %>>Student Watches</option>
+          <option value="steel-business" <%= filters.category==='steel-business'?'selected':'' %>>Steel Band · Business</option>
+          <option value="steel-casual" <%= filters.category==='steel-casual'?'selected':'' %>>Steel Band · Casual</option>
+          <option value="sport" <%= filters.category==='sport'?'selected':'' %>>Sport Watches</option>
         </select>
         <select name="movement" onchange="document.getElementById('filterForm').submit()">
           <option value="">All Movements</option>
@@ -40,6 +40,7 @@
           <div class="pc-img">
             <img src="<%= p.image %>" alt="<%= p.model %> <%= p.name %>" loading="lazy" onerror="this.src='/assets/placeholders/product.svg'">
             <% if (p.colors) { %><span class="pc-colors"><%= p.colors %> colors</span><% } %>
+            <%- include('_card_colors', { p }) %>
           </div>
           <div class="pc-body">
             <div class="pc-model"><%= p.model %></div>

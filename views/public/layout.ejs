@@ -72,12 +72,15 @@
     .nav-menu > a, .nav-drop-label{font-size:.88rem;font-weight:500;color:var(--gray-900);position:relative;padding:6px 0;background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap;}
     .nav-menu > a::after, .nav-drop-label::after{content:"";position:absolute;left:0;bottom:0;width:0;height:2px;background:var(--ink);transition:.3s var(--ease);}
     .nav-menu > a:hover::after, .nav-drop-label:hover::after{width:100%;}
-    .nav-menu a.active::after{width:100%;}
+    .nav-menu a.active::after, .nav-drop-label.active::after{width:100%;}
     .nav-drop{position:relative;}
     .nav-drop-menu{position:absolute;top:calc(100% + 8px);left:-14px;background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);box-shadow:0 16px 40px rgba(0,0,0,.12);padding:8px;min-width:210px;display:none;z-index:150;}
     .nav-drop:hover .nav-drop-menu, .nav-drop:focus-within .nav-drop-menu{display:block;}
     .nav-drop-menu a{display:block;padding:9px 14px;font-size:.88rem;border-radius:6px;color:var(--gray-900);}
     .nav-drop-menu a:hover{background:var(--gray-100);}
+    .nav-drop-menu a.active{background:var(--gray-100);font-weight:600;}
+    .nav-drop-menu a.active::after{display:none;}
+    .nav-drop-right .nav-drop-menu{left:auto;right:-14px;}
     .nav-cta{display:flex;align-items:center;gap:10px;flex-shrink:0;}
     .nav-cta .btn{padding:10px 16px;font-size:.84rem;white-space:nowrap;}
     .nav-whatsapp{font-size:.9rem;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap;}
@@ -98,6 +101,17 @@
     .wa-float:hover{transform:scale(1.08);}
     .wa-float svg{width:30px;height:30px;color:#fff;}
 
+    /* 卡片色块预览（悬停展开，点色块换主图） */
+    .card-colors{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;padding:9px 10px;background:rgba(255,255,255,.96);backdrop-filter:blur(4px);border-top:1px solid rgba(0,0,0,.07);opacity:0;transform:translateY(100%);transition:.28s var(--ease);pointer-events:none;max-height:76px;overflow:hidden;z-index:3;}
+    .product-card:hover .card-colors,.product-card:focus-within .card-colors{opacity:1;transform:none;pointer-events:auto;}
+    .card-cdot{width:17px;height:17px;border-radius:50%;background:var(--fill,#CCC);border:2px solid var(--ring,#999);cursor:pointer;padding:0;flex:0 0 auto;box-shadow:inset 0 1px 2px rgba(255,255,255,.55),0 1px 2px rgba(0,0,0,.15);transition:transform .15s;}
+    .card-cmore{font-size:.66rem;font-weight:700;color:var(--gray-500);padding-left:2px;}
+    .card-cdot.tt{background:linear-gradient(135deg,#C9CDD2 0%,#C9CDD2 48%,#D6B96C 52%,#D6B96C 100%);border-color:#C0AF82;}
+    .card-cdot:hover{transform:scale(1.22);}
+    .card-cdot.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink);}
+    @media(hover:none){
+      .card-colors{opacity:1;transform:none;pointer-events:auto;position:static;background:transparent;backdrop-filter:none;padding:8px 10px;border-top:1px solid var(--gray-300);max-height:none;}
+    }
     /* Footer */
     footer{background:var(--ink);color:rgba(255,255,255,.7);padding:64px 0 24px;}
     .foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.4fr;gap:40px;}
@@ -133,6 +147,11 @@
       .nav-menu{position:fixed;top:0;right:0;height:100vh;width:78%;max-width:320px;background:#fff;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:40px;transform:translateX(100%);transition:.4s var(--ease);box-shadow:-20px 0 50px -20px rgba(0,0,0,.2);z-index:200;}
       .nav-menu.open{transform:translateX(0);}
       .nav-menu > a, .nav-drop-label{font-size:1.05rem;padding:12px 0;}
+      .nav-drop{width:100%;}
+      .nav-drop-menu{position:static;display:block;border:none;box-shadow:none;background:transparent;padding:0 0 0 14px;min-width:0;margin-bottom:2px;}      .nav-drop-menu a{padding:7px 0;font-size:.95rem;color:var(--gray-700);}
+      .nav-drop-menu a:hover{background:transparent;color:var(--ink);}
+      .nav-drop-menu a.active{background:transparent;}
+      .nav-drop-menu > div{display:none;}
       .nav-toggle{display:flex;z-index:201;}
       .foot-grid{grid-template-columns:1fr 1fr;gap:30px;}
     }
@@ -175,8 +194,14 @@
         </div>
         <a href="/our-factory" class="<%= page==='factory'?'active':'' %>"><%= t('nav.factory') %></a>
         <a href="/oem-odm-service" class="<%= page==='oem'?'active':'' %>"><%= t('nav.oem') %></a>
-        <a href="/sample-request" class="<%= page==='sample'?'active':'' %>"><%= t('nav.sample') %></a>
-        <a href="/contact" class="<%= page==='contact'?'active':'' %>"><%= t('nav.contact') %></a>
+        <a href="/blog" class="<%= page==='blog'?'active':'' %>">Blog</a>
+        <div class="nav-drop nav-drop-right">
+          <a href="/contact" class="nav-drop-label <%= (page==='contact'||page==='sample')?'active':'' %>"><%= t('nav.contact') %> ▾</a>
+          <div class="nav-drop-menu">
+            <a href="/contact" class="<%= page==='contact'?'active':'' %>"><%= t('nav.contact_inquiry') %></a>
+            <a href="/sample-request" class="<%= page==='sample'?'active':'' %>"><%= t('nav.sample') %></a>
+          </div>
+        </div>
       </nav>
       <div class="nav-cta">
         <div class="switcher" title="Currency">
@@ -221,7 +246,7 @@
           <a href="/products"><%= t('nav.products') %></a>
           <a href="/our-factory"><%= t('nav.factory') %></a>
           <a href="/oem-odm-service"><%= t('nav.oem') %></a>
-          <a href="/sample-request"><%= t('nav.sample') %></a>
+          <a href="/blog">Blog</a>
           <a href="/contact"><%= t('nav.contact') %></a>
         </div>
         <div class="foot-col">
@@ -237,6 +262,10 @@
           <a href="https://maps.google.com/?q=NANO+WATCHES+TRAINING+L.L.C+Al+Buteen+Deira+Dubai" target="_blank" rel="noopener">
             <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
             Dubai Showroom: NANO WATCHES TRAINING L.L.C, Al Buteen – Deira, Dubai, UAE
+          </a>
+          <a href="/sample-request" style="color:#fff;font-weight:600;">
+            <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7S9 2 6.5 3.2C4 4.4 5.5 7 8 7"/><path d="M12 7s3-5 5.5-3.8C20 4.4 18.5 7 16 7"/></svg></span>
+            <%= t('nav.sample') %> →
           </a>
         </div>
         <div class="foot-col">
@@ -268,6 +297,24 @@
     // Mobile menu
     document.getElementById('navToggle').addEventListener('click', () => document.getElementById('navMenu').classList.toggle('open'));
     document.querySelectorAll('#navMenu a').forEach(a => a.addEventListener('click', () => document.getElementById('navMenu').classList.remove('open')));
+
+    // Card color preview — click a swatch to swap the card photo (stay on the page)
+    document.addEventListener('click', function (e) {
+      const dot = e.target.closest('.card-cdot');
+      if (!dot) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const card = dot.closest('.product-card');
+      if (!card) return;
+      const img = card.querySelector('.product-image img, .pc-img img');
+      if (img && dot.dataset.img) {
+        img.style.opacity = 0;
+        const src = dot.dataset.img;
+        setTimeout(() => { img.src = src; img.style.transition = 'opacity .25s'; img.style.opacity = 1; }, 60);
+      }
+      card.querySelectorAll('.card-cdot').forEach(d => d.classList.remove('on'));
+      dot.classList.add('on');
+    }, true);
 
     // Reveal on scroll
     const io = new IntersectionObserver((entries) => {

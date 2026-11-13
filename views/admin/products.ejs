@@ -40,7 +40,7 @@
       </td>
       <td><%= p.series || '—' %></td>
       <td><%= p.moq_mono || p.moq || '—' %><%= p.moq_mixed ? ' / ' + p.moq_mixed : '' %></td>
-      <td><%= (p.tiers || []).length ? p.tiers.map(t => t.qty + ':' + t.price).join('<br>') : '—' %></td>
+      <td><%- (p.tiers || []).length ? p.tiers.map(t => t.qty + ':' + t.price).join('<br>') : '—' %></td>
       <td><%= p.sort_order %></td>
       <td><%= p.active ? 'Yes' : 'No' %></td>
       <td>
@@ -74,6 +74,69 @@
     <% }) %>
   </table>
 </div>
+
+<style>
+  .color-table{width:100%;border-collapse:collapse;font-size:.82rem;}
+  .color-table th{text-align:left;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:#888;padding:6px 6px;border-bottom:1px solid #e5e5e5;}
+  .color-table td{padding:5px 6px;border-bottom:1px solid #f2f2f2;vertical-align:middle;}
+  .color-table input[type=text],.color-table select,.color-table input[type=number]{width:100%;padding:6px 8px;font-size:.8rem;}
+  .color-table input[type=color]{width:44px;height:30px;padding:0;border:1px solid #ddd;border-radius:5px;background:#fff;}
+  .cprev{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--fill,#ccc);border:3px solid var(--ring,#999);box-shadow:inset 0 1px 2px rgba(255,255,255,.5);}
+</style>
+
+<script>
+  function addColorRow(btn) {
+    const wrap = btn.closest('.color-rows');
+    const tbody = wrap.querySelector('tbody');
+    const idx = parseInt(wrap.dataset.next || '0', 10);
+    wrap.dataset.next = idx + 1;
+    const tr = document.createElement('tr');
+    tr.className = 'color-row';
+    tr.innerHTML = `
+      <td><span class="cprev" style="--fill:#cccccc;--ring:#999999"></span></td>
+      <td><input type="text" data-f="label" value=""></td>
+      <td><div style="display:flex;gap:4px;">
+        <input type="color" data-f="hex" title="Swatch color" value="#cccccc">
+        <input type="color" data-f="hex2" title="Ring / case color" value="#999999">
+      </div></td>
+      <td><select data-f="bc">
+        <option value="silver">silver</option><option value="black">black</option><option value="blue">blue</option>
+        <option value="rose-gold">rose-gold</option><option value="two-tone-gold">two-tone-gold</option>
+        <option value="gold">gold</option><option value="other">other</option></select></td>
+      <td><input type="number" data-f="sur" value="0"></td>
+      <td><input type="text" data-f="image" value="" style="margin-bottom:4px;">
+        <input type="file" name="color_img_${idx}" accept="image/*" style="width:100%;font-size:.68rem;"></td>
+      <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Del</button></td>`;
+    tbody.appendChild(tr);
+  }
+
+  // 提交前把颜色行序列化为 JSON
+  document.querySelectorAll('form').forEach(f => {
+    f.addEventListener('submit', () => {
+      const wrap = f.querySelector('.color-rows');
+      if (!wrap) return;
+      const rows = [...wrap.querySelectorAll('tr.color-row')].map(tr => {
+        const g = k => tr.querySelector('[data-f="' + k + '"]') ? tr.querySelector('[data-f="' + k + '"]').value.trim() : '';
+        return {
+          label: g('label'), name: g('label'),
+          hex: g('hex'), hex2: g('hex2'), bc: g('bc') || 'other',
+          sur: parseFloat(g('sur')) || 0, image: g('image')
+        };
+      }).filter(r => r.image || r.label);
+      f.querySelector('.colorOptionsJson').value = JSON.stringify(rows);
+    });
+  });
+
+  // 改色值时同步预览圆点
+  document.addEventListener('input', e => {
+    const tr = e.target.closest('tr.color-row');
+    if (!tr) return;
+    const prev = tr.querySelector('.cprev');
+    if (!prev) return;
+    prev.style.setProperty('--fill', tr.querySelector('[data-f="hex"]').value);
+    prev.style.setProperty('--ring', tr.querySelector('[data-f="hex2"]').value);
+  });
+</script>
 
 <script>
   function toggleEdit(id) {

@@ -84,9 +84,11 @@ app.get('/', (req, res) => {
   const settings = db.getSettings();
   const featured = db.getProducts().filter(p => p.series === 'dual-movement').slice(0, 8);
   const featuredQuartz = db.getProducts().filter(p => p.series === 'quartz').slice(0, 8);
+  const BEST_SELLER_IDS = ['dm-1514', 'dm-3010', 'dm-1730', 'dm-2555', 'dm-24007', 'dm-1523B'];
+  const bestSellers = BEST_SELLER_IDS.map(id => db.getProducts().find(p => p.id === id)).filter(Boolean);
   const data = {
     settings, banners: db.getBanners(), highlights: db.getHighlights(),
-    factory: db.getFactory(), oem: db.getOEM(), featured, featuredQuartz, advantages: db.getAdvantages(),
+    factory: db.getFactory(), oem: db.getOEM(), featured, featuredQuartz, bestSellers, advantages: db.getAdvantages(),
     contact: db.getContact(), footer: db.getFooter()
   };
   const meta = db.getPage('home');
@@ -169,6 +171,23 @@ app.get('/contact', (req, res) => {
   res.render('public/contact', { layout: 'public/layout', page: 'contact', path: req.path, meta, ...data });
 });
 
+// ---------- Blog ----------
+app.get('/blog', (req, res) => {
+  const settings = db.getSettings();
+  const data = { settings, posts: db.getPosts(), footer: db.getFooter() };
+  const meta = db.getPage('blog');
+  res.render('public/blog', { layout: 'public/layout', page: 'blog', path: req.path, meta, ...data });
+});
+
+app.get('/blog/:slug', (req, res) => {
+  const post = db.getPost(req.params.slug);
+  if (!post) return res.status(404).render('public/404', { layout: 'public/layout', page: '', path: req.path, meta: { title: 'Not Found' }, settings: db.getSettings(), footer: db.getFooter() });
+  const settings = db.getSettings();
+  const data = { settings, post, recent: db.getPosts().filter(p => p.slug !== post.slug).slice(0, 3), footer: db.getFooter() };
+  const meta = { title: `${post.title} | JOEFOX Watch Factory`, meta_description: post.excerpt || '' };
+  res.render('public/blog-detail', { layout: 'public/layout', page: 'blog', path: req.path, meta, ...data });
+});
+
 // ---------- Inquiry / sample submission (shared) ----------
 async function handleInquiry(req, res, type) {
   const settings = db.getSettings();
@@ -213,10 +232,14 @@ app.get('/sitemap.xml', (req, res) => {
     { url: '/our-factory', changefreq: 'monthly', priority: '0.8', lastmod: today },
     { url: '/oem-odm-service', changefreq: 'monthly', priority: '0.8', lastmod: today },
     { url: '/sample-request', changefreq: 'monthly', priority: '0.6', lastmod: today },
+    { url: '/blog', changefreq: 'weekly', priority: '0.7', lastmod: today },
     { url: '/contact', changefreq: 'yearly', priority: '0.5', lastmod: today }
   ];
   db.getProducts().forEach(p => {
     urls.push({ url: '/product/' + p.id, changefreq: 'monthly', priority: '0.7', lastmod: today });
+  });
+  db.getPosts().forEach(p => {
+    urls.push({ url: '/blog/' + p.slug, changefreq: 'monthly', priority: '0.6', lastmod: String(p.created_at).slice(0, 10) });
   });
   let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
   urls.forEach(p => {
@@ -441,8 +464,9 @@ function parseProductBody(body, existing) {
     strap: body.spec_strap || ''
   };
   let colorOptions;
-  if (body.color_options !== undefined) {
-    try { colorOptions = JSON.parse(body.color_options); } catch (e) { colorOptions = null; }
+  const coRaw = body.color_options_json !== undefined ? body.color_options_json : body.color_options;
+  if (coRaw !== undefined && coRaw !== '') {
+    try { colorOptions = JSON.parse(coRaw); } catch (e) { colorOptions = null; }
   }
   return {
     title: body.title ?? (existing ? existing.title : ''),
@@ -465,16 +489,42 @@ function parseProductBody(body, existing) {
     gallery: body.gallery !== undefined
       ? (body.gallery || '').split('\n').map(s => s.trim()).filter(Boolean)
       : (existing ? (existing.gallery || []) : []),
-    ...(colorOptions ? { color_options: colorOptions } : {})
+    ...(Array.isArray(colorOptions) ? {
+      color_options: colorOptions.map(o => ({
+        ...o,
+        sur: Number(o.sur) || 0,
+        label: o.label || o.name || '',
+        name: o.name || o.label || ''
+      })),
+      colors: colorOptions.length
+    } : {}),
+    ...(body.band_type !== undefined ? { band_type: body.band_type || 'steel' } : {}),
+    ...(body.band_note !== undefined ? { band_note: body.band_note } : {})
   };
 }
 
-app.post('/admin/products/add', requireAuth, upload.single('image'), (req, res) => {
-  const fields = parseProductBody(req.body, null);
+// 把逐色上传 + 相册上传合并进字段
+function mergeUploadedImages(fields, files) {
+  const list = files || [];
+  const main = list.find(f => f.fieldname === 'image');
+  const galleryFiles = list.filter(f => f.fieldname === 'gallery_files').map(f => '/uploads/' + f.filename);
+  if (galleryFiles.length) fields.gallery = (fields.gallery || []).concat(galleryFiles);
+  const colors = Array.isArray(fields.color_options) ? fields.color_options.map(o => ({ ...o })) : null;
+  list.filter(f => /^color_img_\d+$/.test(f.fieldname)).forEach(f => {
+    const i = parseInt(f.fieldname.replace('color_img_', ''), 10);
+    if (colors && colors[i]) colors[i].image = '/uploads/' + f.filename;
+  });
+  if (colors) { fields.color_options = colors; fields.colors = colors.length; }
+  return { fields, main };
+}
+
+app.post('/admin/products/add', requireAuth, upload.any(), (req, res) => {
+  const parsed = mergeUploadedImages(parseProductBody(req.body, null), req.files);
+  const fields = parsed.fields;
   const product = {
     ...fields,
     id: 'prod-' + Math.random().toString(36).slice(2, 8),
-    image: req.file ? '/uploads/' + req.file.filename : '/assets/placeholders/product.svg',
+    image: parsed.main ? '/uploads/' + parsed.main.filename : '/assets/placeholders/product.svg',
     sort_order: parseInt(req.body.sort_order) || 999,
     active: true
   };
@@ -483,18 +533,22 @@ app.post('/admin/products/add', requireAuth, upload.single('image'), (req, res) 
   res.redirect('/admin/products');
 });
 
-app.post('/admin/products/:id', requireAuth, upload.single('image'), (req, res) => {
+app.post('/admin/products/:id', requireAuth, upload.any(), (req, res) => {
   const existing = db.getProduct(req.params.id);
   if (!existing) { flash(req, 'error', 'Product not found'); return res.redirect('/admin/products'); }
+  const parsed = mergeUploadedImages(parseProductBody(req.body, existing), req.files);
   const updates = {
-    ...parseProductBody(req.body, existing),
+    ...parsed.fields,
     // API 同步可直接传 image 路径（图片已先传到卷）；不带时不覆盖
     ...(req.body.image !== undefined ? { image: req.body.image || existing.image } : {}),
     sort_order: parseInt(req.body.sort_order) || existing.sort_order,
     // active 字段未提交（API 同步场景）时保留原值，避免整批误下架
     active: req.body.active === undefined ? (existing.active !== false) : (req.body.active === 'on')
   };
-  if (req.file) { deleteUpload(existing.image); updates.image = '/uploads/' + req.file.filename; }
+  if (parsed.main) {
+    if (existing.image && existing.image.startsWith('/uploads/') && !existing.image.includes('/uploads/products/')) deleteUpload(existing.image);
+    updates.image = '/uploads/' + parsed.main.filename;
+  }
   db.updateProduct(req.params.id, updates);
   flash(req, 'success', 'Product updated');
   res.redirect('/admin/products');
@@ -678,6 +732,61 @@ app.post('/admin/factory-page', requireAuth, upload.any(), (req, res) => {
 
 app.get('/admin/advantages', requireAuth, (req, res) => {
   res.render('admin/advantages', { page: 'advantages', title: 'Our Advantages', advantages: db.getAdvantages() });
+});
+
+// ---------- Blog admin ----------
+app.get('/admin/blog', requireAuth, (req, res) => {
+  res.render('admin/blog', { page: 'blog', title: 'Blog Posts', posts: db.getAllPosts(), editPost: null });
+});
+
+app.get('/admin/blog/new', requireAuth, (req, res) => {
+  res.render('admin/blog', { page: 'blog', title: 'New Blog Post', posts: db.getAllPosts(), editPost: {} });
+});
+
+app.post('/admin/blog/add', requireAuth, upload.single('image'), (req, res) => {
+  const slug = (req.body.slug || req.body.title || '').toLowerCase()
+    .replace(/[^a-z0-9\u4e00-\u9fa5]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || ('post-' + Date.now());
+  db.addPost({
+    slug,
+    title: req.body.title || 'Untitled',
+    excerpt: req.body.excerpt || '',
+    content: req.body.content || '',
+    image: req.file ? '/uploads/' + req.file.filename : (req.body.image || null),
+    author: req.body.author || 'JOEFOX Team'
+  });
+  flash(req, 'success', 'Blog post created');
+  res.redirect('/admin/blog');
+});
+
+app.get('/admin/blog/:id', requireAuth, (req, res) => {
+  const editPost = db.getPostById(req.params.id);
+  if (!editPost) return res.redirect('/admin/blog');
+  res.render('admin/blog', { page: 'blog', title: 'Edit Blog Post', posts: db.getAllPosts(), editPost });
+});
+
+app.post('/admin/blog/:id', requireAuth, upload.single('image'), (req, res) => {
+  const prev = db.getPostById(req.params.id);
+  if (!prev) return res.redirect('/admin/blog');
+  const updates = {
+    title: req.body.title || prev.title,
+    slug: (req.body.slug || prev.slug).trim(),
+    excerpt: req.body.excerpt ?? prev.excerpt,
+    content: req.body.content ?? prev.content,
+    author: req.body.author || prev.author,
+    active: req.body.active === 'on'
+  };
+  if (req.file) { deleteUpload(prev.image); updates.image = '/uploads/' + req.file.filename; }
+  db.updatePost(req.params.id, updates);
+  flash(req, 'success', 'Blog post updated');
+  res.redirect('/admin/blog');
+});
+
+app.post('/admin/blog/:id/delete', requireAuth, (req, res) => {
+  const prev = db.getPostById(req.params.id);
+  if (prev && prev.image) deleteUpload(prev.image);
+  db.deletePost(req.params.id);
+  flash(req, 'success', 'Blog post deleted');
+  res.redirect('/admin/blog');
 });
 
 app.post('/admin/advantages', requireAuth, (req, res) => {

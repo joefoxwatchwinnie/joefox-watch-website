@@ -1,0 +1,14 @@
+<% if (p.color_options && p.color_options.length) { %>
+<div class="card-colors" aria-label="Color preview">
+  <% const shown = p.color_options.slice(0, 10); %>
+  <% shown.forEach(c => { const tt = c.bc === 'two-tone-gold'; %>
+  <button type="button" class="card-cdot <%= tt ? 'tt' : '' %>" data-img="<%= c.image %>"
+          title="<%= c.label || c.name %><%= c.sur ? ' · +¥' + c.sur + '/pc' : '' %>"
+          aria-label="<%= c.label || c.name %>"
+          style="<%= tt ? '' : '--fill:' + (c.hex || '#CCC') + ';--ring:' + (c.hex2 || c.hex || '#999') %>"></button>
+  <% }) %>
+  <% if (p.color_options.length > shown.length) { %>
+    <span class="card-cmore">+<%= p.color_options.length - shown.length %></span>
+  <% } %>
+</div>
+<% } %>

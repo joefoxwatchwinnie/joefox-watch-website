@@ -54,6 +54,39 @@
     </div>
   </section>
 
+  <!-- ========== BLOCK 3B: BEST SELLERS ========== -->
+  <section class="home-products best-sellers" id="best-sellers">
+    <div class="wrap">
+      <div class="sec-head center reveal">
+        <div class="eyebrow">Best Sellers</div>
+        <h2 class="section-title">Hot Selling Models</h2>
+        <p class="section-sub">Our most ordered dual-movement watches — proven designs, stable supply and factory-direct pricing. All models support OEM/ODM customization.</p>
+      </div>
+      <div class="product-grid bs-grid">
+        <% bestSellers.forEach(p => { %>
+        <div class="product-card reveal">
+          <a href="/product/<%= p.id %>" class="product-image">
+            <span class="bs-badge">BEST SELLER</span>
+            <img src="<%= p.image %>" alt="<%= p.model %> <%= p.name %>" loading="lazy" onerror="this.src='/assets/placeholders/product.svg'">
+            <%- include('_card_colors', { p }) %>
+          </a>
+          <div class="product-body">
+            <h3><%= p.model %> — <%= p.name %></h3>
+            <div class="product-meta">
+              <span><%= p.title %></span>
+              <span><%= (p.color_options && p.color_options.length) || p.colors %> colors</span>
+              <% if (p.tiers && p.tiers.length) { %>
+                <span>from <%= fmtPrice(p.tiers[p.tiers.length-1].price) %>/pc</span>
+              <% } %>
+            </div>
+            <a href="/product/<%= p.id %>" class="btn btn-outline">View Details & Pricing</a>
+          </div>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
   <!-- ========== BLOCK 4: OUR FACTORY PREVIEW ========== -->
   <section class="home-factory" id="factory">
     <div class="wrap">
@@ -128,6 +161,7 @@
         <div class="product-card reveal">
           <a href="/product/<%= p.id %>" class="product-image">
             <img src="<%= p.image %>" alt="<%= p.model %> <%= p.name %>" loading="lazy" onerror="this.src='/assets/placeholders/product.svg'">
+            <%- include('_card_colors', { p }) %>
           </a>
           <div class="product-body">
             <h3><%= p.model %> — <%= p.name %></h3>
@@ -163,6 +197,7 @@
         <div class="product-card reveal">
           <a href="/product/<%= p.id %>" class="product-image">
             <img src="<%= p.image %>" alt="<%= p.model %> <%= p.name %>" loading="lazy" onerror="this.src='/assets/placeholders/product.svg'">
+            <%- include('_card_colors', { p }) %>
           </a>
           <div class="product-body">
             <h3><%= p.model %> — <%= p.name %></h3>
@@ -259,6 +294,9 @@
   /* Products preview */
   .home-products{background:var(--gray-100);}
   .product-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+  .best-sellers{background:var(--white);}
+  .bs-grid{grid-template-columns:repeat(3,1fr);gap:28px;}
+  .bs-badge{position:absolute;top:14px;left:14px;z-index:2;background:var(--ink);color:#fff;font-size:.66rem;font-weight:700;letter-spacing:.14em;padding:6px 12px;border-radius:20px;}
 
   /* Catalog CTA */
   .catalog-cta{background:var(--ink);color:#fff;}
@@ -282,6 +320,7 @@
 
   @media(max-width:1024px){
     .product-grid{grid-template-columns:repeat(2,1fr);}
+    .bs-grid{grid-template-columns:repeat(2,1fr);}
     .hl-grid{grid-template-columns:1fr;}
     .hl-card h4{white-space:normal;}
     .oem-highlights{grid-template-columns:1fr;}

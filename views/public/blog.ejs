@@ -1,0 +1,67 @@
+<main>
+  <section class="page-hero">
+    <div class="wrap">
+      <div class="eyebrow">Blog</div>
+      <h1>Insights & Watch Knowledge</h1>
+      <p>Factory insights, buying guides and industry knowledge from the JOEFOX team.</p>
+    </div>
+  </section>
+
+  <section class="blog-section">
+    <div class="wrap">
+      <% if (!posts.length) { %>
+        <div class="blog-empty">
+          <p>Articles are coming soon. Stay tuned!</p>
+        </div>
+      <% } else { %>
+        <div class="blog-grid">
+          <% posts.forEach(p => { %>
+          <article class="blog-card reveal">
+            <a href="/blog/<%= p.slug %>" class="blog-card-img">
+              <% if (p.image) { %>
+                <img src="<%= p.image %>" alt="<%= p.title %>" loading="lazy">
+              <% } else { %>
+                <div class="blog-noimg">JOEFOX</div>
+              <% } %>
+            </a>
+            <div class="blog-card-body">
+              <div class="blog-meta">
+                <span><%= new Date(p.created_at).toISOString().slice(0,10) %></span>
+                <span><%= p.author %></span>
+              </div>
+              <h3><a href="/blog/<%= p.slug %>"><%= p.title %></a></h3>
+              <% if (p.excerpt) { %><p><%= p.excerpt %></p><% } %>
+              <a href="/blog/<%= p.slug %>" class="blog-more">Read More →</a>
+            </div>
+          </article>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </section>
+</main>
+
+<style>
+  .page-hero{background:var(--ink);color:#fff;padding:130px 0 64px;}
+  .page-hero .eyebrow{color:rgba(255,255,255,.6);}
+  .page-hero h1{font-size:clamp(1.9rem,4.4vw,3rem);font-weight:700;letter-spacing:-.02em;}
+  .page-hero p{color:rgba(255,255,255,.75);font-size:1.05rem;max-width:680px;margin-top:12px;}
+  .blog-section{padding:80px 0;}
+  .blog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
+  .blog-card{background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);overflow:hidden;transition:.3s var(--ease);display:flex;flex-direction:column;}
+  .blog-card:hover{transform:translateY(-6px);box-shadow:0 24px 50px -25px rgba(0,0,0,.18);border-color:transparent;}
+  .blog-card-img{display:block;aspect-ratio:16/9;background:var(--ink);overflow:hidden;}
+  .blog-card-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease);}
+  .blog-card:hover .blog-card-img img{transform:scale(1.05);}
+  .blog-noimg{height:100%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.25);font-weight:800;letter-spacing:.3em;font-size:1.4rem;}
+  .blog-card-body{padding:22px;display:flex;flex-direction:column;flex:1;}
+  .blog-meta{display:flex;gap:14px;font-size:.74rem;color:var(--gray-500);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;}
+  .blog-card h3{font-size:1.08rem;font-weight:700;line-height:1.4;margin-bottom:10px;}
+  .blog-card h3 a{color:var(--ink);}
+  .blog-card h3 a:hover{text-decoration:underline;}
+  .blog-card p{color:var(--gray-700);font-size:.88rem;line-height:1.6;margin-bottom:14px;flex:1;}
+  .blog-more{font-size:.84rem;font-weight:600;color:var(--ink);}
+  .blog-empty{padding:60px 0;text-align:center;color:var(--gray-500);}
+  @media(max-width:1024px){.blog-grid{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:640px){.blog-grid{grid-template-columns:1fr;}}
+</style>

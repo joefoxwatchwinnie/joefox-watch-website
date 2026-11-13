@@ -1,0 +1,85 @@
+<h1>Blog Posts</h1>
+
+<% if (editPost !== null && typeof editPost === 'object') { %>
+<div class="card">
+  <h2 style="margin-bottom:16px;"><%= editPost.id ? 'Edit Post' : 'New Post' %></h2>
+  <form method="POST" action="<%= editPost.id ? '/admin/blog/' + editPost.id : '/admin/blog/add' %>" enctype="multipart/form-data">
+    <div class="form-group">
+      <label>Title *</label>
+      <input type="text" name="title" value="<%= editPost.title || '' %>" required>
+    </div>
+    <div class="form-group">
+      <label>URL Slug (letters/numbers/hyphens, used in /blog/&lt;slug&gt;)</label>
+      <input type="text" name="slug" value="<%= editPost.slug || '' %>" placeholder="e.g. how-to-choose-watch-supplier">
+    </div>
+    <div class="form-group">
+      <label>Summary (excerpt, shown in list & Google)</label>
+      <textarea name="excerpt" rows="2"><%= editPost.excerpt || '' %></textarea>
+    </div>
+    <div class="form-group">
+      <label>Content (blank line = new paragraph; supports &lt;h2&gt;/&lt;h3&gt;/&lt;ul&gt;/&lt;img&gt; HTML)</label>
+      <textarea name="content" rows="14"><%= editPost.content || '' %></textarea>
+    </div>
+    <div class="form-group">
+      <label>Cover Image (recommended 1600×900)</label>
+      <% if (editPost.image) { %>
+      <div style="margin-bottom:8px;"><img src="<%= editPost.image %>" alt="" style="max-width:280px;border-radius:6px;border:1px solid #ddd;"></div>
+      <% } %>
+      <input type="file" name="image" accept="image/*">
+    </div>
+    <div class="two-col">
+      <div class="form-group">
+        <label>Author</label>
+        <input type="text" name="author" value="<%= editPost.author || 'JOEFOX Team' %>">
+      </div>
+      <% if (editPost.id) { %>
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:8px;margin-top:24px;">
+          <input type="checkbox" name="active" <%= editPost.active !== false ? 'checked' : '' %>> Published
+        </label>
+      </div>
+      <% } %>
+    </div>
+    <div style="display:flex;gap:12px;">
+      <button type="submit" class="btn"><%= editPost.id ? 'Save Post' : 'Create Post' %></button>
+      <a href="/admin/blog" class="btn" style="background:#888;">Cancel</a>
+    </div>
+  </form>
+</div>
+<% } else { %>
+
+<div style="margin-bottom:18px;">
+  <a href="/admin/blog/new" class="btn">+ New Post</a>
+</div>
+
+<div class="card">
+  <% if (!posts.length) { %>
+    <p style="color:#888;">No posts yet. Click "+ New Post" to write your first article.</p>
+  <% } else { %>
+  <table class="table">
+    <thead>
+      <tr><th>Title</th><th>Slug</th><th>Date</th><th>Status</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      <% posts.forEach(p => { %>
+      <tr>
+        <td><strong><%= p.title %></strong></td>
+        <td><code><%= p.slug %></code></td>
+        <td><%= new Date(p.created_at).toISOString().slice(0,10) %></td>
+        <td><%= p.active !== false ? '<span style="color:green;">Published</span>' : '<span style="color:#c00;">Draft</span>' %></td>
+        <td>
+          <a href="/admin/blog/<%= p.id %>" class="btn" style="padding:6px 12px;font-size:.8rem;">Edit</a>
+          <form method="POST" action="/admin/blog/<%= p.id %>/delete" style="display:inline;" onsubmit="return confirm('Delete this post?');">
+            <button type="submit" class="btn" style="padding:6px 12px;font-size:.8rem;background:#c0392b;">Delete</button>
+          </form>
+          <% if (p.active !== false) { %>
+            <a href="/blog/<%= p.slug %>" target="_blank" class="btn" style="padding:6px 12px;font-size:.8rem;background:#555;">View</a>
+          <% } %>
+        </td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% } %>
+</div>
+<% } %>

@@ -295,7 +295,7 @@
   /* TRUST */
   .fz-trust{padding:100px 0 !important;background:var(--white);border-top:1px solid var(--gray-200);}
   .fz-trust-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:64px;align-items:center;}
-  .fz-trust-media img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;}
+  .fz-trust-media img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;}
   .fz-client{border-top:1px solid var(--gray-300);padding:20px 0 6px;margin-top:8px;}
   .fz-client h3{font-size:1.3rem;font-weight:700;letter-spacing:.02em;margin-bottom:6px;}
   .fz-client p{font-size:.92rem;color:var(--gray-700);line-height:1.6;}
@@ -303,13 +303,13 @@
 
   /* DUBAI SHOWROOM */
   .fz-dubai{padding:100px 0 !important;background:var(--gray-100);}
-  .fz-dubai-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:44px;flex-wrap:wrap;}
+  .fz-dubai-head{display:flex;justify-content:space-between;align-items:center;gap:40px;margin-bottom:44px;flex-wrap:wrap;}
   .fz-dubai-info{max-width:480px;display:flex;flex-direction:column;gap:14px;}
   .fz-dubai-row{display:flex;align-items:center;gap:12px;font-size:.95rem;color:var(--gray-900);line-height:1.5;}
   .fz-dubai-row svg{width:18px;height:18px;color:#b8923a;flex:0 0 18px;}
   .fz-dubai-row b{font-weight:700;}
   .fz-dubai-sub{font-size:.92rem;line-height:1.7;color:var(--gray-500);margin:0;}
-  .fz-dubai-grid{display:grid;grid-template-columns:1.05fr 1fr 1fr;grid-auto-rows:250px;gap:16px;}
+  .fz-dubai-grid{display:grid;grid-template-columns:1.05fr 1fr;grid-auto-rows:250px;gap:16px;}
   .fz-dubai-photo{margin:0;position:relative;overflow:hidden;border-radius:var(--radius);background:var(--ink);}
   .fz-dubai-photo.featured{grid-row:1/3;}
   .fz-dubai-photo.wide{grid-column:2/4;}
@@ -320,7 +320,10 @@
   .fz-dubai-photo::after{content:"";position:absolute;inset:0;border:1px solid rgba(255,255,255,.12);border-radius:var(--radius);pointer-events:none;transition:.4s;}
   .fz-dubai-photo:hover::after{border-color:rgba(255,255,255,.4);}
 
-  .cta-band{padding:90px 0 !important;}
+  .cta-band{padding:90px 0 !important;background:var(--ink);}
+  .cta-band .section-title{color:#fff;}
+  .cta-band .section-title::after{border-color:rgba(255,255,255,.25);}
+  .cta-band p{color:rgba(255,255,255,.72);}
 
   @media(max-width:960px){
     .fz-timeline{grid-template-columns:1fr 1fr;}

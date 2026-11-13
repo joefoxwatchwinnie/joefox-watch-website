@@ -127,3 +127,75 @@
   <label>Gallery image paths (one per line, e.g. /uploads/products/2812-c1.jpg)</label>
   <textarea name="gallery" rows="3"><%= galText %></textarea>
 </div>
+<div class="form-group">
+  <label>Upload gallery images (multi-select — appended to the list above)</label>
+  <input type="file" name="gallery_files" accept="image/*" multiple>
+</div>
+
+<hr style="margin:26px 0;border:none;border-top:1px solid #e5e5e5;">
+<h2>Colors &amp; Price Surcharge (颜色 / 加价)</h2>
+<p class="hint" style="margin-bottom:12px;">
+  每个颜色一行：色块颜色决定前台圆点，<strong>加价只按钢带颜色</strong>（银色 / 蓝色 = 0）。
+  硅胶、PU、皮带款建议全部填 0。可单独替换某一颜色的图片。
+</p>
+<div class="two-col">
+  <div class="form-group">
+    <label>Strap type (表带材质)</label>
+    <select name="band_type">
+      <% const bt = pp.band_type || 'steel'; %>
+      <option value="steel" <%= bt==='steel'?'selected':'' %>>Stainless steel bracelet (钢带)</option>
+      <option value="silicone" <%= bt==='silicone'?'selected':'' %>>Silicone (硅胶带)</option>
+      <option value="pu" <%= bt==='pu'?'selected':'' %>>PU / leather (皮带)</option>
+      <option value="nylon" <%= bt==='nylon'?'selected':'' %>>Nylon (尼龙带)</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Strap note shown on product page (表带备注)</label>
+    <input type="text" name="band_note" value="<%= pp.band_note || '' %>" placeholder="Stainless steel bracelet">
+  </div>
+</div>
+
+<div class="color-rows" data-next="<%= (pp.color_options || []).length %>" style="overflow-x:auto;">
+  <table class="color-table">
+    <thead>
+      <tr>
+        <th style="width:40px;"></th>
+        <th style="min-width:130px;">Label</th>
+        <th style="width:104px;">Colors</th>
+        <th style="width:112px;">Band color</th>
+        <th style="width:62px;">+¥</th>
+        <th style="min-width:210px;">Image (path or upload)</th>
+        <th style="width:56px;"></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% (pp.color_options || []).forEach((co, i) => { %>
+      <tr class="color-row">
+        <td><span class="cprev" style="--fill:<%= co.hex || '#ccc' %>;--ring:<%= co.hex2 || co.hex || '#999' %>"></span></td>
+        <td><input type="text" data-f="label" value="<%= co.label || co.name || '' %>"></td>
+        <td>
+          <div style="display:flex;gap:4px;">
+            <input type="color" data-f="hex" title="Swatch color" value="<%= /^#[0-9a-fA-F]{6}$/.test(co.hex || '') ? co.hex : '#cccccc' %>">
+            <input type="color" data-f="hex2" title="Ring / case color" value="<%= /^#[0-9a-fA-F]{6}$/.test(co.hex2 || '') ? co.hex2 : '#999999' %>">
+          </div>
+        </td>
+        <td>
+          <select data-f="bc">
+            <% ['silver','black','blue','rose-gold','two-tone-gold','gold','other'].forEach(b => { %>
+            <option value="<%= b %>" <%= (co.bc || 'other')===b?'selected':'' %>><%= b %></option>
+            <% }) %>
+          </select>
+        </td>
+        <td><input type="number" data-f="sur" value="<%= co.sur || 0 %>"></td>
+        <td>
+          <input type="text" data-f="image" value="<%= co.image || '' %>" style="margin-bottom:4px;">
+          <input type="file" name="color_img_<%= i %>" accept="image/*" style="width:100%;font-size:.68rem;">
+        </td>
+        <td><button type="button" class="btn btn-sm btn-danger" onclick="this.closest('tr').remove()">Del</button></td>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<button type="button" class="btn btn-sm btn-secondary" onclick="addColorRow(this)" style="margin-top:10px;">+ Add color</button>
+<input type="hidden" name="color_options_json" class="colorOptionsJson">

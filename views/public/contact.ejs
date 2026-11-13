@@ -93,6 +93,14 @@
           </form>
         </div>
       </div>
+
+      <div class="contact-sample reveal">
+        <div>
+          <h4>Want to check quality before placing a bulk order?</h4>
+          <p>We support samples for wholesale, OEM and private-label projects — shipped in 7–15 days, sample fee deducted from your bulk order.</p>
+        </div>
+        <a href="/sample-request" class="btn">Request a Sample</a>
+      </div>
     </div>
   </section>
 </main>
@@ -127,11 +135,18 @@
   .form-row input:focus,.form-row textarea:focus,.form-row select:focus{outline:none;border-color:var(--ink);background:#fff;}
   .form-actions{display:flex;flex-direction:column;gap:10px;}
 
+  .contact-sample{display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:var(--radius);padding:30px 36px;margin-top:32px;}
+  .contact-sample h4{font-size:1.12rem;font-weight:700;margin-bottom:6px;}
+  .contact-sample p{margin:0;font-size:.92rem;color:rgba(255,255,255,.7);max-width:640px;}
+  .contact-sample .btn{background:#fff;color:var(--ink);white-space:nowrap;}
+
   @media(max-width:768px){
     section{padding:64px 0;}
     .page-hero{padding:100px 0 64px;}
     .contact-grid{grid-template-columns:1fr;gap:24px;}
     .contact-info-card,.contact-form-card{padding:28px;}
     .form-row.two{grid-template-columns:1fr;}
+    .contact-sample{padding:24px;gap:18px;}
+    .contact-sample .btn{width:100%;text-align:center;}
   }
 </style>
