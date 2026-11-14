@@ -7,7 +7,10 @@ data/
 node_modules/
 .git/
 generated-images/
+banner-images/
+factory-images/
+work/
+static-export/
 scripts/.backup-refill/
 scripts/.backup-db-before-round10.json
-scripts/.backup-refill/
-scripts/.backup-db-before-round10.json
+.DS_Store

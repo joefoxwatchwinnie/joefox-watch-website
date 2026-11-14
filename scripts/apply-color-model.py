@@ -14,6 +14,11 @@ from scipy import ndimage
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 AN = json.load(open('/tmp/color-analysis.json'))
+# 石英系列另行分析（图在 /uploads/quartz/ 下）
+try:
+    AN.update(json.load(open('/tmp/color-analysis-quartz.json')))
+except FileNotFoundError:
+    print('警告: 缺少 /tmp/color-analysis-quartz.json，石英系列颜色不会更新')
 
 BAND_OVERRIDE = {'2636': 'silicone'}
 STEEL_LABEL = {
@@ -47,6 +52,8 @@ def band_of(p):
 def money_sur(p, band):
     if band != 'steel':
         return 0
+    if p.get('band_sur') is not None:      # 已算过就沿用，避免多次运行把加价洗成 0
+        return p['band_sur']
     surs = [co.get('sur') or 0 for co in p.get('color_options') or []]
     nz = [s for s in surs if s]
     if not nz:
@@ -82,18 +89,28 @@ def enrich(p):
         if band == 'steel':
             o['hex'] = strap.get('hex', '#CCCCCC')
             o['sur'] = STEEL_SUR.get(bc, X)
-            o['_label'] = lbl(bc)
+            o['_label'] = lbl(bc) if bc != 'other' else lbl(o['face'])
         else:
             hex_band = strap.get('hex', '#CCCCCC')
-            o['hex'] = '#F0F0F0' if bc in ('silver', 'white') and hex_band.upper() > '#DDDDDD' else hex_band
-            o['sur'] = 0
             cb = case.get('bucket', 'other')
+            # 软带款：带子多为黑白，色块改取表壳颜色才看得出差别
+            if cb not in ('other', 'black') or bc in ('silver', 'white'):
+                o['hex'] = case.get('hex', hex_band)
+            else:
+                o['hex'] = '#F0F0F0' if bc in ('silver', 'white') and hex_band.upper() > '#DDDDDD' else hex_band
+            o['sur'] = 0
             o['_label'] = (lbl(cb) + ' / ' + lbl(bc)) if cb != bc else lbl(bc)
         opts.append(o)
 
     if band == 'steel':
         opts.sort(key=lambda o: (ORDER.get(o['bc'], 6),))
-    # 重名消歧
+    # 重名消歧：先补表盘色，再补强调色，最后加序号；已含该词的就不重复拼
+    def with_suffix(base, bucket):
+        if not bucket or bucket == 'other':
+            return base
+        s = lbl(bucket)
+        return base if s.lower() in base.lower() else base + ' · ' + s
+
     groups = {}
     for o in opts:
         groups.setdefault(o['_label'], []).append(o)
@@ -101,17 +118,21 @@ def enrich(p):
         if len(lst) == 1:
             lst[0]['label'] = base
             continue
-        dials = {o['face'] for o in lst if o['face'] != 'other'}
-        accents = {o['accent'] for o in lst if o['accent'] != 'other'}
-        if len(dials) == len(lst):
-            for o in lst:
-                o['label'] = base if lbl(o['face']) == base else base + ' · ' + lbl(o['face'])
-        elif len(accents) == len(lst):
-            for o in lst:
-                o['label'] = base if lbl(o['accent']) == base else base + ' · ' + lbl(o['accent'])
-        else:
-            for i, o in enumerate(lst, 1):
-                o['label'] = base if i == 1 else base + ' (%d)' % i
+        for o in lst:
+            o['label'] = with_suffix(base, o['face'])
+        if len({o['label'] for o in lst}) == len(lst):
+            continue
+        for o in lst:
+            o['label'] = with_suffix(base, o['accent'])
+        if len({o['label'] for o in lst}) == len(lst):
+            continue
+        # 仍有重名：保留已有后缀，只给重复项编号
+        seen = {}
+        for o in lst:
+            b = o['label']
+            seen[b] = seen.get(b, 0) + 1
+            if seen[b] > 1:
+                o['label'] = '%s (%d)' % (b, seen[b])
     for o in opts:
         o.pop('_label', None)
     p['color_options'] = opts

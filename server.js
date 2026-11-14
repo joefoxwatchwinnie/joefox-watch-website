@@ -444,7 +444,12 @@ app.post('/admin/oem', requireAuth, upload.any(), (req, res) => {
 // ===================== PRODUCTS (extended B2B) =====================
 
 app.get('/admin/products', requireAuth, (req, res) => {
-  res.render('admin/products', { page: 'products', title: 'Product Catalog', products: db.getAllProducts() });
+  res.render('admin/products', {
+    page: 'products', title: 'Product Catalog',
+    products: db.getAllProducts(),
+    // 只在点开某款时才渲染编辑表单，避免一次吐出几 MB 的 HTML
+    editId: req.query.edit || null
+  });
 });
 
 function parseProductBody(body, existing) {
