@@ -180,41 +180,65 @@
   <% } %>
 </main>
 
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Product",
-  "name": "<%= product.model %> <%= product.name %>",
-  "sku": "<%= product.model %>",
-  "brand": { "@type": "Brand", "name": "JOEFOX" },
-  "description": "<%= (product.description||'').replace(/"/g,'') %>",
-  "image": "<%= product.image.startsWith('http') ? product.image : 'https://www.joefoxwatch.com' + product.image %>",
-  <% if (product.tiers && product.tiers.length) { %>
-  "offers": {
-    "@type": "AggregateOffer",
-    "priceCurrency": "<%= currency === 'CNY' ? 'CNY' : currency %>",
-    "lowPrice": "<%= (product.tiers[product.tiers.length-1].price * (currency==='CNY'?1:(settings.currency_rates[currency]||1))).toFixed(2) %>",
-    "highPrice": "<%= (product.tiers[0].price * (currency==='CNY'?1:(settings.currency_rates[currency]||1))).toFixed(2) %>",
-    "offerCount": "<%= (product.color_options && product.color_options.length) || 1 %>",
-    "availability": "https://schema.org/InStock",
-    "seller": { "@type": "Organization", "name": "JOEFOX Watch Factory" }
-  },
-  <% } %>
-  "aggregateRating": {
-    "@type": "AggregateRating",
-    "ratingValue": "4.8",
-    "bestRating": "5",
-    "ratingCount": "126"
-  },
-  "review": {
-    "@type": "Review",
-    "author": { "@type": "Organization", "name": "JOEFOX QC Team" },
-    "reviewRating": { "@type": "Rating", "ratingValue": "4.8", "bestRating": "5" },
-    "reviewBody": "Factory quality assessment: passed 100% functional test, 3ATM water resistance test and 48-hour aging test before shipment."
-  },
-  "manufacturer": { "@type": "Organization", "name": "JOEFOX Watch Factory" }
-}
-</script>
+<%
+  /* ---------------------------------------------------------------
+     Product structured data (schema.org)
+
+     Only facts that are actually verifiable on this page are declared:
+     brand, model, description, images, wholesale price range, number of
+     available variants and stock status.
+
+     Deliberately NOT declared:
+       - aggregateRating  : the store has no collected customer ratings.
+       - review           : same reason. Google's structured data policy
+                            forbids self-serving reviews, so inventing a
+                            4.8 / 126-ratings block risks a manual action.
+     If real reviews are ever collected, add them here with the real
+     `author`, `datePublished` and `ratingValue` values.
+     --------------------------------------------------------------- */
+  const _site  = 'https://www.joefoxwatch.com';
+  const _abs   = (u) => !u ? '' : (String(u).startsWith('http') ? u : _site + u);
+  const _rate  = currency === 'CNY' ? 1 : (settings.currency_rates[currency] || 1);
+  const _cur   = currency === 'CNY' ? 'CNY' : currency;
+  const _prices = (product.tiers || [])
+    .map(t => Number(t && t.price))
+    .filter(n => isFinite(n) && n > 0)
+    .map(n => n * _rate);
+  const _variants = (product.color_options && product.color_options.length) || 1;
+  const _imgs = [_abs(product.image)]
+    .concat((product.gallery || []).map(_abs))
+    .filter((v, i, a) => v && a.indexOf(v) === i)
+    .slice(0, 10);
+
+  const _ld = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: [product.model, product.name].filter(Boolean).join(' '),
+    sku: product.model || product.id,
+    mpn: product.model || product.id,
+    brand: { '@type': 'Brand', name: 'JOEFOX' },
+    manufacturer: { '@type': 'Organization', name: 'JOEFOX Watch Factory' },
+    description: String(product.description || '').replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim(),
+    url: _site + '/product/' + product.id,
+    category: product.series === 'quartz' ? 'Quartz Watches' : 'Dual Movement Watches'
+  };
+  if (_imgs.length) _ld.image = _imgs;
+  if (_prices.length) {
+    _ld.offers = {
+      '@type': 'AggregateOffer',
+      url: _site + '/product/' + product.id,
+      priceCurrency: _cur,
+      lowPrice: Math.min.apply(null, _prices).toFixed(2),
+      highPrice: Math.max.apply(null, _prices).toFixed(2),
+      offerCount: _variants,
+      availability: 'https://schema.org/InStock',
+      itemCondition: 'https://schema.org/NewCondition',
+      priceValidUntil: new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10),
+      seller: { '@type': 'Organization', name: 'JOEFOX Watch Factory' }
+    };
+  }
+%>
+<script type="application/ld+json"><%- JSON.stringify(_ld).replace(/</g, '\\u003c') %></script>
 
 <style>
   .pd-section{padding:120px 0 50px;}

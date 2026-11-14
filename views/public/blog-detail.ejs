@@ -55,17 +55,29 @@
   </section>
 </main>
 
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  "headline": <%- JSON.stringify(post.title) %>,
-  "description": <%- JSON.stringify(post.excerpt || '') %>,
-  "author": { "@type": "Organization", "name": "JOEFOX Watch Factory" },
-  "publisher": { "@type": "Organization", "name": "JOEFOX" },
-  "datePublished": "<%= new Date(post.created_at).toISOString() %>"
-}
-</script>
+<%
+  const _blogUrl = 'https://www.joefoxwatch.com/blog/' + post.slug;
+  const _blogImg = (() => {
+    const inner = /<img[^>]+src="([^"]+)"/i.exec(post.content || '');
+    const c = post.image || (inner && inner[1]) || '';
+    return c ? (String(c).startsWith('http') ? c : 'https://www.joefoxwatch.com' + c) : '';
+  })();
+  const _blogLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: String(post.title || '').slice(0, 110),
+    description: String(post.excerpt || '').replace(/[\r\n\t]+/g, ' ').trim(),
+    author: { '@type': 'Organization', name: post.author || 'JOEFOX Watch Factory', url: 'https://www.joefoxwatch.com' },
+    publisher: { '@type': 'Organization', name: 'JOEFOX Watch Factory', url: 'https://www.joefoxwatch.com' },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': _blogUrl },
+    url: _blogUrl,
+    datePublished: new Date(post.created_at).toISOString(),
+    dateModified: new Date(post.updated_at || post.created_at).toISOString(),
+    inLanguage: 'en'
+  };
+  if (_blogImg) _blogLd.image = [_blogImg];
+%>
+<script type="application/ld+json"><%- JSON.stringify(_blogLd).replace(/</g, '\\u003c') %></script>
 
 <style>
   .page-hero{background:var(--ink);color:#fff;padding:130px 0 64px;}
