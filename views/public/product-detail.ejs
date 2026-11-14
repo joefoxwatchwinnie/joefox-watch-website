@@ -13,6 +13,17 @@
   const bandType = product.band_type || 'steel';
   const bandNote = product.band_note || 'Stainless steel bracelet';
   const hasSur = sortedColors.some(c => surFor(c) > 0);
+  // 石英表的钢带标配是合金包边带；实心不锈钢带属于收费升级（额度在后台设置里改）
+  const solidSur = Number(settings.solid_band_sur != null ? settings.solid_band_sur : 8);
+  const specStrap = (product.specs && product.specs.strap) || '';
+  const alreadySolid = /solid/i.test(specStrap) || /solid/i.test(bandNote);
+  const isQuartzSteel = (product.series === 'quartz' && bandType === 'steel' && !alreadySolid);
+  // 实际有加价的钢带颜色（按色块自身数据推导，避免文案与价格不一致）
+  const SUR_WORD = { silver: 'silver', black: 'black', blue: 'blue', 'rose-gold': 'rose gold', 'two-tone-gold': 'two-tone', gold: 'gold' };
+  const surWords = [...new Set(sortedColors.filter(c => surFor(c) > 0).map(c => SUR_WORD[c.bc]).filter(Boolean))];
+  const surText = surWords.length <= 1
+    ? (surWords[0] || '')
+    : surWords.slice(0, -1).join(', ') + ' and ' + surWords.slice(-1);
 %>
 <main>
   <section class="pd-section">
@@ -58,7 +69,11 @@
           <% if (product.color_options && product.color_options.length) { %>
           <div class="color-picker">
             <h3>Color Options <span class="cp-count"><%= sortedColors.length %> colors available</span></h3>
-            <p class="cp-band">Strap: <strong><%= bandNote %></strong><%= bandType === 'steel' ? ' — surcharge applies to black / rose gold / two-tone / gold plating only. Silver and blue steel keep the base price.' : ' — one price for every color, no surcharge.' %></p>
+            <p class="cp-band">Strap: <strong><%= bandNote %></strong><%= isQuartzSteel ? ' (standard)' : '' %></p>
+            <p class="cp-band cp-band-sub">
+              <% if (isQuartzSteel && solidSur > 0) { %>Solid stainless-steel band available at <strong>+¥<%= solidSur %></strong>/pc.&nbsp; <% } %>
+              <% if (hasSur) { %>Colour surcharge applies to <strong><%= surText %></strong> finishes only — every other colour stays at the base price.<% } else { %>One price for every colour, no surcharge.<% } %>
+            </p>
             <div class="cp-swatches">
               <% sortedColors.forEach(c => { const sur = surFor(c); const tt = (c.bc === 'two-tone-gold'); %>
               <button type="button" class="cp-swatch" data-img="<%= c.image %>" data-name="<%= c.label || c.name %>" data-sur="<%= sur %>" title="<%= c.label || c.name %><%= sur ? ' · +¥' + sur + '/pc' : ' · no surcharge' %>">
@@ -75,8 +90,8 @@
           <% if (product.gold_option) { %>
             <p class="jap-note">ⓘ Tone option — <%= product.gold_option %></p>
           <% } %>
-          <% if (product.specs && product.specs.solid_steel) { %>
-            <p class="jap-note">ⓘ Strap option — <%= product.specs.solid_steel.replace(/[（）]/g,'') %></p>
+          <% if (product.specs && product.specs.solid_steel && !isQuartzSteel) { %>
+            <p class="jap-note">ⓘ Strap option — solid stainless-steel strap available, +¥<%= solidSur %>/pc.</p>
           <% } %>
           <% if (product.japanese_option) { %>
             <p class="jap-note">ⓘ <%= t('detail.japanese_option') %> — <%= product.japanese_option.replace(/[（）]/g,'') %></p>
@@ -166,7 +181,7 @@
   <section class="related">
     <div class="wrap">
       <div class="eyebrow">More Models</div>
-      <h2 class="section-title">Related dual-movement watches</h2>
+      <h2 class="section-title"><%= product.series === 'quartz' ? 'Related quartz watches' : 'Related dual-movement watches' %></h2>
       <div class="rel-grid">
         <% related.forEach(p => { %>
         <a class="rel-card" href="/product/<%= p.id %>">
@@ -266,6 +281,7 @@
   .color-picker h3{font-size:.95rem;font-weight:700;display:flex;align-items:baseline;gap:10px;margin-bottom:8px;}
   .cp-count{font-size:.72rem;font-weight:600;color:var(--gray-500);letter-spacing:.06em;text-transform:uppercase;}
   .cp-band{font-size:.76rem;color:var(--gray-700);line-height:1.5;margin-bottom:14px;}
+  .cp-band-sub{font-size:.72rem;color:var(--gray-500);margin-top:-10px;margin-bottom:14px;}
   .cp-swatches{display:flex;flex-wrap:wrap;gap:8px;}
   .cp-swatch{background:#fff;border:2px solid var(--gray-300);border-radius:10px;padding:9px 8px 7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;width:94px;transition:.2s var(--ease);font-family:inherit;}
   .cp-dot{width:34px;height:34px;border-radius:50%;background:var(--fill,#CCC);border:3px solid var(--ring,#999);box-shadow:inset 0 2px 5px rgba(255,255,255,.45),0 1px 3px rgba(0,0,0,.18);}

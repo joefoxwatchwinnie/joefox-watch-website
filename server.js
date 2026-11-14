@@ -328,6 +328,7 @@ app.post('/admin/settings', requireAuth, uploadMixed.fields([
     address: req.body.address || settings.address,
     site_url: req.body.site_url || settings.site_url,
     currency_default: req.body.currency_default || settings.currency_default,
+    solid_band_sur: req.body.solid_band_sur === undefined ? (settings.solid_band_sur || 0) : (parseInt(req.body.solid_band_sur, 10) || 0),
     logo_invert: req.body.logo_invert === '1',
     smtp_host: req.body.smtp_host ?? settings.smtp_host,
     smtp_port: req.body.smtp_port ?? settings.smtp_port,

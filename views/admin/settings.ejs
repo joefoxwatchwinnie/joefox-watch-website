@@ -41,6 +41,11 @@
         <% }) %>
       </select>
     </div>
+    <div class="form-group">
+      <label>Solid Steel Band Surcharge (¥ per pc)</label>
+      <input type="number" name="solid_band_sur" step="1" min="0" value="<%= settings.solid_band_sur != null ? settings.solid_band_sur : 8 %>">
+      <p class="hint">石英表的钢带标配是<b>合金包边带</b>；客户要实心不锈钢带时每只加这个金额。设 0 则不显示该升级项。</p>
+    </div>
   </div>
 
   <h2>Multi-Currency Rates (base: CNY 1.00)</h2>
