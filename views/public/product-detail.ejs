@@ -24,6 +24,19 @@
   const surText = surWords.length <= 1
     ? (surWords[0] || '')
     : surWords.slice(0, -1).join(', ') + ' and ' + surWords.slice(-1);
+  // 全部配色都要加价（例如整款都是电镀壳）时，文案不能说"其他颜色按底价"
+  const allSur = sortedColors.length > 0 && sortedColors.every(c => surFor(c) > 0);
+  const surVals = [...new Set(sortedColors.map(c => surFor(c)))];
+  const allSurSame = surVals.length === 1 ? surVals[0] : 0;
+  // 全色统一加价时，直接折进阶梯价，页面看到的价就是成交价，避免"底价 + 必加"两套数字
+  const bakedSur = (allSur && allSurSame > 0) ? allSurSame : 0;
+  const cpDefault = bakedSur
+    ? 'Tap a colour to switch photo — every colour costs the same (plating included).'
+    : (allSur
+        ? 'Tap a colour to switch photo — a plating surcharge of ¥' + (allSurSame || surVals[0]) + '/pc applies to every colour.'
+        : (hasSur
+            ? 'Tap a color to switch photo & update prices — plating colors carry a small surcharge.'
+            : 'Tap a color to switch photo — every color is the same price.'));
 %>
 <main>
   <section class="pd-section">
@@ -58,7 +71,7 @@
               <thead><tr><th><%= t('detail.qty') %></th><th><%= t('detail.price') %></th></tr></thead>
               <tbody>
                 <% product.tiers.forEach(tr => { %>
-                <tr><td><%= tr.qty %> pcs</td><td class="price" data-base="<%= tr.price %>"><%= fmtPrice(tr.price) %></td></tr>
+                <tr><td><%= tr.qty %> pcs</td><td class="price" data-base="<%= Number(tr.price) + bakedSur %>"><%= fmtPrice(Number(tr.price) + bakedSur) %></td></tr>
                 <% }) %>
               </tbody>
             </table>
@@ -72,22 +85,23 @@
             <p class="cp-band">Strap: <strong><%= bandNote %></strong><%= isQuartzSteel ? ' (standard)' : '' %></p>
             <p class="cp-band cp-band-sub">
               <% if (isQuartzSteel && solidSur > 0) { %>Solid stainless-steel band available at <strong>+¥<%= solidSur %></strong>/pc.&nbsp; <% } %>
-              <% if (hasSur) { %>Colour surcharge applies to <strong><%= surText %></strong> finishes only — every other colour stays at the base price.<% } else { %>One price for every colour, no surcharge.<% } %>
+              <% if (bakedSur) { %>Prices above already include the <strong>+¥<%= bakedSur %></strong>/pc plating surcharge that applies to every colour of this model.<% } else if (allSur) { %>Every colour in this model is a plated finish — <strong>+¥<%= allSurSame || surVals[0] %></strong>/pc is added to the tier price when you pick a colour.<% } else if (hasSur) { %>Colour surcharge applies to <strong><%= surText %></strong> finishes only — every other colour stays at the base price.<% } else { %>One price for every colour, no surcharge.<% } %>
             </p>
             <div class="cp-swatches">
-              <% sortedColors.forEach(c => { const sur = surFor(c); const tt = (c.bc === 'two-tone-gold'); %>
+              <% sortedColors.forEach(c => { const sur = Math.max(0, surFor(c) - bakedSur); const tt = (c.bc === 'two-tone-gold'); %>
               <button type="button" class="cp-swatch" data-img="<%= c.image %>" data-name="<%= c.label || c.name %>" data-sur="<%= sur %>" title="<%= c.label || c.name %><%= sur ? ' · +¥' + sur + '/pc' : ' · no surcharge' %>">
                 <span class="cp-dot <%= tt ? 'tt' : '' %>" style="<%= tt ? '' : '--fill:' + (c.hex || '#CCC') + ';--ring:' + (c.hex2 || c.hex || '#999') %>"></span>
                 <span class="cp-name"><%= c.label || c.name %></span>
-                <% if (sur) { %><span class="cp-badge">+¥<%= sur %></span><% } else { %><span class="cp-badge cp-badge-0">Base</span><% } %>
+                <% if (sur) { %><span class="cp-badge">+¥<%= sur %></span><% } else if (bakedSur) { %><span class="cp-badge cp-badge-0">Incl.</span><% } else { %><span class="cp-badge cp-badge-0">Base</span><% } %>
               </button>
               <% }) %>
             </div>
-            <p class="cp-selected" id="cpSelected"><%= hasSur ? 'Tap a color to switch photo & update prices — plating colors carry a small surcharge.' : 'Tap a color to switch photo — every color is the same price.' %></p>
+            <p class="cp-selected" id="cpSelected"><%= cpDefault %></p>
           </div>
           <% } %>
 
-          <% if (product.gold_option) { %>
+          <% /* 颜色加价里已经含了镀金差价时，不再重复挂一条"Gold Tone +¥6" */ %>
+          <% if (product.gold_option && !hasSur) { %>
             <p class="jap-note">ⓘ Tone option — <%= product.gold_option %></p>
           <% } %>
           <% if (product.specs && product.specs.solid_steel && !isQuartzSteel) { %>
