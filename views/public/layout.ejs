@@ -10,11 +10,12 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta property="og:image" content="<%= settings.site_url.replace(/\/$/,'') %>/favicon-512.png">
-  <link rel="canonical" href="<%= settings.site_url.replace(/\/$/,'') %><%= (path==='/'?'':path) %>">
+  <link rel="canonical" href="<%= (typeof canonicalUrl !== 'undefined' && canonicalUrl) ? canonicalUrl : (settings.site_url.replace(/\/$/,'') + (path==='/'?'':path)) %>">
+  <% if (typeof robotsNoindex !== 'undefined' && robotsNoindex) { %><meta name="robots" content="noindex, follow"><% } %>
   <meta property="og:type" content="website">
   <meta property="og:title" content="<%= meta.title %>">
   <meta property="og:description" content="<%= meta.meta_description %>">
-  <meta property="og:url" content="<%= settings.site_url.replace(/\/$/,'') %><%= (path==='/'?'':path) %>">
+  <meta property="og:url" content="<%= (typeof canonicalUrl !== 'undefined' && canonicalUrl) ? canonicalUrl : (settings.site_url.replace(/\/$/,'') + (path==='/'?'':path)) %>">
   <meta name="twitter:card" content="summary">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -90,11 +91,11 @@
     .nav-whatsapp svg{color:var(--wa);}
     /* lang & currency switchers */
     .switcher{display:flex;align-items:center;gap:4px;border:1px solid var(--gray-300);border-radius:999px;padding:3px;}
-    .switcher a{font-size:.74rem;font-weight:600;padding:3px 8px;border-radius:999px;color:var(--gray-500);text-transform:uppercase;}
-    .switcher a.on{background:var(--ink);color:#fff;}
-    .switcher a.cur-flag{display:flex;align-items:center;padding:2px 4px;}
-    .switcher a.cur-flag svg{width:24px;height:16px;display:block;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15);}
-    .switcher a.cur-flag.on{background:transparent;outline:2px solid var(--ink);outline-offset:1px;}
+    .switcher a,.switcher button{font:inherit;font-size:.74rem;font-weight:600;padding:3px 8px;border:0;background:none;cursor:pointer;border-radius:999px;color:var(--gray-500);text-transform:uppercase;}
+    .switcher a.on,.switcher button.on{background:var(--ink);color:#fff;}
+    .switcher a.cur-flag,.switcher button.cur-flag{display:flex;align-items:center;padding:2px 4px;}
+    .switcher a.cur-flag svg,.switcher button.cur-flag svg{width:24px;height:16px;display:block;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15);}
+    .switcher a.cur-flag.on,.switcher button.cur-flag.on{background:transparent;outline:2px solid var(--ink);outline-offset:1px;}
 
     /* WhatsApp float */
     .wa-float{position:fixed;bottom:26px;right:26px;z-index:120;width:58px;height:58px;border-radius:50%;background:var(--wa);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(37,211,102,.45);transition:.25s var(--ease);}
@@ -214,12 +215,12 @@
             };
           %>
           <% Object.keys(curFlags).forEach(c => { %>
-            <a href="?cur=<%= c %>" class="cur-flag <%= currency===c?'on':'' %>" title="<%= c %>" aria-label="<%= c %>"><%- curFlags[c] %></a>
+            <button type="button" data-cur="<%= c %>" class="cur-flag <%= currency===c?'on':'' %>" title="<%= c %>" aria-label="<%= c %>"><%- curFlags[c] %></button>
           <% }) %>
         </div>
         <div class="switcher" title="Language">
           <% langs.forEach(l => { %>
-            <a href="?lang=<%= l %>" class="<%= lang===l?'on':'' %>"><%= l %></a>
+            <button type="button" data-lang="<%= l %>" class="<%= lang===l?'on':'' %>"><%= l %></button>
           <% }) %>
         </div>
         <a href="<%= whatsappLink %>" target="_blank" rel="noopener" class="nav-whatsapp" aria-label="WhatsApp">
@@ -320,6 +321,24 @@
       card.querySelectorAll('.card-cdot').forEach(d => d.classList.remove('on'));
       dot.classList.add('on');
     }, true);
+
+    // Currency / language switcher — POST 到 /prefs 写会话，地址栏不出现切换参数，
+    // 这样爬虫不会为每个页面再生成一堆“备用网页”。
+    document.querySelectorAll('[data-cur],[data-lang]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        const body = {};
+        if (btn.dataset.cur) body.cur = btn.dataset.cur;
+        if (btn.dataset.lang) body.lang = btn.dataset.lang;
+        try {
+          await fetch('/prefs', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+        } catch (_) {}
+        location.reload();
+      });
+    });
 
     // Reveal on scroll
     const io = new IntersectionObserver((entries) => {

@@ -37,6 +37,24 @@ app.use(session({
   cookie: { maxAge: 1000 * 60 * 60 * 24 }
 }));
 
+// ---------- canonical host ----------
+// 站点正式域名是 www.joefoxwatch.com。裸域与 railway 预览域名如果也返回 200，
+// 整个站会变成两份/三份重复内容，Search Console 就会报“备用网页（有适当的规范标记）”。
+const CANONICAL_HOST = 'www.joefoxwatch.com';
+const CANONICAL_ORIGIN = 'https://' + CANONICAL_HOST;
+app.use((req, res, next) => {
+  const host = String(req.headers.host || '').toLowerCase().split(':')[0];
+  if (host === 'joefoxwatch.com') {
+    return res.redirect(301, CANONICAL_ORIGIN + req.originalUrl);
+  }
+  // 预览域名 / 内网健康检查：照常服务，但永远不进索引
+  if (host && host !== CANONICAL_HOST &&
+      !host.startsWith('localhost') && !host.startsWith('127.') && !host.startsWith('192.168.')) {
+    res.set('X-Robots-Tag', 'noindex, nofollow');
+  }
+  next();
+});
+
 // ---------- i18n & currency middleware ----------
 app.use((req, res, next) => {
   const settings = db.getSettings();
@@ -65,7 +83,46 @@ app.use((req, res, next) => {
   delete req.session.success;
   delete req.session.error;
   res.locals.whatsappLink = 'https://wa.me/' + String(settings.whatsapp || '').replace(/\D/g, '');
+
+  // canonical：只保留真正区分内容的参数，避免 ?cur= / ?lang= 这类变体被当成独立页面。
+  // 之前 canonical 只取 req.path，导致 sitemap 里的 /products?series=quartz 自己声明
+  // “我是 /products 的副本”，Google 只能把它归到“备用网页”。
+  const siteBase = String(settings.site_url || CANONICAL_ORIGIN).replace(/\/$/, '');
+  const canonKeys = ['series', 'category', 'movement'];
+  const canonQuery = canonKeys
+    .filter(k => req.query[k])
+    .map(k => k + '=' + encodeURIComponent(String(req.query[k])))
+    .join('&');
+  const cleanPath = req.path === '/' ? '/' : req.path.replace(/\/+$/, '');
+  res.locals.canonicalUrl = siteBase + (cleanPath === '/' ? '' : cleanPath) + (canonQuery ? '?' + canonQuery : '');
+  res.locals.canonicalPath = cleanPath || '/';
+  // 站内搜索 / 跟踪参数生成的是无限变体，标 noindex 但保留链接权重
+  const junk = Object.keys(req.query).filter(k => !canonKeys.includes(k) && !['cur', 'lang', 'utm_source', 'utm_medium', 'utm_campaign'].includes(k));
+  if (junk.length || req.query.q) res.locals.robotsNoindex = true;
   next();
+});
+
+// ---------- URL 规范化（301） ----------
+// 1. 非根路径结尾斜杠 -> 去掉（原来 /products/ 会 200 出第二份页面）
+// 2. ?cur= / ?lang= 这种切换参数 -> 会话已记下，301 回干净 URL，不再产生可索引变体
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  const trailing = req.path.length > 1 && req.path.endsWith('/');
+  const pref = req.query.cur || req.query.lang;
+  if (!trailing && !pref) return next();
+  const keep = Object.keys(req.query).filter(k => k !== 'cur' && k !== 'lang');
+  const qs = keep.map(k => k + '=' + encodeURIComponent(String(req.query[k]))).join('&');
+  const base = req.path.length > 1 ? req.path.replace(/\/+$/, '') : '/';
+  return res.redirect(301, base + (qs ? '?' + qs : ''));
+});
+
+// 语言/货币切换：改成 POST，不再用 <a href="?cur="> 这种可被爬虫抓取的链接
+app.post('/prefs', (req, res) => {
+  const settings = db.getSettings();
+  const { cur, lang } = req.body || {};
+  if (cur && settings.currency_rates && settings.currency_rates[cur]) req.session.cur = cur;
+  if (lang && langs.includes(lang)) req.session.lang = lang;
+  res.json({ ok: true, cur: req.session.cur || null, lang: req.session.lang || null });
 });
 
 function requireAuth(req, res, next) {
@@ -117,8 +174,8 @@ app.get('/products', (req, res) => {
 });
 
 // Aliases for legacy / series landing pages
-app.get('/dual-movement-watches', (req, res) => res.redirect('/products?series=dual-movement'));
-app.get('/quartz-watches', (req, res) => res.redirect('/products?series=quartz'));
+app.get('/dual-movement-watches', (req, res) => res.redirect(301, '/products?series=dual-movement'));
+app.get('/quartz-watches', (req, res) => res.redirect(301, '/products?series=quartz'));
 
 // Product detail with tier pricing & MOQ
 app.get('/product/:id', (req, res) => {
