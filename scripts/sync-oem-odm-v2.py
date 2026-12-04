@@ -37,6 +37,9 @@ SERVICES = [
     ('Pre-production Sampling',
      'Photo and physical samples approved before bulk production begins.',
      'public/uploads/oem/oem-sampling.jpg'),
+    ('Mass Production',
+     'Bulk assembly, final inspection and packing after your sample is approved.',
+     'public/uploads/oem/oem-mass-production.jpg'),
 ]
 
 MOQ = '100-300 pcs'
@@ -77,7 +80,7 @@ def main():
 
     # 校验
     r = s.get(base + '/admin/oem', timeout=60)
-    for t in ['Case & Product Development', 'Custom Hands & Indexes', 'Pre-production Sampling']:
+    for t in ['Case & Product Development', 'Custom Hands & Indexes', 'Pre-production Sampling', 'Mass Production']:
         print(('  OK  ' if t in r.text else '  MISS'), t)
     if 'Custom Packaging' in r.text:
         print('  WARN Custom Packaging still present')
