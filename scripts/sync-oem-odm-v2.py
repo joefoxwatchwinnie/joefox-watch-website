@@ -31,15 +31,12 @@ SERVICES = [
     ('Case & Product Development',
      'New case shape, dimensions and full product design from your drawings or a concept.',
      'public/uploads/oem/modification.jpg'),
-    ('Custom Packaging',
-     'Branded boxes, tags and manuals sized to your product and market.',
-     'public/uploads/oem/packaging.jpg'),
     ('Custom Hands & Indexes',
      'Bespoke hand shapes, applied indexes and dial finishing for a unique look.',
-     'public/uploads/oem/dial.jpg'),
+     'public/uploads/oem/oem-hands-indexes.jpg'),
     ('Pre-production Sampling',
      'Photo and physical samples approved before bulk production begins.',
-     'public/uploads/oem/dial.jpg'),
+     'public/uploads/oem/oem-sampling.jpg'),
 ]
 
 MOQ = '100-300 pcs'
@@ -80,8 +77,12 @@ def main():
 
     # 校验
     r = s.get(base + '/admin/oem', timeout=60)
-    for t in ['Case & Product Development', 'Custom Packaging', 'Pre-production Sampling']:
+    for t in ['Case & Product Development', 'Custom Hands & Indexes', 'Pre-production Sampling']:
         print(('  OK  ' if t in r.text else '  MISS'), t)
+    if 'Custom Packaging' in r.text:
+        print('  WARN Custom Packaging still present')
+    else:
+        print('  OK   Custom Packaging removed')
     if '100-300 pcs' in r.text:
         print('  OK   moq=100-300 pcs')
     else:

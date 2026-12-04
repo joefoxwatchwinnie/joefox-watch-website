@@ -42,7 +42,7 @@
       <div class="feature-box reveal">
         <div class="eyebrow"><%= t('oem.customization_eyebrow') %></div>
         <p class="feature-line"><%= oem.content %></p>
-        <p class="tooling-note"><%= t('oem.tooling_note') %></p>
+        <p class="tooling-note"><% t('oem.tooling_note').split(/(?<=[。.;；])\s*/).filter(Boolean).forEach(function(s){ %><span class="tn-line"><%= s %></span><% }) %></p>
         <a href="/contact" class="btn btn-light"><%= t('oem.cta_start') %></a>
       </div>
     </div>
@@ -138,7 +138,9 @@
   .feature-box::after{content:"";position:absolute;bottom:-80px;left:-80px;width:260px;height:260px;border:1px solid rgba(179,145,90,.18);border-radius:50%;}
   .feature-box .eyebrow{color:var(--gold-soft);}
   .feature-line{font-size:clamp(1.2rem,3vw,1.65rem);font-weight:600;line-height:1.45;max-width:820px;margin:14px auto 20px;}
-  .tooling-note{display:inline-block;font-size:.88rem;color:rgba(255,255,255,.78);max-width:680px;margin:0 auto 30px;padding:12px 20px;border:1px solid rgba(179,145,90,.35);border-radius:8px;background:rgba(179,145,90,.08);}
+  .tooling-note{display:inline-block;font-size:.88rem;color:rgba(255,255,255,.78);max-width:680px;margin:0 auto 30px;padding:14px 22px;border:1px solid rgba(179,145,90,.35);border-radius:8px;background:rgba(179,145,90,.08);}
+  .tooling-note .tn-line{display:block;line-height:1.7;}
+  .tooling-note .tn-line + .tn-line{margin-top:2px;}
   .feature-box .btn{margin-top:6px;}
 
   /* PROCESS */
