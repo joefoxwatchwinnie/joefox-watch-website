@@ -1,0 +1,78 @@
+{
+  "generated": "2026-11-23",
+  "posts": [
+    {
+      "slug": "watch-brand-cost-breakdown",
+      "title": "How Much Does It Really Cost to Launch a Watch Brand? A Line-by-Line Breakdown",
+      "excerpt": "The real cost of a first watch order, line by line: sampling, tooling (free at 2,000+ pcs, RMB 300 below), unit price from ¥15, plating surcharges, packaging and freight — with a worked example you can copy into your own spreadsheet.",
+      "html": "watch-brand-cost-breakdown.html",
+      "image": "/uploads/blog/blog-cover-cost-breakdown.jpg",
+      "created_at": "2026-12-08T07:15:00.000Z",
+      "active": true,
+      "category": "Products & Pricing",
+      "pinned": false
+    },
+    {
+      "slug": "oem-watch-manufacturing-process",
+      "title": "OEM Watch Manufacturing Process: From Order to Sample to Finished Watch",
+      "excerpt": "From confirmed order to container loading: 60–80 days. What actually happens in quotation, spec and mock-up, sampling, sample approval, the 30-day production run and dispatch — and what to decide before you ask for a price.",
+      "html": "oem-watch-manufacturing-process.html",
+      "image": "/uploads/blog/blog-cover-process.jpg",
+      "created_at": "2026-11-23T10:30:00.000Z",
+      "active": true,
+      "category": "OEM & Production",
+      "pinned": false
+    },
+    {
+      "slug": "why-buy-wholesale-watches-from-joefox-factory",
+      "title": "Why Buy Wholesale Watches From JOEFOX? Inside Our Guangzhou Factory",
+      "excerpt": "A straight answer to the question every new buyer asks: who are you, what do you actually make, and how do you control quality? Factory floor, five QC gates and how to verify us before you send money — making watches since 1990.",
+      "html": "why-buy-wholesale-watches-from-joefox-factory.html",
+      "image": "/uploads/blog/blog-cover-factory.jpg",
+      "active": true,
+      "category": "Inside the Factory",
+      "pinned": true
+    },
+    {
+      "slug": "how-to-choose-a-watch-manufacturer",
+      "title": "How to Choose a Watch Manufacturer: A 12-Point Checklist for Importers",
+      "excerpt": "Most sourcing mistakes are decided in the first two weeks, before a single deposit is paid. Use this checklist to separate a real watch factory from a middleman — and to avoid the four failures importers hit most often.",
+      "html": "how-to-choose-a-watch-manufacturer.html",
+      "image": "/uploads/blog/blog-cover-audit.jpg",
+      "active": true,
+      "category": "Sourcing & Audit",
+      "pinned": false
+    },
+    {
+      "slug": "analog-digital-dual-movement-watches-guide",
+      "title": "Analog-Digital Dual Movement Watches: The Complete Buyer's Guide",
+      "excerpt": "Dual-movement watches sell well because they look technical and price well. Here is how the two movements work together, what to check before ordering, and how to build a color range that actually sells.",
+      "html": "analog-digital-dual-movement-watches-guide.html",
+      "image": "/uploads/blog/blog-cover-dual.jpg",
+      "active": true,
+      "category": "Products & Pricing",
+      "pinned": false
+    },
+    {
+      "slug": "oem-watch-moq-and-lead-time-explained",
+      "title": "OEM Watch MOQ, Plating Surcharges and Payment Terms — Explained Without the Fog",
+      "excerpt": "Why is MOQ 100 pcs for one color but 300 for three? Why does the same watch cost more in gold? How do deposit, inspection and freight actually work? A plain-language breakdown of the numbers on our quotes.",
+      "html": "oem-watch-moq-and-lead-time-explained.html",
+      "image": "/uploads/blog/blog-cover-moq.jpg",
+      "active": true,
+      "category": "Products & Pricing",
+      "pinned": false
+    },
+    {
+      "slug": "private-label-oem-odm-watch-manufacturing",
+      "title": "Private Label, OEM or ODM: Which Watch Manufacturing Model Fits Your Brand?",
+      "excerpt": "Tooling RMB 1,500–3,000, MOQ set by the style, exclusivity written into the contract — how the three models differ on cost, ownership and who else can sell your watch.",
+      "html": "private-label-oem-odm-watch-manufacturing.html",
+      "image": "/uploads/blog/blog-cover-private-label.jpg",
+      "created_at": "2026-11-24T08:00:00.000Z",
+      "active": true,
+      "category": "OEM & Production",
+      "pinned": false
+    }
+  ]
+}
