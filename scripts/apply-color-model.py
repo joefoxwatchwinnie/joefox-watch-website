@@ -32,7 +32,8 @@ FACE_LABEL = {
     'two-tone-gold': 'Two-Tone', 'grey': 'Grey', 'other': 'Standard',
 }
 ORDER = {'silver': 0, 'black': 1, 'blue': 2, 'rose-gold': 3, 'two-tone-gold': 4, 'gold': 5}
-STEEL_SUR = {'silver': 0, 'blue': 0, 'grey': 0}
+# 蓝色钢带同样要电镀，按本款 band_sur 收；只有银/灰钢带免加价
+STEEL_SUR = {'silver': 0, 'grey': 0}
 
 
 def band_of(p):

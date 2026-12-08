@@ -1,9 +1,9 @@
 <main>
   <section class="page-hero">
     <div class="wrap">
-      <div class="eyebrow">Blog</div>
-      <h1>Insights & Watch Knowledge</h1>
-      <p>Factory insights, buying guides and industry knowledge from the JOEFOX team.</p>
+      <div class="eyebrow"><%= t('blog.eyebrow') %></div>
+      <h1><%= t('blog.title') %></h1>
+      <p><%= t('blog.subtitle') %></p>
     </div>
   </section>
 
@@ -11,12 +11,53 @@
     <div class="wrap">
       <% if (!posts.length) { %>
         <div class="blog-empty">
-          <p>Articles are coming soon. Stay tuned!</p>
+          <p><%= t('blog.empty_coming_soon') %></p>
         </div>
       <% } else { %>
-        <div class="blog-grid">
-          <% posts.forEach(p => { %>
-          <article class="blog-card reveal">
+        <%
+          const CAT_ORDER = ['Inside the Factory', 'Sourcing & Audit', 'OEM & Production', 'Products & Pricing'];
+          const pinned = posts.find(p => p.pinned);
+          const rest = pinned ? posts.filter(p => p.id !== pinned.id) : posts;
+          const cats = [...new Set(posts.map(p => (p.category || '').trim()).filter(Boolean))]
+            .sort((a, b) => {
+              const ia = CAT_ORDER.indexOf(a), ib = CAT_ORDER.indexOf(b);
+              return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+            });
+        %>
+
+        <% if (pinned) { %>
+        <a class="blog-feature" href="/blog/<%= pinned.slug %>" data-cat="<%= pinned.category || '' %>">
+          <div class="feat-img">
+            <% if (pinned.image) { %>
+              <img src="<%= pinned.image %>" alt="<%= pinned.title %>">
+            <% } else { %>
+              <div class="blog-noimg">JOEFOX</div>
+            <% } %>
+          </div>
+          <div class="feat-body">
+            <div class="feat-eyebrow">
+              <span class="feat-badge"><%= t('blog.start_here') %></span>
+              <% if (pinned.category) { %><span><%= pinned.category %></span><% } %>
+            </div>
+            <h2><%= pinned.title %></h2>
+            <% if (pinned.excerpt) { %><p><%= pinned.excerpt %></p><% } %>
+            <span class="feat-more"><%= t('blog.read_full_story') %></span>
+          </div>
+        </a>
+        <% } %>
+
+        <% if (cats.length) { %>
+        <div class="cat-bar">
+          <button type="button" class="cat-chip is-on" data-filter="all"><%= t('blog.all_articles') %></button>
+          <% cats.forEach(c => { %>
+            <button type="button" class="cat-chip" data-filter="<%= c %>"><%= c %></button>
+          <% }) %>
+        </div>
+        <% } %>
+
+        <div class="blog-grid" id="blogGrid">
+          <% rest.forEach(p => { %>
+          <article class="blog-card reveal" data-cat="<%= p.category || '' %>">
             <a href="/blog/<%= p.slug %>" class="blog-card-img">
               <% if (p.image) { %>
                 <img src="<%= p.image %>" alt="<%= p.title %>" loading="lazy">
@@ -26,27 +67,57 @@
             </a>
             <div class="blog-card-body">
               <div class="blog-meta">
+                <% if (p.category) { %><span class="blog-cat"><%= p.category %></span><% } %>
                 <span><%= new Date(p.created_at).toISOString().slice(0,10) %></span>
-                <span><%= p.author %></span>
               </div>
               <h3><a href="/blog/<%= p.slug %>"><%= p.title %></a></h3>
               <% if (p.excerpt) { %><p><%= p.excerpt %></p><% } %>
-              <a href="/blog/<%= p.slug %>" class="blog-more">Read More →</a>
+              <a href="/blog/<%= p.slug %>" class="blog-more"><%= t('blog.read_more') %></a>
             </div>
           </article>
           <% }) %>
         </div>
+        <div class="blog-empty" id="blogEmpty" hidden><p><%= t('blog.no_articles_in_category') %></p></div>
       <% } %>
     </div>
   </section>
 </main>
 
 <style>
-  .page-hero{background:var(--ink);color:#fff;padding:130px 0 64px;}
+  .page-hero{background:var(--ink);color:#fff;padding:166px 0 64px;}
   .page-hero .eyebrow{color:rgba(255,255,255,.6);}
   .page-hero h1{font-size:clamp(1.9rem,4.4vw,3rem);font-weight:700;letter-spacing:-.02em;}
   .page-hero p{color:rgba(255,255,255,.75);font-size:1.05rem;max-width:680px;margin-top:12px;}
   .blog-section{padding:80px 0;}
+
+  /* 置顶大卡 */
+  .blog-feature{display:grid;grid-template-columns:1.3fr 1fr;background:#14161a;
+    border-radius:var(--radius);overflow:hidden;margin-bottom:44px;color:#fff;
+    transition:.35s var(--ease);}
+  .blog-feature:hover{transform:translateY(-4px);box-shadow:0 34px 60px -32px rgba(0,0,0,.45);}
+  .feat-img{position:relative;aspect-ratio:16/9;background:#0e1013;overflow:hidden;}
+  .feat-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    transition:transform .7s var(--ease);}
+  .blog-feature:hover .feat-img img{transform:scale(1.04);}
+  .feat-body{padding:34px 38px;display:flex;flex-direction:column;justify-content:center;}
+  .feat-eyebrow{display:flex;align-items:center;gap:12px;font-size:.7rem;letter-spacing:.16em;
+    text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:18px;}
+  .feat-badge{background:#c8ab6a;color:#14161a;font-weight:700;padding:4px 9px;
+    border-radius:2px;letter-spacing:.12em;font-size:.66rem;}
+  .feat-body h2{font-family:Georgia,'Times New Roman',serif;font-weight:400;
+    font-size:clamp(1.2rem,1.9vw,1.5rem);line-height:1.32;margin-bottom:12px;letter-spacing:-.01em;}
+  .feat-body p{color:rgba(255,255,255,.6);font-size:.88rem;line-height:1.65;margin-bottom:18px;
+    display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+  .feat-more{font-size:.82rem;font-weight:600;color:#c8ab6a;letter-spacing:.05em;margin-top:auto;}
+
+  /* 分类筛选 */
+  .cat-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px;}
+  .cat-chip{border:1px solid var(--gray-300);background:#fff;padding:8px 16px;border-radius:999px;
+    font-size:.8rem;font-weight:600;color:var(--gray-700);cursor:pointer;
+    transition:.2s var(--ease);font-family:inherit;}
+  .cat-chip:hover{border-color:var(--ink);color:var(--ink);}
+  .cat-chip.is-on{background:var(--ink);border-color:var(--ink);color:#fff;}
+
   .blog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;}
   .blog-card{background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);overflow:hidden;transition:.3s var(--ease);display:flex;flex-direction:column;}
   .blog-card:hover{transform:translateY(-6px);box-shadow:0 24px 50px -25px rgba(0,0,0,.18);border-color:transparent;}
@@ -55,7 +126,8 @@
   .blog-card:hover .blog-card-img img{transform:scale(1.05);}
   .blog-noimg{height:100%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.25);font-weight:800;letter-spacing:.3em;font-size:1.4rem;}
   .blog-card-body{padding:22px;display:flex;flex-direction:column;flex:1;}
-  .blog-meta{display:flex;gap:14px;font-size:.74rem;color:var(--gray-500);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;}
+  .blog-meta{display:flex;gap:12px;align-items:center;font-size:.7rem;color:var(--gray-500);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px;}
+  .blog-meta .blog-cat{color:#8a6f34;font-weight:700;}
   .blog-card h3{font-size:1.08rem;font-weight:700;line-height:1.4;margin-bottom:10px;}
   .blog-card h3 a{color:var(--ink);}
   .blog-card h3 a:hover{text-decoration:underline;}
@@ -63,5 +135,42 @@
   .blog-more{font-size:.84rem;font-weight:600;color:var(--ink);}
   .blog-empty{padding:60px 0;text-align:center;color:var(--gray-500);}
   @media(max-width:1024px){.blog-grid{grid-template-columns:repeat(2,1fr);}}
-  @media(max-width:640px){.blog-grid{grid-template-columns:1fr;}}
+  @media(max-width:860px){
+    .blog-feature{grid-template-columns:1fr;margin-bottom:34px;}
+    .feat-img{aspect-ratio:16/9;}
+    .feat-body{padding:26px 22px;}
+  }
+  @media(max-width:640px){
+    .blog-grid{grid-template-columns:1fr;}
+    .cat-bar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;}
+    .cat-chip{flex:0 0 auto;}
+  }
 </style>
+
+<script>
+(function () {
+  var chips = [].slice.call(document.querySelectorAll('.cat-chip'));
+  if (!chips.length) return;
+  var feat = document.querySelector('.blog-feature');
+  var cards = [].slice.call(document.querySelectorAll('#blogGrid .blog-card'));
+  var empty = document.getElementById('blogEmpty');
+  function apply(f) {
+    var shown = 0;
+    cards.forEach(function (c) {
+      var ok = (f === 'all' || c.getAttribute('data-cat') === f);
+      c.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    });
+    var featOk = feat && (f === 'all' || feat.getAttribute('data-cat') === f);
+    if (feat) feat.style.display = featOk ? '' : 'none';
+    if (empty) empty.hidden = !(shown === 0 && !featOk);
+  }
+  chips.forEach(function (b) {
+    b.addEventListener('click', function () {
+      chips.forEach(function (x) { x.classList.remove('is-on'); });
+      b.classList.add('is-on');
+      apply(b.getAttribute('data-filter'));
+    });
+  });
+})();
+</script>

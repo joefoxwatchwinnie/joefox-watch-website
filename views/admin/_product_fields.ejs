@@ -66,6 +66,19 @@
   </div>
 </div>
 
+<h2>Supply Mode (交期)</h2>
+<p class="hint" style="margin-bottom:14px;">Stock models are dispatched in a few days and do not need a new sampling round. Everything else is made to order: sampling first, then bulk production.</p>
+<div class="two-col">
+  <div class="form-group toggle">
+    <input type="hidden" name="stock_ready" value="0">
+    <label><input type="checkbox" name="stock_ready" value="1" <%= (pp.stock_ready === true || pp.stock_ready === '1' || pp.stock_ready === 'on') ? 'checked' : '' %>> This is a stock model — ready to ship, no sampling needed</label>
+  </div>
+  <div class="form-group">
+    <label>Dispatch days (stock models only, leave empty for default)</label>
+    <input type="text" name="ready_days" value="<%= pp.ready_days || '' %>" placeholder="5">
+  </div>
+</div>
+
 <h2>FOB Tier Prices (CNY per piece)</h2>
 <div class="four-col">
   <% for (let i = 0; i < 4; i++) { const tr = tiers[i]; %>

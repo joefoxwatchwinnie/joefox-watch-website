@@ -36,6 +36,7 @@
     <div class="form-group">
       <label>Background Image (upload to replace)</label>
       <input type="file" name="image_<%= idx %>" accept="image/*">
+      <p class="hint" style="margin-top:6px;">JPG / PNG up to 10MB. 直接传原图就行——系统会自动转 WebP 并限宽，不用自己压缩，画质不受影响。</p>
       <% if(banner.image){ %>
         <div style="margin-top:10px;">
           <img src="<%= banner.image %>" class="preview" alt="Banner <%= idx + 1 %>">
@@ -43,6 +44,12 @@
         </div>
       <% } else { %>
         <div class="preview-placeholder" style="margin-top:10px;">No image uploaded</div>
+      <% } %>
+      <% if(banner.mobile_image){ %>
+        <div style="margin-top:10px;display:flex;align-items:center;gap:10px;">
+          <img src="<%= banner.mobile_image %>?v=<%= Date.now() %>" style="height:96px;width:auto;border-radius:6px;border:1px solid #e5e5e5;" alt="Mobile crop <%= idx + 1 %>">
+          <span class="hint" style="margin:0;">手机竖版（3:4，系统自动裁切）</span>
+        </div>
       <% } %>
     </div>
 

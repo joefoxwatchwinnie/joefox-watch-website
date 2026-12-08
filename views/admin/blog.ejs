@@ -12,6 +12,24 @@
       <label>URL Slug (letters/numbers/hyphens, used in /blog/&lt;slug&gt;)</label>
       <input type="text" name="slug" value="<%= editPost.slug || '' %>" placeholder="e.g. how-to-choose-watch-supplier">
     </div>
+    <div class="two-col">
+      <div class="form-group">
+        <label>Category (used as the filter on /blog)</label>
+        <input type="text" name="category" list="blog-cats" value="<%= editPost.category || '' %>" placeholder="e.g. OEM &amp; Production">
+        <datalist id="blog-cats">
+          <option value="Inside the Factory"></option>
+          <option value="Sourcing &amp; Audit"></option>
+          <option value="OEM &amp; Production"></option>
+          <option value="Products &amp; Pricing"></option>
+        </datalist>
+      </div>
+      <div class="form-group">
+        <label style="display:flex;align-items:center;gap:8px;margin-top:24px;">
+          <input type="checkbox" name="pinned" <%= editPost.pinned ? 'checked' : '' %>> Pinned to top of /blog
+        </label>
+        <input type="hidden" name="pinned_sent" value="1">
+      </div>
+    </div>
     <div class="form-group">
       <label>Summary (excerpt, shown in list & Google)</label>
       <textarea name="excerpt" rows="2"><%= editPost.excerpt || '' %></textarea>
@@ -19,6 +37,15 @@
     <div class="form-group">
       <label>Content (blank line = new paragraph; supports &lt;h2&gt;/&lt;h3&gt;/&lt;ul&gt;/&lt;img&gt; HTML)</label>
       <textarea name="content" rows="14"><%= editPost.content || '' %></textarea>
+    </div>
+    <div class="form-group">
+      <label>Related Article Slugs (comma-separated, max 2 shown under this post)</label>
+      <input type="text" name="related" value="<%= (editPost.related || []).join(', ') %>" placeholder="e.g. oem-watch-manufacturing-process, how-to-choose-a-watch-manufacturer">
+    </div>
+    <div class="form-group">
+      <label>中文对照稿（仅后台校对用，网页不会显示）</label>
+      <textarea name="content_zh" rows="14" style="background:#fbfaf7;"><%= editPost.content_zh || '' %></textarea>
+      <small style="color:#888;">这是给内部校对用的中文原文，前台只输出上面的英文 content。</small>
     </div>
     <div class="form-group">
       <label>Cover Image (recommended 1600×900)</label>

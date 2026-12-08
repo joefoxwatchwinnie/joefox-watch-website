@@ -6,44 +6,119 @@
   <title><%= meta.title %></title>
   <meta name="description" content="<%= meta.meta_description %>">
   <meta name="google-site-verification" content="WV1G-bmWs0fCS4k3qyccTtrMnxxZzyp7vxFTMUsmZqo">
-  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <meta name="baidu-site-verification" content="codeva-4kGn2MwMfa">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <meta property="og:image" content="<%= settings.site_url.replace(/\/$/,'') %>/favicon-512.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#ffffff">
+  <% const _ogImg = (typeof ogImage !== 'undefined' && ogImage) ? ogImage : (settings.site_url.replace(/\/$/,'') + '/favicon-512.png'); %>
+  <meta property="og:image" content="<%= _ogImg %>">
+  <meta property="og:image:alt" content="<%= meta.title %>">
+  <meta name="twitter:image" content="<%= _ogImg %>">
   <link rel="canonical" href="<%= (typeof canonicalUrl !== 'undefined' && canonicalUrl) ? canonicalUrl : (settings.site_url.replace(/\/$/,'') + (path==='/'?'':path)) %>">
+  <% // hreflang：只声明英文（x-default），中文/阿语走 noindex 不参与索引。
+     // 这样 Google 只看到一个语言版本，不会产生「备用网页/重复网页」报错。
+     if (typeof canonicalBase !== 'undefined' && canonicalBase) { %>
+  <link rel="alternate" hreflang="en" href="<%= canonicalBase %>">
+  <link rel="alternate" hreflang="x-default" href="<%= canonicalBase %>">
+  <% } %>
   <% if (typeof robotsNoindex !== 'undefined' && robotsNoindex) { %><meta name="robots" content="noindex, follow"><% } %>
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="<%= (typeof ogType !== 'undefined' && ogType) ? ogType : 'website' %>">
   <meta property="og:title" content="<%= meta.title %>">
   <meta property="og:description" content="<%= meta.meta_description %>">
   <meta property="og:url" content="<%= (typeof canonicalUrl !== 'undefined' && canonicalUrl) ? canonicalUrl : (settings.site_url.replace(/\/$/,'') + (path==='/'?'':path)) %>">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:site_name" content="JOEFOX">
+  <meta name="twitter:card" content="<%= (typeof ogImage !== 'undefined' && ogImage) ? 'summary_large_image' : 'summary' %>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <%
+    // 品牌实体信号：Google 判断“谁是 JOEFOX 官网”靠的是名字、地址、外部账号三件事对得上
+    const brandBase = String(settings.site_url || 'https://www.joefoxwatch.com').replace(/\/$/, '');
+    const brandSameAs = ['facebook', 'instagram', 'youtube', 'linkedin', 'tiktok', 'alibaba', 'jumia', 'made_in_china']
+      .map(k => settings[k]).filter(u => u && /^https?:\/\//i.test(u));
+  %>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": "<%= brandBase %>/#organization",
     "name": "JOEFOX Watch Factory",
-    "url": "<%= settings.site_url %>",
+    "legalName": "Guangzhou JOEFOX Watch Co., Ltd.",
+    "alternateName": ["JOEFOX", "JOEFOX Watch", "JOEFOX Watches", "Guangzhou JOEFOX Watch Co., Ltd."],
+    "url": "<%= brandBase %>/",
+    "logo": "<%= brandBase %>/favicon-512.png",
+    "image": "<%= brandBase %>/favicon-512.png",
     "email": "<%= settings.email %>",
-    "address": { "@type": "PostalAddress", "addressCountry": "CN", "addressRegion": "Guangdong", "addressLocality": "Guangzhou" },
-    "contactPoint": { "@type": "ContactPoint", "telephone": "<%= settings.whatsapp %>", "contactType": "sales", "areaServed": "Worldwide" }
+    "foundingDate": "1990",
+    "slogan": "Time, Well Made",
+    "identifier": { "@type": "PropertyValue", "propertyID": "Unified Social Credit Code", "value": "91440111MAD5Y66H46" },
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Room 901, No. 66 Zhihong Road, Jianggao Town, Baiyun District",
+      "addressLocality": "Guangzhou",
+      "addressRegion": "Guangdong",
+      "postalCode": "510450",
+      "addressCountry": "CN"
+    },
+    "contactPoint": { "@type": "ContactPoint", "telephone": "<%= settings.whatsapp %>", "contactType": "sales", "areaServed": "Worldwide", "availableLanguage": ["en", "zh"] }<% if (brandSameAs.length) { %>,
+    "sameAs": <%- JSON.stringify(brandSameAs) %><% } %>
   }
   </script>
+  <% if (path === '/') { %>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "JOEFOX",
+    "alternateName": ["JOEFOX Watch Factory", "JOEFOX Watch"],
+    "url": "<%= settings.site_url.replace(/\/$/,'') %>/",
+    "publisher": {
+      "@type": "Organization",
+      "name": "JOEFOX Watch Factory",
+      "url": "<%= settings.site_url.replace(/\/$/,'') %>/",
+      "logo": { "@type": "ImageObject", "url": "<%= settings.site_url.replace(/\/$/,'') %>/favicon-512.png" }
+    }
+  }
+  </script>
+  <% } %>
   <style>
     :root{
       --ink:#111;--gray-900:#222;--gray-700:#4a4a4a;--gray-500:#777;--gray-300:#d4d4d4;
       --gray-100:#f6f6f6;--white:#fff;--accent:#111;--accent-hover:#333;--danger:#c0392b;
       --wa:#25d366;--radius:8px;--maxw:1200px;--ease:cubic-bezier(.22,.61,.36,1);
+      --gold:#b3915a;--gold-soft:#c8ab6a;--ivory:#fbfaf7;--hair:rgba(15,17,20,.1);
     }
     *{box-sizing:border-box;margin:0;padding:0;}
     html{scroll-behavior:smooth;}
-    body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:var(--ink);background:var(--white);line-height:1.6;-webkit-font-smoothing:antialiased;}
+    body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Hiragino Sans GB','Microsoft YaHei','Noto Sans SC',sans-serif;color:var(--ink);background:var(--white);line-height:1.6;-webkit-font-smoothing:antialiased;}
     a{color:inherit;text-decoration:none;}
     img{max-width:100%;display:block;}
     ul{list-style:none;}
     .wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 24px;}
+
+    /* ===== 标题/大字 孤行治理（英文 + 中文切换都不留孤立词/字） =====
+       text-wrap:balance 让多行标题自动均衡断行，避免最后一两个词单独成行；
+       text-wrap:pretty 用于段落，避免末行孤字。两者均无损降级。 */
+    h1,h2,h3,h4,h5,
+    .hero-title,.cover-title,.serif-xl,.shead-t,.section-title,
+    .pd-title,.pc-title,.blog-recent-title,.fz-title,.fz-h2,.ol-head,
+    .inquiry-head,.faq-head,.fz-dubai-head,.sec-head{
+      text-wrap:balance;
+      overflow-wrap:break-word;
+    }
+    /* 段落与描述：末行不孤字 */
+    .hero-desc,.cover-desc,.shead-p,.house-sub,.house-r p,
+    .footer-tagline,.blog-excerpt{
+      text-wrap:pretty;
+    }
+    /* 中文禁则：标点不落在行首（旧属性，现代浏览器自动处理，这里兜底） */
+    html[lang="zh"] body{line-break:strict;}
     .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:#fff;border:1px solid var(--accent);padding:12px 28px;border-radius:var(--radius);font-size:.88rem;font-weight:600;letter-spacing:.02em;cursor:pointer;transition:.25s var(--ease);}
     .btn:hover{background:var(--accent-hover);border-color:var(--accent-hover);}
     .btn-outline{background:transparent;color:var(--ink);border-color:var(--gray-300);}
@@ -57,50 +132,168 @@
     .eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--gray-500);margin-bottom:12px;}
 
     /* Flash messages */
-    .flash{position:fixed;top:90px;left:50%;transform:translateX(-50%);z-index:300;max-width:92%;padding:14px 26px;border-radius:var(--radius);font-size:.9rem;font-weight:500;box-shadow:0 12px 40px rgba(0,0,0,.15);animation:flashIn .4s var(--ease);}
+    .flash{position:fixed;top:124px;left:50%;transform:translateX(-50%);z-index:300;max-width:92%;padding:14px 26px;border-radius:var(--radius);font-size:.9rem;font-weight:500;box-shadow:0 12px 40px rgba(0,0,0,.15);animation:flashIn .4s var(--ease);}
     .flash.success{background:#e8f7ee;color:#157a41;border:1px solid #b5e5c9;}
     .flash.error{background:#fdeaea;color:#a93226;border:1px solid #f2b7b0;}
     @keyframes flashIn{from{opacity:0;transform:translate(-50%,-10px);}to{opacity:1;transform:translate(-50%,0);}}
 
-    /* Nav */
-    .nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid rgba(0,0,0,.06);transition:.3s;}
-    .nav-inner{display:flex;align-items:center;justify-content:space-between;height:76px;flex-wrap:nowrap;gap:18px;}
-    .logo{display:flex;align-items:center;gap:10px;height:60px;flex-shrink:0;}
-    .logo img{height:54px;width:auto;object-fit:contain;}
+    /* ---------- 顶栏：传承条 + 主导航 ---------- */
+    .site-head{position:fixed;top:0;left:0;right:0;z-index:140;}
+    .announce{background:#0d0f12;height:34px;overflow:hidden;transition:height .35s var(--ease),opacity .3s var(--ease);}
+    .announce-in{display:flex;align-items:center;justify-content:space-between;gap:24px;height:34px;font-size:.66rem;letter-spacing:.17em;text-transform:uppercase;font-weight:500;}
+    .an-left{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.82);white-space:nowrap;}
+    .an-mark{width:5px;height:5px;background:var(--gold-soft);transform:rotate(45deg);flex:none;}
+    .an-mid{color:rgba(255,255,255,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.14em;flex:1;text-align:center;}
+    .an-right{display:flex;align-items:center;gap:16px;white-space:nowrap;}
+    .an-audit{display:inline-flex;align-items:center;gap:7px;color:rgba(255,255,255,.5);}
+    .an-audit::before{content:"";width:5px;height:5px;border-radius:50%;background:#5fbf8a;box-shadow:0 0 0 3px rgba(95,191,138,.16);}
+    .an-link{color:var(--gold-soft);font-weight:600;display:inline-flex;align-items:center;gap:7px;letter-spacing:.14em;}
+    .an-link span{transition:transform .3s var(--ease);}
+    .an-link:hover span{transform:translateX(5px);}
+
+    .nav{background:rgba(251,250,247,.94);backdrop-filter:blur(16px) saturate(1.15);border-bottom:1px solid var(--hair);transition:background .3s var(--ease),box-shadow .3s var(--ease);}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;height:78px;gap:22px;flex-wrap:nowrap;transition:height .3s var(--ease);}
+    .site-head.scrolled .announce{height:0;opacity:0;}
+    .site-head.scrolled .nav{background:rgba(255,255,255,.97);box-shadow:0 24px 40px -38px rgba(0,0,0,.55);}
+    .site-head.scrolled .nav-inner{height:66px;}
+
+    .logo{display:flex;align-items:center;gap:14px;flex:none;}
+    .logo img{height:52px;width:auto;object-fit:contain;transition:height .3s var(--ease);}
     .logo img.invert{filter:invert(1);}
-    .logo-text{font-size:1.4rem;font-weight:800;letter-spacing:.06em;}
-    .nav-menu{display:flex;align-items:center;gap:16px;flex-shrink:1;min-width:0;}
-    .nav-menu > a, .nav-drop-label{font-size:.88rem;font-weight:500;color:var(--gray-900);position:relative;padding:6px 0;background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap;}
-    .nav-menu > a::after, .nav-drop-label::after{content:"";position:absolute;left:0;bottom:0;width:0;height:2px;background:var(--ink);transition:.3s var(--ease);}
-    .nav-menu > a:hover::after, .nav-drop-label:hover::after{width:100%;}
-    .nav-menu a.active::after, .nav-drop-label.active::after{width:100%;}
+    .site-head.scrolled .logo img{height:44px;}
+    .brand-lock{display:flex;flex-direction:column;gap:3px;padding-left:14px;border-left:1px solid rgba(15,17,20,.14);}
+    .bl-a{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.02rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);line-height:1;}
+    .bl-b{font-size:.54rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);line-height:1.3;}
+    .logo-text{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.65rem;font-weight:600;letter-spacing:.18em;}
+
+    .nav-menu{display:flex;align-items:center;gap:24px;flex-shrink:0;}
+    .nav-menu > a,.nav-drop-label{position:relative;font-size:.66rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#20242a;padding:11px 0;background:none;border:none;cursor:pointer;font-family:inherit;white-space:nowrap;transition:color .25s var(--ease);}
+    .nav-menu > a::after,.nav-drop-label::after{content:"";position:absolute;left:0;bottom:4px;height:1px;width:0;background:var(--gold);transition:width .35s var(--ease);}
+    .nav-menu > a:hover,.nav-drop-label:hover{color:var(--gold);}
+    .nav-menu > a:hover::after,.nav-drop-label:hover::after{width:100%;}
+    .nav-menu > a.active,.nav-drop-label.active{color:var(--gold);}
+    .nav-menu > a.active::after,.nav-drop-label.active::after{width:100%;}
     .nav-drop{position:relative;}
-    .nav-drop-menu{position:absolute;top:calc(100% + 8px);left:-14px;background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);box-shadow:0 16px 40px rgba(0,0,0,.12);padding:8px;min-width:210px;display:none;z-index:150;}
-    .nav-drop:hover .nav-drop-menu, .nav-drop:focus-within .nav-drop-menu{display:block;}
-    .nav-drop-menu a{display:block;padding:9px 14px;font-size:.88rem;border-radius:6px;color:var(--gray-900);}
-    .nav-drop-menu a:hover{background:var(--gray-100);}
-    .nav-drop-menu a.active{background:var(--gray-100);font-weight:600;}
+    .nav-drop::after{content:"";position:absolute;left:-10px;right:-10px;top:100%;height:20px;}
+    .nav-drop-label .chev{display:inline-block;width:4px;height:4px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg) translate(-1px,-1px);margin-left:9px;vertical-align:middle;opacity:.45;transition:transform .3s var(--ease);}
+    .nav-drop:hover .chev{transform:rotate(225deg) translate(-1px,-1px);}
+    .nav-drop-menu{position:absolute;top:calc(100% + 16px);left:-24px;background:#fff;border:1px solid rgba(15,17,20,.09);border-top:1px solid var(--gold);box-shadow:0 40px 70px -42px rgba(0,0,0,.45);padding:10px;min-width:246px;display:none;z-index:150;}
+    .nav-drop:hover .nav-drop-menu,.nav-drop:focus-within .nav-drop-menu{display:block;animation:ddIn .2s var(--ease);}
+    @keyframes ddIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
+    .nav-drop-menu a{display:block;padding:10px 14px;font-size:.85rem;color:#2a2e35;letter-spacing:.01em;transition:background .2s,color .2s;}
+    .nav-drop-menu a:hover{background:var(--ivory);color:var(--ink);}
+    .nav-drop-menu a.active{background:var(--ivory);font-weight:600;}
     .nav-drop-menu a.active::after{display:none;}
-    .nav-drop-right .nav-drop-menu{left:auto;right:-14px;}
-    .nav-cta{display:flex;align-items:center;gap:10px;flex-shrink:0;}
-    .nav-cta .btn{padding:10px 16px;font-size:.84rem;white-space:nowrap;}
-    .nav-whatsapp{font-size:.9rem;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap;}
-    .nav-whatsapp .wa-num{display:none;}
-    .nav-toggle{display:none;background:none;border:none;cursor:pointer;flex-direction:column;gap:5px;padding:6px;}
-    .nav-toggle span{width:24px;height:2px;background:var(--ink);transition:.3s;}
-    .nav-whatsapp svg{color:var(--wa);}
-    /* lang & currency switchers */
-    .switcher{display:flex;align-items:center;gap:4px;border:1px solid var(--gray-300);border-radius:999px;padding:3px;}
-    .switcher a,.switcher button{font:inherit;font-size:.74rem;font-weight:600;padding:3px 8px;border:0;background:none;cursor:pointer;border-radius:999px;color:var(--gray-500);text-transform:uppercase;}
-    .switcher a.on,.switcher button.on{background:var(--ink);color:#fff;}
-    .switcher a.cur-flag,.switcher button.cur-flag{display:flex;align-items:center;padding:2px 4px;}
-    .switcher a.cur-flag svg,.switcher button.cur-flag svg{width:24px;height:16px;display:block;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15);}
-    .switcher a.cur-flag.on,.switcher button.cur-flag.on{background:transparent;outline:2px solid var(--ink);outline-offset:1px;}
+    .nav-drop-right .nav-drop-menu{left:auto;right:-24px;}
+
+    /* 产品大面板：按机芯 / 按风格 + 目录下载 */
+    .nav-mega{width:660px;padding:26px 26px 0;}
+    .mega-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 26px;}
+    .mega-lbl{font-size:.56rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);font-weight:700;padding:0 14px 10px;border-bottom:1px solid var(--hair);margin-bottom:8px;}
+    .nav-mega a{display:block;padding:9px 14px;border-radius:2px;}
+    .nav-mega a b{display:block;font-size:.88rem;font-weight:600;color:#1d2126;letter-spacing:.01em;}
+    .nav-mega a span{display:block;font-size:.72rem;color:#8a8f98;margin-top:2px;letter-spacing:.01em;}
+    .nav-mega a:hover b{color:var(--gold);}
+    .mega-foot{grid-column:1 / -1;margin:20px -26px 0;border-top:1px solid var(--hair);}
+    .mega-foot a{display:flex;align-items:center;justify-content:space-between;padding:13px 26px;background:var(--ivory);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--ink);}
+    .mega-foot a:hover{background:#f3efe6;color:var(--ink);}
+    .mega-foot a em{font-style:normal;color:var(--gold);font-size:.8rem;}
+
+    .nav-drop-right .nav-drop-menu a b{display:block;font-weight:600;font-size:.86rem;}
+    .nav-drop-right .nav-drop-menu a span{display:block;font-size:.72rem;color:#8a8f98;margin-top:1px;}
+
+    .nav-cta{display:flex;align-items:center;gap:16px;flex-shrink:0;}
+    .nav-cta .btn{padding:13px 22px;border-radius:2px;font-size:.67rem;font-weight:700;letter-spacing:.17em;text-transform:uppercase;gap:10px;}
+    .btn-ar{transition:transform .3s var(--ease);display:inline-block;}
+    .nav-cta .btn:hover .btn-ar{transform:translateX(4px);}
+    .nav-wa{width:37px;height:37px;border:1px solid rgba(15,17,20,.16);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#20242a;flex:none;transition:.25s var(--ease);}
+    .nav-wa:hover{border-color:var(--gold);color:var(--gold);}
+    .nav-wa svg{width:17px;height:17px;}
+    .nav-toggle{display:none;background:none;border:none;cursor:pointer;flex-direction:column;gap:5px;padding:8px;margin-right:-8px;z-index:201;}
+    .nav-toggle span{width:22px;height:1.5px;background:var(--ink);transition:.3s var(--ease);display:block;}
+    .site-head.menu-open .nav-toggle span:nth-child(1){transform:translateY(6.5px) rotate(45deg);background:#fff;}
+    .site-head.menu-open .nav-toggle span:nth-child(2){opacity:0;}
+    .site-head.menu-open .nav-toggle span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg);background:#fff;}
+
+    /* 币种 / 语言：合成一个文字控件，不用小旗（旗子像插件，跟品牌不搭） */
+    .pref{position:relative;}
+    .pref-btn{display:inline-flex;align-items:center;gap:8px;background:none;border:0;font-family:inherit;font-size:.66rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#3a3f47;cursor:pointer;padding:9px 0;white-space:nowrap;transition:color .25s;}
+    .pref-btn:hover,.pref:hover .pref-btn{color:var(--ink);}
+    .pref-btn i{font-style:normal;color:var(--gold);font-weight:700;}
+    .pref-btn .psep{width:1px;height:10px;background:rgba(15,17,20,.18);display:inline-block;}
+    .pref-btn::after{content:"";width:3.5px;height:3.5px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg) translate(-1px,-1px);opacity:.45;transition:transform .3s var(--ease);}
+    .pref:hover .pref-btn::after{transform:rotate(225deg) translate(-1px,-1px);}
+    .pref-menu{position:absolute;right:-10px;top:calc(100% + 12px);min-width:132px;background:#fff;border:1px solid rgba(15,17,20,.09);border-top:1px solid var(--gold);box-shadow:0 34px 60px -40px rgba(0,0,0,.45);padding:6px;display:none;z-index:160;}
+    .pref-menu-wide{width:236px;padding:12px;}
+    .pref:hover .pref-menu,.pref:focus-within .pref-menu{display:block;animation:ddIn .18s var(--ease);}
+    .pm-lbl{font-size:.54rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:700;padding:4px 6px 7px;}
+    .pm-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
+    .pref-menu .pm-row button{width:auto;flex:1 1 auto;justify-content:center;border:1px solid rgba(15,17,20,.12);padding:7px 9px;font-size:.68rem;letter-spacing:.08em;color:#3a3f47;}
+    .pref-menu .pm-row button:hover{background:var(--ivory);border-color:rgba(15,17,20,.24);}
+    .pref-menu .pm-row button.on{border-color:var(--gold);color:var(--gold);background:#fdfbf6;}
+    .pref-menu .pm-row button.on::after{content:none;}
+
+    /* 手机抽屉里的货币/语言块，桌面端不显示 */
+    .drawer-head{display:none;}
+    .nav-prefs{display:none;}
+    .nav-pref-row{display:flex;flex-direction:column;gap:7px;margin-top:16px;}
+    .nav-pref-lbl{font-size:.66rem;text-transform:uppercase;letter-spacing:.16em;color:var(--gray-500);font-weight:700;}
+    .nav-pills{display:flex;gap:6px;flex-wrap:wrap;}
+    .nav-pills button{display:inline-flex;align-items:center;gap:5px;font:inherit;font-size:.77rem;font-weight:600;padding:6px 9px;border:1px solid var(--gray-300);border-radius:999px;background:none;color:var(--gray-700);cursor:pointer;text-transform:uppercase;}
+    .nav-pills button.on{background:var(--ink);border-color:var(--ink);color:#fff;}
+    .nav-pills button i{font-style:normal;}
 
     /* WhatsApp float */
     .wa-float{position:fixed;bottom:26px;right:26px;z-index:120;width:58px;height:58px;border-radius:50%;background:var(--wa);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(37,211,102,.45);transition:.25s var(--ease);}
     .wa-float:hover{transform:scale(1.08);}
     .wa-float svg{width:30px;height:30px;color:#fff;}
+
+    /* 订货清单：导航入口 + 卡片加号 */
+    .nav-list{position:relative;display:flex;align-items:center;gap:8px;font-size:.67rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;white-space:nowrap;color:#20242a;}
+    .nav-list svg{flex:none;opacity:.85;}
+    .nav-list:hover{color:var(--gold);}
+    .nav-list-count{min-width:17px;height:17px;padding:0 5px;border-radius:999px;background:var(--gold);color:#fff;font-size:.64rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center;line-height:1;letter-spacing:0;}
+    .nav-list-count[hidden]{display:none;}
+    .nav-list.bump .nav-list-count{animation:olBump .45s var(--ease);}
+    @keyframes olBump{0%{transform:scale(1);}40%{transform:scale(1.45);}100%{transform:scale(1);}}
+    .ol-add{border:1px solid var(--gray-300);background:#fff;color:var(--ink);border-radius:999px;font-family:inherit;font-size:.72rem;font-weight:700;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:.2s var(--ease);white-space:nowrap;}
+    .ol-add:hover{background:var(--ink);color:#fff;border-color:var(--ink);}
+    .ol-add.on{background:#e3f5e9;border-color:#b5e5c9;color:#157a41;}
+
+    /* 在线客服 */
+    .chat-btn{position:fixed;bottom:96px;right:26px;z-index:125;width:52px;height:52px;border-radius:50%;background:var(--ink);color:#fff;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 26px rgba(0,0,0,.28);transition:.25s var(--ease);}
+    .chat-btn:hover{transform:scale(1.07);}
+    .chat-btn svg{width:24px;height:24px;}
+    .chat-panel{position:fixed;bottom:160px;right:26px;z-index:126;width:344px;max-width:calc(100vw - 32px);background:#fff;border:1px solid var(--gray-300);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.22);display:none;overflow:hidden;}
+    .chat-panel.open{display:block;animation:chatIn .25s var(--ease);}
+    @keyframes chatIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+    .chat-head{background:var(--ink);color:#fff;padding:16px 18px;}
+    .chat-head strong{display:block;font-size:.95rem;margin-bottom:3px;}
+    .chat-head span{font-size:.75rem;color:rgba(255,255,255,.65);}
+    .chat-body{padding:16px 18px;}
+    .chat-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px;}
+    .chat-chip{border:1px solid var(--gray-300);background:var(--gray-100);border-radius:999px;padding:6px 12px;font-size:.76rem;font-family:inherit;cursor:pointer;color:var(--gray-900);}
+    .chat-chip:hover{border-color:var(--ink);}
+    .chat-body input,.chat-body textarea{width:100%;border:1px solid var(--gray-300);border-radius:8px;padding:10px 12px;font-size:.86rem;font-family:inherit;margin-bottom:9px;background:var(--gray-100);}
+    .chat-body input:focus,.chat-body textarea:focus{outline:none;border-color:var(--ink);background:#fff;}
+    .chat-body textarea{resize:vertical;min-height:76px;}
+    .chat-note{font-size:.72rem;color:var(--gray-500);margin-top:9px;line-height:1.5;}
+    .chat-done{padding:8px 0;font-size:.88rem;color:#157a41;font-weight:600;}
+    .chat-close{position:absolute;top:12px;right:14px;background:none;border:0;color:rgba(255,255,255,.7);font-size:1.3rem;cursor:pointer;line-height:1;}
+    @media(max-width:600px){ .chat-panel{bottom:150px;right:12px;left:12px;width:auto;} .chat-btn{bottom:88px;right:18px;} }
+
+    /* 页脚订阅 */
+    .foot-sub{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.1);margin-top:40px;padding-top:26px;}
+    .foot-sub h5{color:#fff;font-size:.95rem;font-weight:600;margin-bottom:4px;}
+    .foot-sub p{font-size:.85rem;color:rgba(255,255,255,.5);margin:0;}
+    .foot-sub-form{display:flex;gap:8px;flex-wrap:wrap;}
+    .foot-sub-form input{background:#1a1a1a;border:1px solid rgba(255,255,255,.16);color:#fff;border-radius:8px;padding:11px 14px;font-size:.88rem;font-family:inherit;min-width:230px;}
+    .foot-sub-form input::placeholder{color:rgba(255,255,255,.35);}
+    .foot-sub-form input:focus{outline:none;border-color:rgba(255,255,255,.5);}
+    /* 右下角常驻的客服/WhatsApp 按钮会盖住订阅按钮，桌面端给它留出空间 */
+    @media(min-width:901px){
+      .foot-sub{padding-right:96px;}
+    }
 
     /* 卡片色块预览（悬停展开，点色块换主图） */
     .card-colors{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;padding:9px 10px;background:rgba(255,255,255,.96);backdrop-filter:blur(4px);border-top:1px solid rgba(0,0,0,.07);opacity:0;transform:translateY(100%);transition:.28s var(--ease);pointer-events:none;max-height:76px;overflow:hidden;z-index:3;}
@@ -112,12 +305,17 @@
     .card-cdot.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink);}
     @media(hover:none){
       .card-colors{opacity:1;transform:none;pointer-events:auto;position:static;background:transparent;backdrop-filter:none;padding:8px 10px;border-top:1px solid var(--gray-300);max-height:none;}
+      /* 触屏设备不做 reveal 渐入，正文直接可见，避免白屏 */
+      .reveal{opacity:1;transform:none;transition:none;}
     }
     /* Footer */
     footer{background:var(--ink);color:rgba(255,255,255,.7);padding:64px 0 24px;}
     .foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1.4fr;gap:40px;}
     .foot-brand .logo-text{color:#fff;font-size:1.5rem;margin-bottom:14px;}
     .foot-brand p{font-size:.9rem;color:rgba(255,255,255,.55);max-width:320px;}
+    /* 品牌实体信息：成立年份 + 公司主体（中英文），既是给买家看的，也是给 Google 认主体用的 */
+    .foot-entity{margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1);font-size:.78rem;line-height:1.8;color:rgba(255,255,255,.5);letter-spacing:.02em;}
+    .foot-entity .fe-since{color:#c8ab6a;font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:.68rem;margin-bottom:4px;}
     .foot-col h5{color:#fff;font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;margin-bottom:18px;font-weight:600;}
     .foot-col a,.foot-col li{display:flex;align-items:flex-start;gap:10px;font-size:.9rem;color:rgba(255,255,255,.65);margin-bottom:12px;transition:.2s;}
     .foot-col a:hover{color:#fff;}
@@ -133,31 +331,77 @@
     .reveal.in{opacity:1;transform:none;}
 
     [dir="rtl"] .nav-menu{direction:rtl;}
-    @media(max-width:1360px) and (min-width:1081px){
-      .nav-menu{gap:14px;}
-      .nav-menu > a, .nav-drop-label{font-size:.84rem;}
-      .nav-cta{gap:10px;}
-      .nav-whatsapp{display:none;}
-      .nav-cta .btn{padding:10px 16px;font-size:.82rem;}
+    /* 阿拉伯语是连写，加大字距会把字拆开 */
+    [dir="rtl"] .nav-menu > a,[dir="rtl"] .nav-drop-label,[dir="rtl"] .pref-btn,[dir="rtl"] .nav-list,[dir="rtl"] .nav-pills button,[dir="rtl"] .announce-in{letter-spacing:0;text-transform:none;font-size:.82rem;}
+    [dir="rtl"] .brand-lock{border-left:0;border-right:1px solid rgba(15,17,20,.14);padding-left:0;padding-right:14px;}
+    [dir="rtl"] .pref-menu{right:auto;left:-8px;}
+
+    @media(max-width:1360px){
+      .nav-menu{gap:18px;}
+      .nav-cta{gap:12px;}
+      .announce-in{font-size:.6rem;letter-spacing:.13em;}
+      .nav-list-label{display:none;}
+      .nav-wa{display:none;}
+    }
+    @media(max-width:1220px){
+      .brand-lock{display:none;}
+      .nav-menu{gap:15px;}
+      .nav-menu > a,.nav-drop-label{font-size:.62rem;letter-spacing:.09em;}
+      .nav-cta .btn{padding:12px 15px;font-size:.62rem;letter-spacing:.1em;}
     }
     @media(max-width:1080px){
-      .nav-cta .nav-whatsapp{display:none;}
-      .switcher{display:none;}
+      .an-mid{display:none;}
+      .announce-in{font-size:.56rem;letter-spacing:.1em;}
     }
     @media(max-width:900px){
-      .nav-menu{position:fixed;top:0;right:0;height:100vh;width:78%;max-width:320px;background:#fff;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:40px;transform:translateX(100%);transition:.4s var(--ease);box-shadow:-20px 0 50px -20px rgba(0,0,0,.2);z-index:200;}
+      .announce{height:30px;}
+      .announce-in{height:30px;font-size:.58rem;letter-spacing:.1em;gap:12px;}
+      .an-audit{display:none;}
+      .an-left{font-size:.58rem;}
+      .nav-inner{height:64px;gap:12px;}
+      .logo img{height:44px;}
+      .site-head.scrolled .nav-inner{height:60px;}
+      .site-head.scrolled .logo img{height:40px;}
+      .pref{display:none;}
+      .nav-cta .btn{display:none;}
+      .nav-menu{position:fixed;top:0;right:0;height:100vh;width:86%;max-width:352px;background:#0d0f12;color:#fff;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:0;padding:78px 30px 48px;overflow-y:auto;transform:translateX(100%);transition:transform .45s var(--ease);box-shadow:-40px 0 90px rgba(0,0,0,.5);z-index:200;}
       .nav-menu.open{transform:translateX(0);}
-      .nav-menu > a, .nav-drop-label{font-size:1.05rem;padding:12px 0;}
-      .nav-drop{width:100%;}
-      .nav-drop-menu{position:static;display:block;border:none;box-shadow:none;background:transparent;padding:0 0 0 14px;min-width:0;margin-bottom:2px;}      .nav-drop-menu a{padding:7px 0;font-size:.95rem;color:var(--gray-700);}
-      .nav-drop-menu a:hover{background:transparent;color:var(--ink);}
-      .nav-drop-menu a.active{background:transparent;}
-      .nav-drop-menu > div{display:none;}
+      .drawer-head{display:flex;flex-direction:column;gap:6px;width:100%;padding-bottom:18px;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,.1);}
+      .drawer-head .dh-a{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.05rem;letter-spacing:.24em;text-transform:uppercase;color:#fff;}
+      .drawer-head .dh-b{font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold-soft);}
+      .nav-menu > a,.nav-drop-label{font-size:.86rem;letter-spacing:.15em;padding:15px 0;width:100%;text-align:left;color:rgba(255,255,255,.9);border-bottom:1px solid rgba(255,255,255,.07);}
+      .nav-menu > a::after,.nav-drop-label::after{display:none;}
+      .nav-menu > a:hover,.nav-drop-label:hover,.nav-menu > a.active,.nav-drop-label.active{color:var(--gold-soft);}
+      .nav-drop{width:100%;border-bottom:1px solid rgba(255,255,255,.07);}
+      .nav-drop::after{display:none;}
+      .nav-drop-label .chev{position:absolute;right:4px;top:calc(50% - 3px);margin:0;opacity:.5;}
+      .nav-drop-menu,.nav-mega{position:static;display:block;width:auto;min-width:0;background:transparent;border:0;box-shadow:none;padding:0 0 10px;margin:0;}
+      .nav-mega a{background:none;padding:8px 0;}
+      .nav-mega a b{color:rgba(255,255,255,.72);font-size:.82rem;letter-spacing:.02em;}
+      .nav-mega a span{display:none;}
+      .nav-mega a:hover{background:none;}
+      .nav-mega a:hover b{color:#fff;}
+      .mega-grid{grid-template-columns:1fr;gap:0;}
+      .mega-lbl{color:rgba(255,255,255,.34);border-bottom:0;padding:12px 0 4px;margin:0;font-size:.54rem;}
+      .mega-foot{display:none;}
+      .nav-drop-menu > div:not(.mega-grid):not(.mega-col){display:none;}
+      .nav-drop-right .nav-drop-menu a b{color:rgba(255,255,255,.72);}
+      .nav-drop-right .nav-drop-menu a span{display:none;}
+      .nav-drop-menu a{color:rgba(255,255,255,.6);padding:8px 0;font-size:.84rem;}
+      .nav-drop-menu a:hover,.nav-drop-menu a.active{background:none;color:#fff;}
       .nav-toggle{display:flex;z-index:201;}
+      /* 窄屏顶栏太挤：货币与语言改到抽屉里，入口更清楚 */
+      .nav-prefs{display:flex;flex-direction:column;width:100%;gap:0;padding:22px 0 10px;margin:16px 0 0;border-top:1px solid rgba(255,255,255,.1);order:3;}
+      body.menu-open .wa-float,body.menu-open .chat-btn{display:none;}
+      .nav-pref-row{margin-top:12px;}
+      .nav-pref-lbl{color:rgba(255,255,255,.34);}
+      .nav-pills button{border-color:rgba(255,255,255,.2);color:rgba(255,255,255,.72);border-radius:2px;padding:8px 12px;letter-spacing:.08em;white-space:nowrap;background:none;}
+      .nav-pills button.on{background:var(--gold-soft);border-color:var(--gold-soft);color:#0d0f12;}
       .foot-grid{grid-template-columns:1fr 1fr;gap:30px;}
     }
     @media(max-width:600px){
       .wrap{padding:0 18px;}
+      .an-right{display:none;}
       .foot-grid{grid-template-columns:1fr;}
       .foot-bottom{flex-direction:column;}
     }
@@ -168,67 +412,146 @@
   <% if (success || error) { %>
     <div class="flash <%= success ? 'success' : 'error' %>" id="flash"><%= success || error %></div>
   <% } %>
-  <header class="nav" id="nav">
-    <div class="wrap nav-inner">
-      <a href="/" class="logo" aria-label="JOEFOX home">
-        <% if(settings.logo_light){ %>
-          <img src="<%= settings.logo_light %>" alt="JOEFOX" class="<%= settings.logo_invert ? 'invert' : '' %>" onerror="this.outerHTML='<span class=\\'logo-text\\'>JOEFOX</span>'">
-        <% } else { %>
-          <span class="logo-text">JOEFOX</span>
-        <% } %>
-      </a>
-      <nav class="nav-menu" id="navMenu">
-        <a href="/" class="<%= page==='home'?'active':'' %>"><%= t('nav.home') %></a>
-        <div class="nav-drop">
-          <button class="nav-drop-label"><%= t('nav.products') %> ▾</button>
-          <div class="nav-drop-menu">
-            <a href="/products"><%= t('catalog.all_series') %></a>
-            <a href="/products?series=dual-movement"><%= t('nav.dual') %></a>
-            <a href="/products?series=quartz"><%= t('nav.quartz') %></a>
-            <div style="border-top:1px solid var(--gray-100);margin:6px 0;"></div>
-            <a href="/products?category=student">Student Watches</a>
-            <a href="/products?category=steel-business">Steel Band · Business</a>
-            <a href="/products?category=steel-casual">Steel Band · Casual</a>
-            <a href="/products?category=sport">Sport Watches</a>
-            <a href="/download-catalog">Download Catalog (PDF)</a>
-          </div>
+  <%
+    // 不用外部图床（flagcdn 在部分地区会挂），直接内联 SVG 小旗
+    const curFlags = {
+      CNY: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#DE2910"/><path d="M4.8 2.2l.9 2.6H8.3L6.4 6l.9 2.6-2.5-1.8-2.5 1.8L3.2 6 1.3 4.8h2.6z" fill="#FFD700"/><g fill="#FFD700"><circle cx="9.6" cy="3.2" r=".7"/><circle cx="11.2" cy="5.2" r=".7"/><circle cx="11.2" cy="7.6" r=".7"/><circle cx="9.6" cy="9.6" r=".7"/></g></svg>',
+      USD: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#fff"/><g fill="#B22234"><rect width="24" height="1.45"/><rect y="3.2" width="24" height="1.45"/><rect y="6.4" width="24" height="1.45"/><rect y="9.6" width="24" height="1.45"/><rect y="12.8" width="24" height="1.45"/></g><rect width="10" height="7.9" fill="#3C3B6E"/></svg>',
+      EUR: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#003399"/><g fill="#FFCC00"><circle cx="12" cy="3.2" r=".65"/><circle cx="16.1" cy="4.3" r=".65"/><circle cx="19.2" cy="7.4" r=".65"/><circle cx="19.2" cy="11.5" r=".65"/><circle cx="16.1" cy="14.6" r=".65"/><circle cx="12" cy="15.7" r=".65"/><circle cx="7.9" cy="14.6" r=".65"/><circle cx="4.8" cy="11.5" r=".65"/><circle cx="4.8" cy="7.4" r=".65"/><circle cx="7.9" cy="4.3" r=".65"/></g></svg>'
+    };
+    const curNames = { CNY: 'CNY ¥', USD: 'US$', EUR: '€' };
+    const curShort = { CNY: '¥ CNY', USD: '$ USD', EUR: '€ EUR' };
+  %>
+  <header class="site-head" id="siteHead">
+    <%# 传承条：成立年份、产能、验厂状态。这是进站第一眼的“品牌是谁”，不是促销位。 %>
+    <div class="announce" dir="ltr">
+      <div class="wrap announce-in">
+        <div class="an-left"><span class="an-mark"></span><%= t('nav.tagline_bar') %></div>
+        <div class="an-mid"><%= t('nav.range_bar') %></div>
+        <div class="an-right">
+          <span class="an-audit"><%= t('nav.bsci') %></span>
+          <a href="/our-factory" class="an-link"><%= t('nav.inside_factory') %> <span>&rarr;</span></a>
         </div>
-        <a href="/our-factory" class="<%= page==='factory'?'active':'' %>"><%= t('nav.factory') %></a>
-        <a href="/oem-odm-service" class="<%= page==='oem'?'active':'' %>"><%= t('nav.oem') %></a>
-        <a href="/blog" class="<%= page==='blog'?'active':'' %>">Blog</a>
-        <div class="nav-drop nav-drop-right">
-          <a href="/contact" class="nav-drop-label <%= (page==='contact'||page==='sample')?'active':'' %>"><%= t('nav.contact') %> ▾</a>
-          <div class="nav-drop-menu">
-            <a href="/contact" class="<%= page==='contact'?'active':'' %>"><%= t('nav.contact_inquiry') %></a>
-            <a href="/sample-request" class="<%= page==='sample'?'active':'' %>"><%= t('nav.sample') %></a>
-          </div>
-        </div>
-      </nav>
-      <div class="nav-cta">
-        <div class="switcher" title="Currency">
-          <%
-            // 不用外部图床（flagcdn 在部分地区会挂），直接内联 SVG 小旗
-            const curFlags = {
-              CNY: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#DE2910"/><path d="M4.8 2.2l.9 2.6H8.3L6.4 6l.9 2.6-2.5-1.8-2.5 1.8L3.2 6 1.3 4.8h2.6z" fill="#FFD700"/><g fill="#FFD700"><circle cx="9.6" cy="3.2" r=".7"/><circle cx="11.2" cy="5.2" r=".7"/><circle cx="11.2" cy="7.6" r=".7"/><circle cx="9.6" cy="9.6" r=".7"/></g></svg>',
-              USD: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#fff"/><g fill="#B22234"><rect width="24" height="1.45"/><rect y="3.2" width="24" height="1.45"/><rect y="6.4" width="24" height="1.45"/><rect y="9.6" width="24" height="1.45"/><rect y="12.8" width="24" height="1.45"/></g><rect width="10" height="7.9" fill="#3C3B6E"/></svg>',
-              EUR: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#003399"/><g fill="#FFCC00"><circle cx="12" cy="3.2" r=".65"/><circle cx="16.1" cy="4.3" r=".65"/><circle cx="19.2" cy="7.4" r=".65"/><circle cx="19.2" cy="11.5" r=".65"/><circle cx="16.1" cy="14.6" r=".65"/><circle cx="12" cy="15.7" r=".65"/><circle cx="7.9" cy="14.6" r=".65"/><circle cx="4.8" cy="11.5" r=".65"/><circle cx="4.8" cy="7.4" r=".65"/><circle cx="7.9" cy="4.3" r=".65"/></g></svg>'
-            };
-          %>
-          <% Object.keys(curFlags).forEach(c => { %>
-            <button type="button" data-cur="<%= c %>" class="cur-flag <%= currency===c?'on':'' %>" title="<%= c %>" aria-label="<%= c %>"><%- curFlags[c] %></button>
-          <% }) %>
-        </div>
-        <div class="switcher" title="Language">
-          <% langs.forEach(l => { %>
-            <button type="button" data-lang="<%= l %>" class="<%= lang===l?'on':'' %>"><%= l %></button>
-          <% }) %>
-        </div>
-        <a href="<%= whatsappLink %>" target="_blank" rel="noopener" class="nav-whatsapp" aria-label="WhatsApp">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2zm5.5 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.2-.7-2.8-1.2-4.6-4.1-4.7-4.3-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-1.9.9-2.2.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.3 0 .5l-.4.5c-.1.2-.2.3-.1.5.1.2.5.9 1 1.5.7.7 1.3 1 1.5 1.1.2.1.3.1.4-.1l.5-.7c.2-.2.3-.2.5-.1l1.9.9c.2.1.4.2.4.3.1.1.1.6-.1 1.2z"/></svg>
-          <span class="wa-num"><%= settings.whatsapp %></span>
+      </div>
+    </div>
+    <div class="nav" id="nav">
+      <div class="wrap nav-inner">
+        <a href="/" class="logo" aria-label="JOEFOX home">
+          <% if(settings.logo_light){ %>
+            <img src="<%= settings.logo_light %>" alt="JOEFOX" class="<%= settings.logo_invert ? 'invert' : '' %>" onerror="this.outerHTML='<span class=\\'logo-text\\'>JOEFOX</span>'">
+          <% } else { %>
+            <span class="logo-text">JOEFOX</span>
+          <% } %>
+          <span class="brand-lock">
+            <span class="bl-a"><%= t('nav.bl_watch_factory') %></span>
+            <span class="bl-b"><%= t('nav.bl_gz_est') %></span>
+          </span>
         </a>
-        <a href="/contact" class="btn"><%= t('nav.quick_inquiry') %></a>
-        <button class="nav-toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
+        <nav class="nav-menu" id="navMenu">
+          <div class="drawer-head">
+            <span class="dh-a"><%= t('nav.menu') %></span>
+            <span class="dh-b"><%= t('nav.drawer_sub') %></span>
+          </div>
+          <%# 手机菜单里放货币与语言：桌面端这两个切换器在窄屏被隐藏，不给入口就没法换 %>
+          <div class="nav-prefs">
+            <div class="nav-pref-row">
+              <span class="nav-pref-lbl"><%= t('common.currency') %></span>
+              <div class="nav-pills">
+                <% Object.keys(curFlags).forEach(c => { %>
+                  <button type="button" data-cur="<%= c %>" class="<%= currency===c?'on':'' %>"><%= curShort[c] %></button>
+                <% }) %>
+              </div>
+            </div>
+            <div class="nav-pref-row">
+              <span class="nav-pref-lbl"><%= t('common.language') %></span>
+              <div class="nav-pills">
+                <% langs.forEach(l => { %>
+                  <button type="button" data-lang="<%= l %>" class="<%= lang===l?'on':'' %>"><%= langNames[l] || l %></button>
+                <% }) %>
+              </div>
+            </div>
+          </div>
+          <a href="/" class="<%= page==='home'?'active':'' %>"><%= t('nav.home') %></a>
+          <div class="nav-drop">
+            <button class="nav-drop-label"><%= t('nav.products') %><i class="chev"></i></button>
+            <div class="nav-drop-menu nav-mega">
+              <div class="mega-grid">
+                <div class="mega-col">
+                  <div class="mega-lbl"><%= t('nav.by_movement') %></div>
+                  <a href="/products?series=dual-movement">
+                    <b><%= t('nav.dual') %></b>
+                    <span><%= t('nav.dual_sub') %></span>
+                  </a>
+                  <a href="/products?series=quartz">
+                    <b><%= t('nav.quartz') %></b>
+                    <span><%= t('nav.quartz_sub') %></span>
+                  </a>
+                  <a href="/products">
+                    <b><%= t('catalog.all_series') %></b>
+                    <span><%= t('nav.all_sub') %></span>
+                  </a>
+                </div>
+                <div class="mega-col">
+                  <div class="mega-lbl"><%= t('nav.by_style') %></div>
+                  <a href="/products?category=student">
+                    <b><%= t('nav.cat_student') %></b>
+                    <span><%= t('nav.student_sub') %></span>
+                  </a>
+                  <a href="/products?category=steel-business">
+                    <b><%= t('nav.cat_steel') %></b>
+                    <span><%= t('nav.steel_sub') %></span>
+                  </a>
+                  <a href="/products?category=sport">
+                    <b><%= t('nav.cat_sport') %></b>
+                    <span><%= t('nav.sport_sub') %></span>
+                  </a>
+                </div>
+                <div class="mega-foot">
+                  <a href="/download-catalog"><%= t('nav.dl_catalog') %> <em>PDF &rarr;</em></a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <a href="/our-factory" class="<%= page==='factory'?'active':'' %>"><%= t('nav.factory_short') %></a>
+          <a href="/oem-odm-service" class="<%= page==='oem'?'active':'' %>"><%= t('nav.oem_short') %></a>
+          <a href="/blog" class="<%= page==='blog'?'active':'' %>"><%= t('nav.blog') %></a>
+          <div class="nav-drop nav-drop-right">
+            <a href="/contact" class="nav-drop-label <%= (page==='contact'||page==='sample')?'active':'' %>"><%= t('nav.contact_short') %><i class="chev"></i></a>
+            <div class="nav-drop-menu">
+              <a href="/contact" class="<%= page==='contact'?'active':'' %>"><b><%= t('nav.contact_inquiry') %></b><span><%= t('nav.contact_sub1') %></span></a>
+              <a href="/sample-request" class="<%= page==='sample'?'active':'' %>"><b><%= t('nav.sample') %></b><span><%= t('nav.contact_sub2') %></span></a>
+            </div>
+          </div>
+        </nav>
+        <div class="nav-cta">
+          <div class="pref">
+            <button type="button" class="pref-btn" aria-label="<%= t('common.language') %> / <%= t('common.currency') %>"><%= langNames[lang] || lang.toUpperCase() %><span class="psep"></span><i><%= currencySymbol %></i></button>
+            <div class="pref-menu pref-menu-wide">
+              <div class="pm-lbl"><%= t('common.language') %></div>
+              <div class="pm-row">
+                <% langs.forEach(l => { %>
+                  <button type="button" data-lang="<%= l %>" class="<%= lang===l?'on':'' %>"><%= langNames[l] || l %></button>
+                <% }) %>
+              </div>
+              <div class="pm-lbl"><%= t('common.currency') %></div>
+              <div class="pm-row">
+                <% Object.keys(curFlags).forEach(c => { %>
+                  <button type="button" data-cur="<%= c %>" class="<%= currency===c?'on':'' %>"><%= curShort[c] %></button>
+                <% }) %>
+              </div>
+            </div>
+          </div>
+          <a href="/order-list" class="nav-list" aria-label="<%= t('common.order_list') %>">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M8.5 12.5l1.6 1.6 3-3"/><path d="M8.5 17h7"/></svg>
+            <span class="nav-list-label"><%= t('common.order_list') %></span>
+            <span class="nav-list-count" data-ol-count hidden>0</span>
+          </a>
+          <a href="<%= whatsappLink %>" target="_blank" rel="noopener" class="nav-wa" aria-label="WhatsApp">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2zm5.5 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.2-.7-2.8-1.2-4.6-4.1-4.7-4.3-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-1.9.9-2.2.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.3 0 .5l-.4.5c-.1.2-.2.3-.1.5.1.2.5.9 1 1.5.7.7 1.3 1 1.5 1.1.2.1.3.1.4-.1l.5-.7c.2-.2.3-.2.5-.1l1.9.9c.2.1.4.2.4.3.1.1.1.6-.1 1.2z"/></svg>
+          </a>
+          <a href="/contact" class="btn"><%= t('common.get_quote') %><span class="btn-ar">&rarr;</span></a>
+          <button class="nav-toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
+        </div>
       </div>
     </div>
   </header>
@@ -239,24 +562,65 @@
     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2zm5.5 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.2-.7-2.8-1.2-4.6-4.1-4.7-4.3-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-1.9.9-2.2.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.3 0 .5l-.4.5c-.1.2-.2.3-.1.5.1.2.5.9 1 1.5.7.7 1.3 1 1.5 1.1.2.1.3.1.4-.1l.5-.7c.2-.2.3-.2.5-.1l1.9.9c.2.1.4.2.4.3.1.1.1.6-.1 1.2z"/></svg>
   </a>
 
+  <% if (!chatProvider || chatProvider === 'builtin') { %>
+  <button type="button" class="chat-btn" id="chatBtn" aria-label="Open chat">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.6-.7L3 21l1.8-5A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg>
+  </button>
+  <div class="chat-panel" id="chatPanel" role="dialog" aria-label="Chat with JOEFOX">
+    <div class="chat-head">
+      <strong><%= t('chat.title') %></strong>
+      <span><%= t('chat.hours') %></span>
+      <button type="button" class="chat-close" id="chatClose" aria-label="Close">&times;</button>
+    </div>
+    <div class="chat-body" id="chatBody">
+      <div class="chat-chips">
+        <button type="button" class="chat-chip"><%= t('chat.chip1') %></button>
+        <button type="button" class="chat-chip"><%= t('chat.chip2') %></button>
+        <button type="button" class="chat-chip"><%= t('chat.chip3') %></button>
+        <button type="button" class="chat-chip"><%= t('chat.chip4') %></button>
+      </div>
+      <form id="chatForm">
+        <input name="name" placeholder="<%= t('chat.ph_name') %>" required>
+        <input name="contact" placeholder="<%= t('chat.ph_contact') %>" required>
+        <textarea name="message" placeholder="<%= t('chat.ph_msg') %>" required></textarea>
+        <button type="submit" class="btn" style="width:100%;"><%= t('chat.send') %></button>
+      </form>
+      <p class="chat-note"><%= t('chat.note') %></p>
+    </div>
+  </div>
+  <% } else if (chatProvider === 'crisp' && chatId) { %>
+  <script>window.$crisp=[];window.CRISP_WEBSITE_ID="<%= chatId %>";(function(){var d=document,s=d.createElement("script");s.src="https://client.crisp.chat/l.js";s.async=1;d.getElementsByTagName("head")[0].appendChild(s);})();</script>
+  <% } else if (chatProvider === 'tawk' && chatId) { %>
+  <script>
+    var Tawk_API=Tawk_API||{},Tawk_LoadStart=new Date();
+    (function(){var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];
+    s1.async=true;s1.src='https://embed.tawk.to/<%= chatId %>';s1.charset='UTF-8';s1.setAttribute('crossorigin','*');
+    s0.parentNode.insertBefore(s1,s0);})();
+  </script>
+  <% } %>
+
   <footer>
     <div class="wrap">
       <div class="foot-grid">
         <div class="foot-brand">
           <div class="logo-text">JOEFOX</div>
           <p><%= t('footer.tagline') %></p>
+          <div class="foot-entity">
+            <div class="fe-since"><%= t('footer.since') %></div>
+            <div><%= t('footer.entity') %></div>
+          </div>
         </div>
         <div class="foot-col">
-          <h5>Navigation</h5>
+          <h5><%= t('footer.navigation') %></h5>
           <a href="/"><%= t('nav.home') %></a>
           <a href="/products"><%= t('nav.products') %></a>
           <a href="/our-factory"><%= t('nav.factory') %></a>
           <a href="/oem-odm-service"><%= t('nav.oem') %></a>
-          <a href="/blog">Blog</a>
+          <a href="/blog"><%= t('nav.blog') %></a>
           <a href="/contact"><%= t('nav.contact') %></a>
         </div>
         <div class="foot-col">
-          <h5>Contact</h5>
+          <h5><%= t('footer.contact') %></h5>
           <a href="<%= whatsappLink %>" target="_blank" rel="noopener">
             <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2z"/></svg></span>
             WhatsApp: <%= settings.whatsapp %>
@@ -267,7 +631,7 @@
           </a>
           <a href="https://maps.google.com/?q=NANO+WATCHES+TRAINING+L.L.C+Al+Buteen+Deira+Dubai" target="_blank" rel="noopener">
             <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
-            Dubai Showroom: NANO WATCHES TRAINING L.L.C, Al Buteen – Deira, Dubai, UAE
+            <%= t('footer.dubai') %>
           </a>
           <a href="/sample-request" style="color:#fff;font-weight:600;">
             <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7S9 2 6.5 3.2C4 4.4 5.5 7 8 7"/><path d="M12 7s3-5 5.5-3.8C20 4.4 18.5 7 16 7"/></svg></span>
@@ -275,34 +639,73 @@
           </a>
         </div>
         <div class="foot-col">
-          <h5>Factory Address</h5>
+          <h5><%= t('footer.factory_address') %></h5>
           <li>
             <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
             <%= settings.address %>
           </li>
         </div>
       </div>
+      <div class="foot-sub">
+        <div>
+          <h5><%= t('footer.sub_title') %></h5>
+          <p><%= t('footer.sub_copy') %></p>
+        </div>
+        <form class="foot-sub-form" method="post" action="/subscribe">
+          <input type="email" name="email" placeholder="your@company.com" required aria-label="Email">
+          <input type="hidden" name="source" value="footer">
+          <button type="submit" class="btn btn-light"><%= t('footer.subscribe') %></button>
+        </form>
+      </div>
       <div class="foot-cta">
         <div>
-          <h4>Get the full product catalog</h4>
-          <p>Download our wholesale &amp; OEM watch catalog (PDF) with specs, MOQ and tier pricing.</p>
+          <h4><%= t('footer.cta_title') %></h4>
+          <p><%= t('footer.cta_copy') %></p>
         </div>
         <div class="foot-actions">
-          <a href="/download-catalog" class="btn btn-light">Download Catalog</a>
+          <a href="/download-catalog" class="btn btn-light"><%= t('footer.download') %></a>
           <a href="/sample-request" class="btn btn-outline" style="color:#fff;border-color:rgba(255,255,255,.3);"><%= t('common.request_sample') %></a>
         </div>
       </div>
       <div class="foot-bottom">
-        <span><%= footer.copyright %></span>
-        <span>Wholesale & OEM/ODM Manufacturer · Global B2B Supply</span>
+        <span><%= footer.copyright %> · Room 901, No. 66 Zhihong Road, Jianggao, Baiyun, Guangzhou 510450, China</span>
+        <span>JOEFOX | <%= t('footer.since') %> · <%= t('footer.bottom_tag') %></span>
       </div>
     </div>
   </footer>
 
   <script>
     // Mobile menu
-    document.getElementById('navToggle').addEventListener('click', () => document.getElementById('navMenu').classList.toggle('open'));
-    document.querySelectorAll('#navMenu a').forEach(a => a.addEventListener('click', () => document.getElementById('navMenu').classList.remove('open')));
+    const head = document.getElementById('siteHead');
+    const menuEl = document.getElementById('navMenu');
+    const toggleEl = document.getElementById('navToggle');
+    function setMenu(open) {
+      menuEl.classList.toggle('open', open);
+      head.classList.toggle('menu-open', open);
+      document.body.classList.toggle('menu-open', open);
+      document.body.style.overflow = open && window.innerWidth <= 900 ? 'hidden' : '';
+    }
+    toggleEl.addEventListener('click', () => setMenu(!menuEl.classList.contains('open')));
+    menuEl.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+    // 手机上开着抽屉再横屏（>900px）时抽屉样式失效，得把锁住的滚动还回去
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 900 && menuEl.classList.contains('open')) setMenu(false);
+    });
+    document.addEventListener('click', e => {
+      if (!menuEl.classList.contains('open')) return;
+      if (e.target.closest('#navMenu') || e.target.closest('#navToggle')) return;
+      setMenu(false);
+    });
+
+    // 滚动后收起传承条、压低导航，给内容让位
+    let scrolled = false;
+    function onScroll() {
+      const next = window.scrollY > 40;
+      if (next !== scrolled) { scrolled = next; head.classList.toggle('scrolled', next); }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
 
     // Card color preview — click a swatch to swap the card photo (stay on the page)
     document.addEventListener('click', function (e) {
@@ -340,15 +743,267 @@
       });
     });
 
-    // Reveal on scroll
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
-    }, {threshold:.1});
-    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+    // Reveal on scroll —— 带兜底：任何情况下（不支持 IntersectionObserver / JS 报错 / 首屏未触发）
+    // 都必须让 .reveal 元素最终显示，绝不能让正文停在 opacity:0 变成白屏。
+    (function revealSafe() {
+      const els = document.querySelectorAll('.reveal');
+      if (!els.length) return;
+      function showAll() {
+        els.forEach(el => el.classList.add('in'));
+      }
+      // 兜底 1：2.5 秒后无条件显示（无论观察器是否触发）
+      const fallback = setTimeout(showAll, 2500);
+      // 兜底 2：不支持 IntersectionObserver 时立即显示
+      if (!('IntersectionObserver' in window)) { clearTimeout(fallback); showAll(); return; }
+      try {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach(e => {
+            if (e.isIntersecting) {
+              e.target.classList.add('in');
+              io.unobserve(e.target);
+              // 全部显示完就清理兜底定时器
+              if (document.querySelectorAll('.reveal:not(.in)').length === 0) clearTimeout(fallback);
+            }
+          });
+        }, { threshold: 0, rootMargin: '0px 0px -8% 0px' });
+        els.forEach(el => io.observe(el));
+      } catch (err) {
+        clearTimeout(fallback);
+        showAll();
+      }
+    })();
+
+    // 数字滚动计数（.fz-count 元素，读 data-count 目标值，data-suffix 单位后缀）
+    function animateCount(el){
+      const target = parseFloat(el.dataset.count);
+      if (isNaN(target)) return;
+      const suffix = el.dataset.suffix || '';
+      const dur = 1400, t0 = performance.now();
+      const isInt = /^\d+$/.test(el.dataset.count);
+      function tick(now){
+        const p = Math.min((now - t0) / dur, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const val = target * eased;
+        const num = isInt ? Math.round(val).toLocaleString() : val.toFixed(1);
+        el.textContent = num + suffix;
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+    if (window.IntersectionObserver) {
+      const cio = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if(e.isIntersecting){ animateCount(e.target); cio.unobserve(e.target); } });
+      }, {threshold:.5});
+      document.querySelectorAll('.fz-count').forEach(el => cio.observe(el));
+    }
+
+    // 图片视差（.fz-parallax 容器内 img 轻微位移）
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      document.querySelectorAll('.fz-parallax').forEach(wrap => {
+        const img = wrap.querySelector('img');
+        if (!img) return;
+        let raf = null;
+        window.addEventListener('scroll', () => {
+          if (raf) return;
+          raf = requestAnimationFrame(() => {
+            const r = wrap.getBoundingClientRect();
+            const vh = window.innerHeight;
+            if (r.bottom < 0 || r.top > vh) { raf = null; return; }
+            const shift = (r.top + r.height/2 - vh/2) * -0.06;
+            img.style.transform = 'translateY(' + shift + 'px) scale(1.08)';
+            raf = null;
+          });
+        }, {passive:true});
+      });
+    }
 
     // Auto-dismiss flash
     const fl = document.getElementById('flash');
     if (fl) setTimeout(() => { fl.style.opacity='0'; fl.style.transition='opacity .5s'; setTimeout(()=>fl.remove(), 500); }, 5000);
+  </script>
+
+  <script>
+  /* ---------------- 订货清单：跨页共用 ----------------
+     价格规则与 lib/quote.js 一一对应，改一边记得改另一边。
+     清单存在 localStorage（不需要登录），提交时由服务端按数据库阶梯价重算。 */
+  window.JOEFOX = (function () {
+    var KEY = 'joefox_order_list_v1';
+    var RATE = <%= (settings.currency_rates && settings.currency_rates[currency]) || 1 %>;
+    var SYM = <%- JSON.stringify(currencySymbol) %>;
+    // 盒子加价表由服务端 lib/packaging.js 生成，前端不再写死数字
+    var BOX_SUR = <%- JSON.stringify(boxSur || {}) %>;
+
+    function read() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+    function keyOf(it) { return it.id + '|' + (it.color || ''); }
+    function tq(t) { return parseInt(String((t && t.qty) || '').replace(/[^\d]/g, ''), 10) || 0; }
+    function unitAt(tiers, qty) {
+      var list = (tiers || []).slice().sort(function (a, b) { return tq(a) - tq(b); });
+      if (!list.length) return 0;
+      var price = Number(list[0].price) || 0;
+      list.forEach(function (t) { if (qty >= tq(t)) price = Number(t.price) || price; });
+      return price;
+    }
+    function boxSur(it) { return BOX_SUR[(it && it.box) || 'none'] || 0; }
+    function unitOf(it, qty) {
+      return unitAt(it.tiers, qty == null ? it.qty : qty) + (Number(it.sur) || 0) + boxSur(it);
+    }
+    function paint() {
+      var n = read().length;
+      document.querySelectorAll('[data-ol-count]').forEach(function (el) {
+        el.textContent = n;
+        el.hidden = !n;
+      });
+      document.querySelectorAll('[data-ol-total]').forEach(function (el) {
+        var t = read().reduce(function (a, it) { return a + unitOf(it) * it.qty; }, 0);
+        el.textContent = SYM + (t * RATE).toFixed(2);
+      });
+    }
+    function save(list) {
+      try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {}
+      paint();
+      document.dispatchEvent(new CustomEvent('joefox:list', { detail: list }));
+    }
+    function bump() {
+      var el = document.querySelector('.nav-list');
+      if (!el) return;
+      el.classList.add('bump');
+      setTimeout(function () { el.classList.remove('bump'); }, 520);
+    }
+    return {
+      read: read,
+      keyOf: keyOf,
+      paint: paint,
+      bump: bump,
+      count: function () { return read().length; },
+      has: function (id, color) { return read().some(function (it) { return keyOf(it) === id + '|' + (color || ''); }); },
+      add: function (item) {
+        var list = read();
+        var k = keyOf(item);
+        item.qty = Math.max(1, parseInt(item.qty, 10) || 1);
+        var i = -1;
+        list.forEach(function (it, idx) { if (keyOf(it) === k) i = idx; });
+        if (i > -1) { list[i].qty = item.qty; } else { list.push(item); }
+        save(list); bump();
+        return true;
+      },
+      remove: function (k) {
+        save(read().filter(function (it) { return keyOf(it) !== k; }));
+      },
+      setQty: function (k, qty) {
+        var list = read();
+        list.forEach(function (it) { if (keyOf(it) === k) it.qty = Math.max(1, parseInt(qty, 10) || 1); });
+        save(list);
+      },
+      // 清单页改包装：只存 key，标签与加价由服务端按 key 反查，避免两份文案打架
+      setBox: function (k, box) {
+        var list = read();
+        list.forEach(function (it) {
+          if (keyOf(it) !== k) return;
+          it.box = box || 'none';
+          it.box_label = '';
+        });
+        save(list);
+      },
+      clear: function () { save([]); },
+      // 清单页换颜色/款式：颜色名、图片、加价一起换；换到清单里已有的同一颜色就合并数量
+      setColor: function (k, color, meta) {
+        var list = read();
+        var idx = -1;
+        list.forEach(function (it, i) { if (keyOf(it) === k) idx = i; });
+        if (idx < 0) return;
+        var it = list[idx];
+        var picked = null;
+        ((meta && meta.colors) || []).forEach(function (c) { if (c.label === color) picked = c; });
+        it.color = picked ? picked.label : '';
+        it.sur = picked ? (Number(picked.sur) || 0) : 0;
+        it.image = (picked && picked.image) || (meta && meta.image) || it.image;
+        var nk = keyOf(it);
+        for (var j = list.length - 1; j >= 0; j--) {
+          if (j !== idx && keyOf(list[j]) === nk) {
+            list[j].qty = (parseInt(list[j].qty, 10) || 0) + (parseInt(it.qty, 10) || 0);
+            list.splice(idx, 1);
+            break;
+          }
+        }
+        save(list);
+      },
+      boxSur: boxSur,
+      unit: unitOf,
+      money: function (cny) { return SYM + (cny * RATE).toFixed(2); },
+      tiersFrom: function (str) { try { return JSON.parse(decodeURIComponent(str || '')) || []; } catch (e) { return []; } }
+    };
+  })();
+
+  // 目录卡片上的“加入清单”
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.ol-add[data-id]');
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var d = btn.dataset;
+    window.JOEFOX.add({
+      id: d.id, model: d.model, name: d.name, image: d.img,
+      color: '', qty: parseInt(d.moq, 10) || 100, sur: 0,
+      box: 'none', box_label: '',
+      tiers: window.JOEFOX.tiersFrom(d.tiers)
+    });
+    btn.classList.add('on');
+    btn.textContent = '✓ <%= t('ui.added') %>';
+  }, true);
+
+  // 站内客服弹窗（未接入 Crisp/Tawk 时使用）
+  (function () {
+    var btn = document.getElementById('chatBtn');
+    var panel = document.getElementById('chatPanel');
+    if (!btn || !panel) return;
+    var body = document.getElementById('chatBody');
+    var form = document.getElementById('chatForm');
+    var WA = <%- JSON.stringify(whatsappLink) %>;
+    function open(state) {
+      var next = state == null ? !panel.classList.contains('open') : state;
+      panel.classList.toggle('open', next);
+    }
+    btn.addEventListener('click', function () { open(); });
+    document.getElementById('chatClose').addEventListener('click', function () { open(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') open(false); });
+    panel.querySelectorAll('.chat-chip').forEach(function (c) {
+      c.addEventListener('click', function () {
+        var ta = form.querySelector('textarea');
+        ta.value = c.textContent.trim() + ' — ';
+        ta.focus();
+      });
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = form.elements.name.value.trim();
+      var contact = form.elements.contact.value.trim();
+      var message = form.elements.message.value.trim();
+      var send = form.querySelector('button[type=submit]');
+      if (!name || !contact || !message) return;
+      var isEmail = contact.indexOf('@') > -1;
+      send.disabled = true; send.textContent = '<%= t('ui.sending') %>';
+      fetch('/api/inquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: name, message: message,
+          email: isEmail ? contact : '', phone: isEmail ? '' : contact,
+          source: 'live-chat'
+        })
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.ok) throw new Error(j.error || 'Could not send');
+        var safe = name.replace(/[<>&"]/g, '');
+        body.innerHTML = '<p class="chat-done"><%= t('chat.done') %>'.replace('%s', safe) + '</p>'
+          + '<p class="chat-note"><%= t('chat.done_note') %></p>'
+          + '<a class="btn btn-wa" style="width:100%;margin-top:12px;" target="_blank" rel="noopener" href="' + WA + '"><%= t('chat.open_wa') %></a>';
+      }).catch(function (err) {
+        send.disabled = false; send.textContent = '<%= t('chat.send') %>';
+        alert(err.message || '<%= t('chat.send_fail') %>');
+      });
+    });
+  })();
+
+  window.JOEFOX.paint();
   </script>
   <%- script %>
 </body>

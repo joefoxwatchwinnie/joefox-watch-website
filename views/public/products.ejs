@@ -1,7 +1,7 @@
 <main>
   <section class="page-hero">
     <div class="wrap">
-      <div class="eyebrow">B2B Wholesale Catalog</div>
+      <div class="eyebrow"><%= t('plp.eyebrow') %></div>
       <h1><%= t('catalog.title') %></h1>
       <p><%= t('catalog.subtitle') %> · <%= t('common.fob_note') %></p>
     </div>
@@ -12,23 +12,23 @@
       <form class="filter-bar" method="get" action="/products" id="filterForm">
         <select name="series" onchange="document.getElementById('filterForm').submit()">
           <option value=""><%= t('catalog.all_series') %></option>
-          <option value="dual-movement" <%= filters.series==='dual-movement'?'selected':'' %>>Dual-Movement (Analog + Digital)</option>
-          <option value="quartz" <%= filters.series==='quartz'?'selected':'' %>>Quartz Watches</option>
+          <option value="dual-movement" <%= filters.series==='dual-movement'?'selected':'' %>><%= t('plp.series_dual') %></option>
+          <option value="quartz" <%= filters.series==='quartz'?'selected':'' %>><%= t('plp.series_quartz') %></option>
         </select>
         <select name="category" onchange="document.getElementById('filterForm').submit()">
-          <option value="">All Categories</option>
-          <option value="student" <%= filters.category==='student'?'selected':'' %>>Student Watches</option>
-          <option value="steel-business" <%= filters.category==='steel-business'?'selected':'' %>>Steel Band · Business</option>
-          <option value="steel-casual" <%= filters.category==='steel-casual'?'selected':'' %>>Steel Band · Casual</option>
-          <option value="sport" <%= filters.category==='sport'?'selected':'' %>>Sport Watches</option>
+          <option value=""><%= t('plp.all_categories') %></option>
+          <option value="student" <%= filters.category==='student'?'selected':'' %>><%= t('plp.cat_student') %></option>
+          <option value="steel-business" <%= filters.category==='steel-business'?'selected':'' %>><%= t('plp.cat_steel_business') %></option>
+          <option value="steel-casual" <%= filters.category==='steel-casual'?'selected':'' %>><%= t('plp.cat_steel_casual') %></option>
+          <option value="sport" <%= filters.category==='sport'?'selected':'' %>><%= t('plp.cat_sport') %></option>
         </select>
         <select name="movement" onchange="document.getElementById('filterForm').submit()">
-          <option value="">All Movements</option>
-          <option value="chinese" <%= filters.movement==='chinese'?'selected':'' %>>Chinese Quartz</option>
-          <option value="japanese" <%= filters.movement==='japanese'?'selected':'' %>>Japanese Quartz</option>
+          <option value=""><%= t('plp.all_movements') %></option>
+          <option value="chinese" <%= filters.movement==='chinese'?'selected':'' %>><%= t('plp.mov_chinese') %></option>
+          <option value="japanese" <%= filters.movement==='japanese'?'selected':'' %>><%= t('plp.mov_japanese') %></option>
         </select>
         <input type="text" name="q" placeholder="<%= t('catalog.search') %>" value="<%= filters.q %>">
-        <button type="submit" class="btn">Search</button>
+        <button type="submit" class="btn"><%= t('plp.search') %></button>
         <span class="result-count"><%= products.length %> <%= t('catalog.results') %></span>
       </form>
 
@@ -38,8 +38,9 @@
         %>
         <a class="product-card reveal" href="/product/<%= p.id %>">
           <div class="pc-img">
-            <img src="<%= p.image %>" alt="<%= p.model %> <%= p.name %>" loading="lazy" onerror="this.src='/assets/placeholders/product.svg'">
-            <% if (p.colors) { %><span class="pc-colors"><%= p.colors %> colors</span><% } %>
+            <img src="<%= p.image %>" alt="<%= p.model %> <%= p.name %> — wholesale <%= p.series === 'quartz' ? 'quartz watch' : 'dual-movement watch' %>" loading="lazy" onerror="this.src='/assets/placeholders/product.svg'">
+            <% if (p.colors) { %><span class="pc-colors"><%= p.colors %> <%= t('plp.colors_suffix') %></span><% } %>
+            <% if (p.stock_ready === true || p.stock_ready === '1' || p.stock_ready === 'on') { %><span class="pc-ship" title="<%= t('plp.stock_title_prefix') %> <%= p.ready_days || trade.ready_days || 5 %> <%= t('plp.days') %>"><%= t('plp.ready_to_ship') %></span><% } %>
             <%- include('_card_colors', { p }) %>
           </div>
           <div class="pc-body">
@@ -47,18 +48,27 @@
             <h3><%= p.name %></h3>
             <p class="pc-title"><%= p.title %></p>
             <div class="pc-meta">
-              <span><%= t('common.moq') %>: <%= p.moq_mono || 100 %> pcs</span>
+              <span><%= t('common.moq') %>: <%= p.moq_mono || 100 %> <%= t('plp.pcs') %></span>
               <% if (minTier) { %>
-                <span class="pc-price">from <%= fmtPrice(minTier.price) %>/pc</span>
+                <span class="pc-price"><%= t('plp.from') %> <%= fmtPrice(cardUnit(p)) %><%= t('plp.per_pc') %></span>
               <% } %>
             </div>
-            <div class="pc-cta"><%= t('common.view_details') %> →</div>
+            <div class="pc-cta">
+              <span><%= t('common.view_details') %> →</span>
+              <button type="button" class="ol-add"
+                data-id="<%= p.id %>"
+                data-model="<%= p.model %>"
+                data-name="<%= p.name %>"
+                data-img="<%= p.image %>"
+                data-moq="<%= p.moq_mono || 100 %>"
+                data-tiers="<%= encodeURIComponent(JSON.stringify(p.tiers || [])) %>">+ <%= t('common.add_to_list') %></button>
+            </div>
           </div>
         </a>
         <% }) %>
       </div>
       <% if (!products.length) { %>
-        <p class="empty">No products match your filters. <a href="/products" style="text-decoration:underline;">Clear filters</a> or contact us for a custom request.</p>
+        <p class="empty"><%= t('plp.empty_no_match') %> <a href="/products" style="text-decoration:underline;"><%= t('plp.empty_clear') %></a> <%= t('plp.empty_or_contact') %></p>
       <% } %>
     </div>
   </section>
@@ -67,11 +77,11 @@
     <div class="wrap">
       <div class="cta-inner reveal">
         <div>
-          <h2>Need full specifications & tier pricing?</h2>
-          <p>Download the complete PDF catalog or send us your target models and quantity — quotation within 24 hours.</p>
+          <h2><%= t('plp.cta_title') %></h2>
+          <p><%= t('plp.cta_text') %></p>
         </div>
         <div class="cta-actions">
-          <a href="/download-catalog" class="btn btn-light">Download Catalog</a>
+          <a href="/download-catalog" class="btn btn-light"><%= t('plp.download_catalog') %></a>
           <a href="/contact" class="btn btn-wa"><%= t('common.get_quote') %></a>
         </div>
       </div>
@@ -81,7 +91,7 @@
 
 <style>
   section{padding:70px 0;}
-  .page-hero{background:var(--ink);color:#fff;padding:130px 0 70px;}
+  .page-hero{background:var(--ink);color:#fff;padding:166px 0 70px;}
   .page-hero .eyebrow{color:rgba(255,255,255,.6);}
   .page-hero h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;letter-spacing:-.02em;margin-bottom:14px;}
   .page-hero p{color:rgba(255,255,255,.75);font-size:1.1rem;max-width:720px;}
@@ -98,13 +108,14 @@
   .pc-img{position:relative;background:#fff;border-bottom:1px solid var(--gray-300);aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;overflow:hidden;}
   .pc-img img{width:100%;height:100%;object-fit:cover;}
   .pc-colors{position:absolute;top:10px;right:10px;background:rgba(17,17,17,.85);color:#fff;font-size:.68rem;font-weight:600;padding:4px 10px;border-radius:999px;letter-spacing:.04em;}
+  .pc-ship{position:absolute;top:10px;left:10px;background:#0a8f4d;color:#fff;font-size:.66rem;font-weight:700;padding:4px 9px;border-radius:999px;letter-spacing:.05em;text-transform:uppercase;}
   .pc-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:4px;flex:1;}
   .pc-model{font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--gray-500);text-transform:uppercase;}
   .pc-body h3{font-size:1.05rem;font-weight:700;}
   .pc-title{font-size:.8rem;color:var(--gray-500);text-transform:uppercase;letter-spacing:.04em;}
   .pc-meta{display:flex;justify-content:space-between;gap:8px;margin-top:auto;padding-top:12px;font-size:.82rem;color:var(--gray-700);flex-wrap:wrap;}
   .pc-price{font-weight:700;color:var(--ink);}
-  .pc-cta{margin-top:10px;font-size:.82rem;font-weight:600;}
+  .pc-cta{margin-top:10px;font-size:.82rem;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
   .empty{padding:40px;text-align:center;color:var(--gray-700);}
 
   .catalog-cta{background:var(--ink);color:#fff;padding:64px 0;}
@@ -116,7 +127,7 @@
   @media(max-width:1000px){.catalog-grid{grid-template-columns:repeat(3,1fr);}}
   @media(max-width:768px){
     section{padding:56px 0;}
-    .page-hero{padding:110px 0 56px;}
+    .page-hero{padding:120px 0 56px;}
     .catalog-grid{grid-template-columns:repeat(2,1fr);gap:14px;}
   }
   @media(max-width:520px){.catalog-grid{grid-template-columns:1fr;}}

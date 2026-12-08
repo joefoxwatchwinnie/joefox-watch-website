@@ -1,0 +1,241 @@
+{
+  "contact_zh": {
+    "title": "联系我们",
+    "subtitle": "与我们开启合作",
+    "content": "通过 WhatsApp 或邮箱，快速获取产品目录、报价与样品信息。"
+  },
+  "oem_zh": {
+    "title": "OEM 与 ODM 服务",
+    "subtitle": "您的品牌，我们的工厂",
+    "content": "定制表盘、logo 印刷、颜色匹配与表盘纹理定制。",
+    "moq": "100-300 只",
+    "sample_lead": "30 天",
+    "mass_lead": "20-30 天",
+    "image": null,
+    "services": [
+      {
+        "title": "定制表盘",
+        "desc": "Logo 印刷、颜色匹配与表盘纹理定制。",
+        "image": "/uploads/oem/dial2.jpg"
+      },
+      {
+        "title": "Logo 雕刻",
+        "desc": "表底、表扣与表冠激光雕刻您的品牌。",
+        "image": "/uploads/oem/engraving.jpg"
+      },
+      {
+        "title": "外观改造",
+        "desc": "壳型、表带材质、指针与刻度调整。",
+        "image": "/uploads/oem/modification.jpg"
+      }
+    ]
+  },
+  "factory_page_zh": {
+    "hero": {
+      "eyebrow": "广州三溢电子有限公司 · JOEFOX 制表工厂",
+      "title": "17 年手表研发与制造",
+      "subtitle": "服务全球品牌、零售商与跨境电商合作伙伴——从产品开发、工程到量产与全球交付。",
+      "image": "/uploads/factory/hero-grade.jpg"
+    },
+    "stats": [
+      {
+        "value": "17+",
+        "label": "年行业经验"
+      },
+      {
+        "value": "200K+",
+        "label": "年产能（只）"
+      },
+      {
+        "value": "80+",
+        "label": "团队人数"
+      },
+      {
+        "value": "2,400m²",
+        "label": "厂房面积"
+      }
+    ],
+    "about": {
+      "eyebrow": "关于我们",
+      "heading": "一站式手表制造工厂",
+      "content": "JOEFOX 在中国广州的自有工厂设计与制造手表，为全球进口商、批发商、零售商与品牌经销商提供稳定供货、严格品控与灵活的 OEM/ODM 合作方案。",
+      "pills": [
+        "产品研发",
+        "工业设计",
+        "OEM 与 ODM 制造",
+        "品牌孵化",
+        "全球供应链"
+      ],
+      "image": "/uploads/factory/about-wide.jpg"
+    },
+    "milestones": {
+      "eyebrow": "发展历程",
+      "heading": "从批发作坊到认证的全球供应商",
+      "items": [
+        {
+          "year": "2009",
+          "title": "公司成立",
+          "text": "专注批发手表业务，建成完整生产线，进入中东市场。"
+        },
+        {
+          "year": "2019",
+          "title": "全球大卖场 OEM",
+          "text": "成为沃尔玛、德国 Lidl 及全球大卖场的认证批量供应商——大批量订单能力得到验证。"
+        },
+        {
+          "year": "2020",
+          "title": "自主品牌发布",
+          "text": "自有品牌 + OEM 制造双轨模式，产品出口 20 多个国家。"
+        },
+        {
+          "year": "2025",
+          "title": "认证科技型中小企业",
+          "text": "广东省科技型中小企业。自主表壳与表盘精密技术，升级高端制表工艺。"
+        }
+      ]
+    },
+    "why": {
+      "eyebrow": "为什么选择我们",
+      "heading": "不止是制造商——更是您的长期 OEM / ODM 合作伙伴",
+      "items": [
+        {
+          "no": "01",
+          "title": "自主品牌运营",
+          "text": "紧跟全球腕表潮流，拥有成熟完整的产品组合，持续推出契合海外市场需求的表款。"
+        },
+        {
+          "no": "02",
+          "title": "全方位定制",
+          "text": "全周期 OEM 与 ODM 定制服务，从初始设计到量产，助力品牌快速上市。"
+        },
+        {
+          "no": "03",
+          "title": "稳定的一体化供应链",
+          "text": "与 Seiko、Maxell 等一线机芯供应商建立战略伙伴关系——品质与交期双保障。"
+        }
+      ]
+    },
+    "capabilities": {
+      "eyebrow": "制造能力",
+      "heading": "面向全球大订单的可扩展产能",
+      "items": [
+        {
+          "tag": "研发",
+          "label": "外观与结构设计",
+          "image": "/uploads/factory/rnd-desk.jpg"
+        },
+        {
+          "tag": "精密",
+          "label": "机芯与表壳加工",
+          "image": "/uploads/factory/real-dial-press.jpg"
+        },
+        {
+          "tag": "装配",
+          "label": "标准化装配能力",
+          "image": "/uploads/factory/real-assembly.jpg"
+        },
+        {
+          "tag": "品控",
+          "label": "全流程质量检测",
+          "image": "/uploads/factory/real-esd-test.jpg"
+        }
+      ]
+    },
+    "qc": {
+      "eyebrow": "质量管理",
+      "heading": "五层检验流程，成就卓越品质",
+      "steps": [
+        {
+          "title": "来料检验",
+          "text": "机芯、表壳、表带与包装到货即按标准核验。"
+        },
+        {
+          "title": "拉力测试",
+          "text": "表带、表耳与表底强度测试，确保日常佩戴牢固耐用。"
+        },
+        {
+          "title": "防水测试",
+          "text": "装配签核前，对每个防水等级进行压力测试。"
+        },
+        {
+          "title": "走时精度测试",
+          "text": "每只机芯校准并实测走时，确保稳定精准。"
+        },
+        {
+          "title": "成品抽检",
+          "text": "包装前按批次抽检——未经检验的产品不出厂。"
+        }
+      ],
+      "images": []
+    },
+    "process": {
+      "eyebrow": "OEM 与 ODM 流程",
+      "heading": "从草图到货架的全周期品牌定制",
+      "steps": [
+        {
+          "title": "需求沟通",
+          "text": "一对一沟通品牌定位、表款风格、机芯、材质、起订量与交期。"
+        },
+        {
+          "title": "设计定稿",
+          "text": "交付完整结构设计图纸，按需修改，双方确认后锁定。"
+        },
+        {
+          "title": "样品验证",
+          "text": "制作实物样机并按标准全项测试，作为量产基准。"
+        },
+        {
+          "title": "批量生产",
+          "text": "整线流水生产 + 制程检验——品质稳定，交付准时。"
+        }
+      ],
+      "custom_label": "可定制支持项目",
+      "custom_items": [
+        "原创 Logo 定制",
+        "表盘与表底原创设计",
+        "专属激光雕刻",
+        "表壳颜色匹配",
+        "新手表结构开发"
+      ]
+    },
+    "trust": {
+      "eyebrow": "OEM 成功案例",
+      "heading": "全球连锁大卖场的信赖之选",
+      "clients": [
+        {
+          "name": "Walmart",
+          "text": "长期 OEM 供货合作——值得信赖的 OEM 制造伙伴超过 7 年。"
+        },
+        {
+          "name": "Lidl · 德国",
+          "text": "可靠的大批量生产供应商超过 5 年。"
+        }
+      ],
+      "note": "产品畅销中东、欧洲、美洲、俄罗斯与东南亚等 20 多个国家。",
+      "image": "/uploads/factory/trust-new.jpg"
+    },
+    "cta": {
+      "title": "准备参观或合作？",
+      "text": "联系我们的销售团队，获取工厂视频、认证文件与专属报价。"
+    },
+    "dubai": {
+      "eyebrow": "全球零售布局",
+      "heading": "迪拜展厅",
+      "text": "JOEFOX 全系列在合作伙伴展厅 NANO WATCHES TRAINING L.L.C 现货陈列——欢迎到迪拜德拉区亲临选购。",
+      "images": [
+        "/uploads/dubai/dubai-storefront.jpg",
+        "/uploads/dubai/dubai-shop-1.jpg",
+        "/uploads/dubai/dubai-shop-2.jpg"
+      ],
+      "captions": [
+        "店面外观 — 迪拜德拉区",
+        "零售货架",
+        "展厅陈列"
+      ],
+      "name": "NANO WATCHES TRAINING L.L.C",
+      "address": "Al Buteen, Deira, Dubai, UAE",
+      "phone": "+971 55 298 8532",
+      "email": ""
+    }
+  }
+}

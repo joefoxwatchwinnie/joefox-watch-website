@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JOEFOX — Brand Story Section Demo (Overlapping)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #101014;
+    --ivory: #f5f2ea;
+    --gold: #b3915a;
+    --gold-soft: #c9ab7c;
+    --hair: rgba(16, 16, 20, 0.14);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--ivory); color: var(--ink); overflow-x: hidden; }
+
+  .brand-story { overflow: hidden; }
+
+  /* ===== 上半：黑色舞台 ===== */
+  .bs-top {
+    position: relative;
+    background: #0b0b0d;
+    padding: 96px 24px 0;
+    text-align: center;
+  }
+  .bs-top::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url('factory-aerial.jpg') center 30% / cover no-repeat;
+    opacity: .14; filter: grayscale(1) contrast(1.05);
+  }
+  .bs-top > * { position: relative; z-index: 1; }
+
+  .bs-kicker {
+    color: var(--gold-soft);
+    font-size: 11px; letter-spacing: .42em; text-transform: uppercase;
+    margin-bottom: 26px;
+  }
+  .bs-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-size: clamp(30px, 4.2vw, 52px);
+    letter-spacing: .18em;
+    color: #efe9dc;
+    text-transform: uppercase;
+  }
+  .bs-title em {
+    font-style: italic; font-weight: 400;
+    color: var(--gold-soft);
+    letter-spacing: .04em;
+  }
+  .bs-rule {
+    width: 54px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 30px auto 0;
+  }
+
+  /* ===== 中间：叠放式拼贴（黑白垫底，彩色主图压在最上） ===== */
+  .bs-stage {
+    position: relative;
+    max-width: 1150px;
+    height: 640px;
+    margin: 64px auto -180px;   /* 下半截沉进米白区 */
+    z-index: 1;
+  }
+  .ph {
+    position: absolute;
+    overflow: hidden;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, .5);
+  }
+  .ph img {
+    width: 100%; height: 100%;
+    object-fit: cover; display: block;
+    transition: transform .8s cubic-bezier(.2,.6,.2,1);
+  }
+  .ph:hover img { transform: scale(1.05); }
+  .ph::after {                 /* 内侧细描边，让层与层"撕"得开 */
+    content: '';
+    position: absolute; inset: 0;
+    box-shadow: inset 0 0 0 1px rgba(245, 242, 234, .18);
+    pointer-events: none;
+  }
+
+  /* 黑白配角：四角错落，各自带一点角度 */
+  .ph-bw img { filter: grayscale(1) contrast(1.06); }
+  .p1 { left: 0;      top: 64px;  width: 27%; height: 400px; transform: rotate(-1.8deg); z-index: 1; }
+  .p2 { left: 14.5%;  top: 268px; width: 24%; height: 300px; transform: rotate(1.4deg);  z-index: 2; }
+  .p3 { right: 0;     top: 22px;  width: 27%; height: 390px; transform: rotate(1.8deg);  z-index: 1; }
+  .p4 { right: 14.5%; top: 250px; width: 24%; height: 310px; transform: rotate(-1.3deg); z-index: 2; }
+
+  /* 彩色主图：最大、居中、压在所有黑白之上 */
+  .ph-main {
+    left: 50%; top: 44px;
+    width: 46%; height: 548px;
+    transform: translateX(-50%) rotate(-1deg);
+    z-index: 3;
+    box-shadow: 0 46px 90px rgba(0, 0, 0, .62);
+    outline: 1px solid rgba(245, 242, 234, .22);
+    outline-offset: -1px;
+  }
+
+  /* ===== 下半：米白品牌故事 ===== */
+  .bs-bottom {
+    position: relative;
+    background: var(--ivory);
+    padding: 260px 24px 110px;
+    text-align: center;
+  }
+  .bs-bottom::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url('factory-aerial.jpg') center 70% / cover no-repeat;
+    opacity: .10; filter: grayscale(1);
+  }
+  .bs-bottom > * { position: relative; z-index: 1; }
+
+  .bs-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(44px, 6vw, 76px);
+    letter-spacing: .3em;
+    color: var(--ink);
+    margin-left: .3em;
+  }
+  .bs-mark span { color: var(--gold); }
+  .bs-sub {
+    margin-top: 6px;
+    font-size: 10px; letter-spacing: .5em; text-transform: uppercase;
+    color: rgba(16,16,20,.45);
+    margin-left: .5em;
+  }
+  .bs-flourish {
+    display: flex; align-items: center; justify-content: center;
+    gap: 14px; margin: 34px 0 30px;
+  }
+  .bs-flourish::before, .bs-flourish::after {
+    content: ''; width: 90px; height: 1px; background: var(--hair);
+  }
+  .bs-flourish i {
+    width: 7px; height: 7px; background: var(--gold);
+    transform: rotate(45deg); display: block;
+  }
+  .bs-copy {
+    max-width: 620px; margin: 0 auto;
+    font-size: 13.5px; line-height: 2.15;
+    font-weight: 300; color: rgba(16,16,20,.78);
+  }
+  .bs-copy strong { font-weight: 500; color: var(--ink); }
+  .bs-facts {
+    display: flex; justify-content: center; gap: 70px;
+    margin-top: 52px; padding-top: 44px;
+    border-top: 1px solid var(--hair);
+  }
+  .bs-fact b {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 34px; font-weight: 500; color: var(--ink);
+  }
+  .bs-fact span {
+    display: block; margin-top: 6px;
+    font-size: 9.5px; letter-spacing: .3em; text-transform: uppercase;
+    color: rgba(16,16,20,.5);
+  }
+
+  /* ===== 手机端：主图整幅在上，两张黑白错位叠在其下 ===== */
+  @media (max-width: 860px) {
+    .bs-top { padding-top: 70px; }
+    .bs-kicker { font-size: 9.5px; letter-spacing: .24em; padding: 0 8px; }
+    .bs-title { font-size: clamp(19px, 5.4vw, 26px); letter-spacing: .13em; padding: 0 6px; }
+    .bs-stage {
+      height: 500px;
+      max-width: 440px;
+      margin: 46px auto -140px;
+    }
+    .ph { box-shadow: 0 22px 46px rgba(0,0,0,.45); }
+    .p1, .p3 { display: none; }
+    .ph-main {
+      left: 0; right: 0; top: 0;
+      width: 100%; height: 380px;
+      transform: rotate(0deg);
+    }
+    .p2 {
+      left: 5%; top: 348px;
+      width: 43%; height: 152px;
+      transform: rotate(-1.8deg);
+    }
+    .p4 {
+      right: 5%; top: 356px;
+      width: 43%; height: 144px;
+      transform: rotate(1.6deg);
+    }
+    .bs-bottom { padding: 210px 22px 80px; }
+    .bs-mark { letter-spacing: .2em; }
+    .bs-sub { letter-spacing: .3em; margin-left: .3em; }
+    .bs-copy { font-size: 13px; line-height: 2; }
+    .bs-facts { gap: 40px; margin-top: 40px; padding-top: 34px; }
+    .bs-fact b { font-size: 26px; }
+    .bs-fact span { font-size: 8.5px; letter-spacing: .2em; }
+  }
+</style>
+</head>
+<body>
+
+<section class="brand-story">
+  <div class="bs-top">
+    <p class="bs-kicker">Joefox Watch Factory · Guangzhou</p>
+    <h2 class="bs-title">Tradition <em>&amp;</em> Precision</h2>
+    <div class="bs-rule"></div>
+
+    <div class="bs-stage">
+      <figure class="ph ph-bw p1"><img src="factory-facade.jpg" alt="Factory building"></figure>
+      <figure class="ph ph-bw p2"><img src="craftsman-hands.jpg" alt="Assembly bench"></figure>
+      <figure class="ph ph-main"><img src="watches-trio.jpg" alt="Joefox watches — automatic, two-tone skeleton and digital sport"></figure>
+      <figure class="ph ph-bw p3"><img src="factory-aerial.jpg" alt="Factory campus aerial"></figure>
+      <figure class="ph ph-bw p4"><img src="factory-assembly.jpg" alt="Watch assembly line"></figure>
+    </div>
+  </div>
+
+  <div class="bs-bottom">
+    <div class="bs-mark">JOE<span>FOX</span></div>
+    <div class="bs-sub">Watch Factory · Guangzhou</div>
+    <div class="bs-flourish"><i></i></div>
+    <p class="bs-copy">
+      Every JOEFOX watch begins on our own production floor in Guangzhou —
+      <strong>designed, machined, assembled and inspected under one roof</strong>.
+      No middlemen, no trading company, no compromise on materials.
+      OEM &amp; ODM programs from 100 pieces, taking your brand
+      from the first sketch to the shelf.
+    </p>
+    <div class="bs-facts">
+      <div class="bs-fact"><b>1990</b><span>Founded · Guangzhou</span></div>
+      <div class="bs-fact"><b>219</b><span>References in line</span></div>
+      <div class="bs-fact"><b>20+</b><span>Countries supplied</span></div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

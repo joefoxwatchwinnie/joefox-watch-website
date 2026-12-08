@@ -1,7 +1,7 @@
 <main>
   <section class="page-hero">
     <div class="wrap">
-      <div class="eyebrow">Get Started</div>
+      <div class="eyebrow"><%= t('contact.eyebrow') %></div>
       <h1><%= contact.title %></h1>
       <p><%= contact.subtitle %></p>
     </div>
@@ -11,7 +11,7 @@
     <div class="wrap">
       <div class="contact-grid">
         <div class="contact-info-card reveal">
-          <h3>Reach Us Directly</h3>
+          <h3><%= t('contact.reach_us') %></h3>
           <p class="lead"><%= contact.content %></p>
           <ul class="contact-list">
             <li>
@@ -20,55 +20,56 @@
             </li>
             <li>
               <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/></svg></span>
-              <div><strong>Email</strong><a href="mailto:<%= settings.email %>"><%= settings.email %></a></div>
+              <div><strong><%= t('contact.label_email') %></strong><a href="mailto:<%= settings.email %>"><%= settings.email %></a></div>
             </li>
             <li>
               <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
-              <div><strong>Factory Address</strong><span><%= settings.address %></span></div>
+              <div><strong><%= t('contact.label_address') %></strong><span><%= settings.address %></span></div>
             </li>
           </ul>
           <div class="contact-actions">
             <a href="https://wa.me/<%= settings.whatsapp.replace(/\D/g,'') %>" target="_blank" rel="noopener" class="btn btn-light">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2zm5.5 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.2-.7-2.8-1.2-4.6-4.1-4.7-4.3-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-1.9.9-2.2.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.3 0 .5l-.4.5c-.1.2-.2.3-.1.5.1.2.5.9 1 1.5.7.7 1.3 1 1.5 1.1.2.1.3.1.4-.1l.5-.7c.2-.2.3-.2.5-.1l1.9.9c.2.1.4.2.4.3.1.1.1.6-.1 1.2z"/></svg>
-              Chat on WhatsApp
+              <%= t('contact.chat_whatsapp') %>
             </a>
-            <a href="mailto:<%= settings.email %>" class="btn btn-outline-light">Email Us</a>
+            <a href="mailto:<%= settings.email %>" class="btn btn-outline-light"><%= t('contact.email_us') %></a>
           </div>
         </div>
 
         <div class="contact-form-card reveal">
-          <h3>Quick Inquiry</h3>
-          <p class="lead">Send your requirements and we will reply with catalog &amp; quotation within 24 hours.</p>
+          <h3><%= t('contact.quick_inquiry') %></h3>
+          <p class="lead"><%= t('contact.quick_inquiry_desc') %></p>
           <form method="post" action="/inquiry">
             <div class="form-row two">
               <div>
-                <label>Name *</label>
+                <label><%= t('contact.label_name') %> *</label>
                 <input type="text" name="name" required>
               </div>
               <div>
-                <label>Company</label>
+                <label><%= t('contact.label_company') %></label>
                 <input type="text" name="company">
               </div>
             </div>
             <div class="form-row two">
               <div>
-                <label>Email *</label>
-                <input type="email" name="email" required>
+                <label><%= t('contact.label_email') %></label>
+                <input type="email" name="email" placeholder="you@company.com">
               </div>
               <div>
-                <label>Phone / WhatsApp</label>
-                <input type="text" name="phone">
+                <label>WhatsApp</label>
+                <input type="text" name="phone" placeholder="+1 555 0100">
               </div>
             </div>
+            <p class="form-tip"><%= t('contact.form_tip') %></p>
             <div class="form-row two">
               <div>
-                <label>Country / Region</label>
+                <label><%= t('contact.label_country') %></label>
                 <input type="text" name="country">
               </div>
               <div>
-                <label>Product of Interest</label>
+                <label><%= t('contact.label_product') %></label>
                 <select name="product_id">
-                  <option value="">— General inquiry —</option>
+                  <option value=""><%= t('contact.option_general') %></option>
                   <% products.forEach(p => { %>
                     <option value="<%= p.id %>" <%= preselect===p.id?'selected':'' %>><%= p.model %> — <%= p.name %></option>
                   <% }) %>
@@ -76,18 +77,18 @@
               </div>
             </div>
             <div class="form-row">
-              <label>Estimated Quantity</label>
-              <input type="text" name="quantity" placeholder="e.g. 500 pcs">
+              <label><%= t('contact.label_quantity') %></label>
+              <input type="text" name="quantity" placeholder="<%= t('contact.placeholder_quantity') %>">
             </div>
             <div class="form-row">
-              <label>Message *</label>
-              <textarea name="message" rows="4" required placeholder="Model, quantity, target price, OEM/logo customization needs..."></textarea>
+              <label><%= t('contact.label_message') %> *</label>
+              <textarea name="message" rows="4" required placeholder="<%= t('contact.placeholder_message') %>"></textarea>
             </div>
             <div class="form-actions">
-              <button type="submit" class="btn" style="width:100%;">Send Inquiry</button>
+              <button type="submit" class="btn" style="width:100%;"><%= t('contact.send_inquiry') %></button>
               <a href="https://wa.me/<%= settings.whatsapp.replace(/\D/g,'') %>" target="_blank" rel="noopener" class="btn btn-wa" style="width:100%;">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2zm5.5 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.2-.7-2.8-1.2-4.6-4.1-4.7-4.3-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-1.9.9-2.2.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.3 0 .5l-.4.5c-.1.2-.2.3-.1.5.1.2.5.9 1 1.5.7.7 1.3 1 1.5 1.1.2.1.3.1.4-.1l.5-.7c.2-.2.3-.2.5-.1l1.9.9c.2.1.4.2.4.3.1.1.1.6-.1 1.2z"/></svg>
-                Chat on WhatsApp instead
+                <%= t('contact.chat_whatsapp_instead') %>
               </a>
             </div>
           </form>
@@ -96,10 +97,10 @@
 
       <div class="contact-sample reveal">
         <div>
-          <h4>Want to check quality before placing a bulk order?</h4>
-          <p>We support samples for wholesale, OEM and private-label projects — shipped in 7–15 days, sample fee deducted from your bulk order.</p>
+          <h4><%= t('contact.sample_title') %></h4>
+          <p><%= t('contact.sample_desc') %></p>
         </div>
-        <a href="/sample-request" class="btn">Request a Sample</a>
+        <a href="/sample-request" class="btn"><%= t('contact.request_sample') %></a>
       </div>
     </div>
   </section>
@@ -107,7 +108,7 @@
 
 <style>
   section{padding:90px 0;}
-  .page-hero{background:var(--ink);color:#fff;padding:120px 0 90px;}
+  .page-hero{background:var(--ink);color:#fff;padding:156px 0 90px;}
   .page-hero .eyebrow{color:rgba(255,255,255,.6);}
   .page-hero h1{font-size:clamp(2rem,5vw,3.4rem);font-weight:700;letter-spacing:-.02em;margin-bottom:14px;}
   .page-hero p{color:rgba(255,255,255,.75);font-size:1.15rem;max-width:640px;}
@@ -134,6 +135,7 @@
   .form-row input,.form-row textarea,.form-row select{width:100%;border:1px solid var(--gray-300);border-radius:var(--radius);padding:12px 14px;font-size:.95rem;font-family:inherit;background:var(--gray-100);transition:.2s;}
   .form-row input:focus,.form-row textarea:focus,.form-row select:focus{outline:none;border-color:var(--ink);background:#fff;}
   .form-actions{display:flex;flex-direction:column;gap:10px;}
+  .form-tip{font-size:.74rem;color:var(--gray-500);margin:-8px 0 18px;}
 
   .contact-sample{display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:var(--radius);padding:30px 36px;margin-top:32px;}
   .contact-sample h4{font-size:1.12rem;font-weight:700;margin-bottom:6px;}
@@ -142,7 +144,7 @@
 
   @media(max-width:768px){
     section{padding:64px 0;}
-    .page-hero{padding:100px 0 64px;}
+    .page-hero{padding:120px 0 64px;}
     .contact-grid{grid-template-columns:1fr;gap:24px;}
     .contact-info-card,.contact-form-card{padding:28px;}
     .form-row.two{grid-template-columns:1fr;}

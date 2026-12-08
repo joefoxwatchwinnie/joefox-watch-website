@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JOEFOX cover preview</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--gold:#b3915a;--gold-soft:#c8ab6a;--ivory:#fbfaf7;--ease:cubic-bezier(.22,.61,.36,1);--maxw:1240px;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Inter',sans-serif;background:#0c0e11;color:#fff;}
+  .wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 24px;}
+
+  .cover{position:relative;height:100vh;min-height:640px;max-height:1080px;overflow:hidden;background:#0c0e11;color:#fff;}
+  .cover-bg{position:absolute;inset:0;background:url('hero-watch-v6.jpg') center 42%/cover no-repeat;}
+  .cover-shade{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(7,9,12,.94) 0%,rgba(7,9,12,.72) 38%,rgba(7,9,12,.22) 66%,rgba(7,9,12,.42) 100%),
+               linear-gradient(180deg,rgba(7,9,12,.62) 0%,rgba(7,9,12,0) 30%,rgba(7,9,12,0) 60%,rgba(7,9,12,.9) 100%);}
+  .cover-haze{position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:
+      radial-gradient(46% 40% at 14% 70%, rgba(110,118,128,.10) 0%, rgba(110,118,128,0) 72%),
+      radial-gradient(42% 34% at 76% 58%, rgba(160,150,132,.20) 0%, rgba(160,150,132,0) 70%),
+      radial-gradient(36% 30% at 22% 36%, rgba(120,130,140,.16) 0%, rgba(120,130,140,0) 72%),
+      radial-gradient(30% 26% at 54% 82%, rgba(150,140,120,.12) 0%, rgba(150,140,120,0) 70%);
+    filter:blur(6px); mix-blend-mode:screen; opacity:.75;}
+
+  .cover-in{position:relative;z-index:2;height:100%;width:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;min-width:0;}
+  .cover-in>*{max-width:100%;min-width:0;}
+  .cover-kicker{display:inline-flex;align-items:center;gap:14px;font-size:.62rem;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:var(--gold-soft);}
+  .cover-kicker .kc{width:44px;height:1px;background:var(--gold-soft);opacity:.75;flex:none;}
+  .cover-title{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;
+    font-size:clamp(3rem,7.2vw,6.4rem);line-height:.98;letter-spacing:.05em;color:#fff;margin:26px 0 18px;}
+  .cover-title em{display:block;font-style:italic;color:var(--gold-soft);font-weight:400;letter-spacing:.02em;font-size:.62em;}
+  .cover-desc{max-width:420px;font-size:.96rem;line-height:1.8;color:rgba(255,255,255,.86);font-weight:300;}
+  .cover-cta{display:flex;align-items:center;gap:18px;margin-top:34px;flex-wrap:wrap;max-width:100%;}
+
+  .btn-hero{display:inline-flex;align-items:center;gap:12px;background:var(--ivory);color:#14161a;border:1px solid var(--ivory);
+    border-radius:2px;padding:15px 26px;font-size:.66rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;transition:.25s var(--ease);}
+  .btn-hero span{font-size:.9rem;letter-spacing:0;}
+  .btn-ghost{display:inline-flex;align-items:center;gap:10px;color:#fff;border:1px solid rgba(255,255,255,.42);border-radius:2px;
+    padding:15px 22px;font-size:.66rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;transition:.25s var(--ease);}
+
+  .cover-scroll{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:3;text-shadow:0 1px 12px rgba(0,0,0,.8);
+    display:flex;flex-direction:column;align-items:center;gap:9px;color:rgba(255,255,255,.78);
+    font-size:.56rem;letter-spacing:.26em;text-transform:uppercase;text-decoration:none;}
+  .cover-scroll i{width:1px;height:40px;background:linear-gradient(180deg,var(--gold-soft),transparent);display:block;position:relative;overflow:hidden;}
+
+  @media (max-width:720px){
+    .cover{min-height:600px;height:92vh;}
+    .cover-bg{background-position:62% 42%;}
+    /* 手机上把整张图整体压暗，文字压在暗部上，避免被表盘吃掉 */
+    .cover-shade{background:linear-gradient(180deg,rgba(7,9,12,.9) 0%,rgba(7,9,12,.78) 34%,rgba(7,9,12,.6) 62%,rgba(7,9,12,.88) 100%);}
+    .cover-in{justify-content:flex-end;padding-bottom:88px;}
+    .cover-title{font-size:clamp(2.4rem,12.5vw,3.2rem);margin:22px 0 16px;}
+    .cover-desc{max-width:100%;font-size:.92rem;}
+    .cover-cta{gap:12px;}
+    .btn-hero,.btn-ghost{padding:14px 20px;}
+    .btn-ghost{white-space:nowrap;}
+    .cover-scroll{bottom:20px;}
+  }
+</style>
+</head>
+<body>
+<section class="cover" id="cover">
+  <div class="cover-bg"></div>
+  <div class="cover-shade"></div>
+  <div class="cover-haze"></div>
+  <div class="wrap cover-in">
+    <div class="cover-kicker"><span class="kc"></span>Since 1990 · Guangzhou</div>
+    <h1 class="cover-title">Made to be<br><em>kept.</em></h1>
+    <p class="cover-desc">One factory, three decades, and a single measure of quality &mdash; a watch that still looks right a year after it leaves the shelf.</p>
+    <div class="cover-cta">
+      <a href="#" class="btn-hero">Explore the range <span>&rarr;</span></a>
+      <a href="#" class="btn-ghost">Partner with us</a>
+    </div>
+  </div>
+  <a href="#" class="cover-scroll">Scroll<i></i></a>
+</section>
+</body>
+</html>

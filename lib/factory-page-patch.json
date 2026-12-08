@@ -1,0 +1,81 @@
+{
+  "capabilities": {
+    "eyebrow": "Manufacturing Capabilities",
+    "heading": "Scalable production capacity for large-volume global orders",
+    "items": [
+      {
+        "tag": "Design",
+        "label": "In-house dial & case design",
+        "image": "/assets/factory/design.jpg"
+      },
+      {
+        "tag": "ESD Test",
+        "label": "Electrostatic discharge testing",
+        "image": "/assets/factory/esd-test.jpg"
+      },
+      {
+        "tag": "Water Test",
+        "label": "Water-resistance pressure testing",
+        "image": "/assets/factory/water-test.jpg"
+      },
+      {
+        "tag": "Case",
+        "label": "Case & component assembly",
+        "image": "/assets/factory/case-assembly.jpg"
+      },
+      {
+        "tag": "Movement",
+        "label": "Movement handling & fitting",
+        "image": "/assets/factory/movement.jpg"
+      },
+      {
+        "tag": "Dial Print",
+        "label": "Dial printing & pad transfer",
+        "image": "/assets/factory/dial-printing.jpg"
+      }
+    ]
+  },
+  "trust_certifications": [
+    {
+      "name": "amfori BSCI",
+      "detail": "Social audit by LRQA · valid to 13 Apr 2027",
+      "score": "8 areas rated A"
+    },
+    {
+      "name": "CE / RoHS / REACH",
+      "detail": "EU compliance for finished watches & components",
+      "score": ""
+    },
+    {
+      "name": "UN38.3 / Sea Freight",
+      "detail": "Maxell CR2016 lithium cell transport certification",
+      "score": ""
+    }
+  ],
+  "tour": {
+    "eyebrow": "Inside the Workshop",
+    "heading": "A real look at our Guangzhou floor",
+    "items": [
+      {
+        "label": "Front desk & reception",
+        "image": "/assets/factory/front-desk.jpg"
+      },
+      {
+        "label": "QC & timing inspection",
+        "image": "/assets/factory/qc-check.jpg"
+      },
+      {
+        "label": "Packing & dispatch",
+        "image": "/assets/factory/packing.jpg"
+      },
+      {
+        "label": "Warehouse & inventory",
+        "image": "/assets/factory/warehouse.jpg"
+      },
+      {
+        "label": "Dial press & lamination",
+        "image": "/assets/factory/dial-press.jpg"
+      }
+    ]
+  }
+}

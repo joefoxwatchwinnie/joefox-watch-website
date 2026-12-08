@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><%= t('quote.title') %> <%= inquiry.ref %> — JOEFOX Watch Factory</title>
+<meta name="robots" content="noindex, nofollow">
+<%
+  const created = String(inquiry.created_at || new Date().toISOString()).slice(0, 10);
+  const validUntil = new Date(new Date(inquiry.created_at || Date.now()).getTime() + validityDays * 864e5).toISOString().slice(0, 10);
+  const totalQty = items.reduce((a, i) => a + (Number(i.qty) || 0), 0);
+  const totalAmt = items.reduce((a, i) => a + (Number(i.amount) || 0), 0);
+  const hasPrices = items.every(i => i.unit != null) && totalAmt > 0;
+  // 报价单一律用人民币，美元不再做换算展示
+  const cny = (n) => '¥' + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const waDigits = String(settings.whatsapp || '').replace(/\D/g, '');
+  // 只作为参考：正式报价与合同一律按人民币
+  const usdRate = (settings.currency_rates && settings.currency_rates.USD > 0) ? settings.currency_rates.USD : 0.14;
+  // 盒子加价：新单存了快照，老单按 key 反查，避免出现“盒子没算钱”的行
+  const boxSurOf = (it) => Number(it.box_sur != null ? it.box_sur : (packaging.byKey(it.box).sur || 0)) || 0;
+%>
+<style>
+  :root{--ink:#141414;--gold:#c8ab6a;--gold-d:#a08040;--red:#a3121a;--line:#e7e2d8;--mute:#6b6b6b;--soft:#faf8f4;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:var(--ink);background:#efece5;background-image:radial-gradient(circle at 50% 0,#f7f5f0 0,#e8e4db 70%);line-height:1.5;-webkit-font-smoothing:antialiased;padding:30px 16px 64px;}
+  .sheet{position:relative;max-width:920px;margin:0 auto;background:#fff;overflow:hidden;box-shadow:0 14px 50px rgba(30,26,20,.16),0 1px 0 rgba(255,255,255,.8) inset;border:1px solid #e6e0d4;}
+  /* 纸面内框：一圈极细金线，做出“印刷品”的层次 */
+  .sheet-in{position:relative;z-index:2;padding:34px 46px 30px;margin:12px;border:1px solid var(--line);}
+  .bot-rule{position:absolute;left:0;bottom:0;width:100%;height:6px;z-index:3;display:block;}
+  .foot-logo-wrap{margin-top:14px;text-align:center;}
+  .foot-logo{height:38px;width:auto;display:inline-block;}
+  .top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;padding-bottom:16px;}
+  .brand-name{font-size:1.75rem;font-weight:800;letter-spacing:.1em;line-height:1;}
+  .brand-logo{display:block;height:60px;width:auto;margin-bottom:9px;}
+  .brand-sub{font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);margin-top:7px;}
+  .qbox{text-align:right;padding-top:2px;}
+  .qbox h1{font-size:1.28rem;letter-spacing:.26em;text-transform:uppercase;font-weight:800;line-height:1;}
+  .qbox .q-cn{display:block;font-size:.62rem;letter-spacing:.34em;color:var(--gold-d);margin-top:6px;text-transform:uppercase;}
+  .qmeta{font-size:.75rem;color:var(--mute);margin-top:10px;line-height:1.75;}
+  .qmeta b{color:var(--ink);letter-spacing:.03em;}
+  .qmeta .ref{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8rem;}
+  .rule{display:flex;align-items:center;gap:9px;margin:0 0 16px;}
+  .rule i{flex:1;height:1px;background:var(--ink);opacity:.75;}
+  .rule svg{flex:0 0 9px;height:9px;}
+  .parties{display:grid;grid-template-columns:1.35fr 1fr;gap:26px;margin:0 0 20px;}
+  .lbl{font-size:.63rem;letter-spacing:.17em;text-transform:uppercase;color:var(--gold-d);margin-bottom:6px;font-weight:700;}
+  .party-name{font-size:1rem;font-weight:700;}
+  .party-line{font-size:.81rem;color:#333;}
+  table{width:100%;border-collapse:collapse;font-size:.81rem;}
+  thead th{background:var(--ink);color:#fff;text-align:left;padding:9px 10px;font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;border-bottom:2px solid var(--gold);}
+  thead th.num{text-align:right;white-space:nowrap;}
+  tbody td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle;}
+  tbody tr:nth-child(even) td{background:#fcfaf6;}
+  tbody td.num{text-align:right;white-space:nowrap;}
+  .m-model{font-weight:700;letter-spacing:.02em;}
+  .m-name{display:block;font-size:.75rem;color:var(--mute);margin-top:1px;}
+  .m-pack{display:block;font-size:.71rem;color:#8a6a12;margin-top:2px;}
+  .m-pack b{font-weight:700;}
+  .edit-in{width:100%;border:1px solid #d8d8d8;border-radius:5px;padding:4px 5px;font:inherit;font-size:.8rem;text-align:right;background:#fbfbfb;color:inherit;}
+  .edit-in:focus{outline:none;border-color:var(--ink);background:#fff;}
+  .thumb{width:40px;height:40px;object-fit:contain;border-radius:4px;border:1px solid var(--line);display:block;background:#fff;padding:1px;}
+  .thumb-ph{width:40px;height:40px;border-radius:4px;border:1px dashed #ddd7ca;background:var(--soft);}
+  .totals{margin-top:14px;display:flex;justify-content:flex-end;}
+  .totals table{width:340px;font-size:.84rem;background:#fff;}
+  .totals td{padding:7px 10px;border-bottom:1px solid var(--line);}
+  .totals td:last-child{text-align:right;}
+  .totals tr.total td{border-bottom:1px solid var(--gold);border-top:2px solid var(--ink);font-weight:700;font-size:1rem;padding:10px 10px 9px;}
+  .fx-row td{font-size:.76rem;color:var(--mute);border-bottom:none;padding-top:9px;}
+  .pnote{margin-top:16px;border:1px solid #ecdcb6;border-left:3px solid var(--gold);background:#fdf9ee;border-radius:6px;padding:12px 15px;display:flex;gap:10px;align-items:flex-start;}
+  .pnote svg{flex:0 0 16px;margin-top:2px;}
+  .pnote p{font-size:.77rem;color:#5c4a1e;line-height:1.6;}
+  .pnote b{color:#3d3010;}
+  .terms{margin-top:18px;border:1px solid var(--line);border-radius:6px;padding:16px 18px;background:linear-gradient(180deg,#fdfcfa,#fff);}
+  .terms h2{font-size:.64rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold-d);margin-bottom:11px;font-weight:700;display:flex;align-items:center;gap:8px;}
+  .terms h2:after{content:'';flex:1;height:1px;background:var(--line);}
+  .terms-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 26px;}
+  .terms-grid div{font-size:.79rem;}
+  .terms-grid strong{display:block;font-size:.64rem;letter-spacing:.11em;text-transform:uppercase;color:var(--mute);margin-bottom:2px;font-weight:600;}
+  .remarks{margin-top:16px;}
+  .remarks p{font-size:.78rem;color:#333;white-space:pre-wrap;}
+  .remarks .lbl{margin-bottom:5px;}
+  .sign{margin-top:30px;display:grid;grid-template-columns:1fr 1fr;gap:40px;}
+  .sign div{font-size:.76rem;color:var(--mute);}
+  .sign .line{border-bottom:1px solid var(--ink);height:32px;margin-bottom:6px;position:relative;}
+  .sign .line:after{content:'';position:absolute;left:0;bottom:-1px;width:34px;height:1px;background:var(--gold);}
+  .foot{margin-top:26px;padding-top:12px;border-top:1px solid var(--line);font-size:.7rem;color:var(--mute);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;letter-spacing:.04em;}
+  .foot b{color:var(--ink);font-weight:600;}
+  .bar{max-width:920px;margin:0 auto 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--ink);color:#fff;border:1px solid var(--ink);padding:10px 18px;border-radius:7px;font-size:.85rem;font-weight:600;cursor:pointer;text-decoration:none;font-family:inherit;}
+  .btn.ghost{background:#fff;color:var(--ink);border-color:#c9c9c9;}
+  .btn.ghost:hover{border-color:var(--ink);}
+  .btn small{display:block;font-weight:400;font-size:.68rem;opacity:.65;}
+  .notice{max-width:920px;margin:0 auto 16px;background:#e8f7ee;border:1px solid #b5e5c9;color:#157a41;border-radius:7px;padding:13px 18px;font-size:.86rem;font-weight:600;}
+  .notice span{display:block;font-weight:400;font-size:.78rem;color:#2c7a4d;margin-top:4px;}
+  @media print{
+    @page{size:A4;margin:9mm;}
+    html{font-size:12.8px;}
+    body{background:#fff;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    .sheet{box-shadow:none;max-width:none;border:0;margin:0;min-height:calc(297mm - 18mm);display:flex;flex-direction:column;}
+    .sheet-in{padding:15px 0 11px;margin:0;border:0;flex:1;display:flex;flex-direction:column;}
+    .no-print{display:none !important;}
+    .top{padding-bottom:14px;}
+    .brand-logo{height:50px;margin-bottom:7px;}
+    .qbox h1{font-size:1.15rem;}
+    .rule{margin-bottom:14px;}
+    .parties{margin:0 0 14px;}
+    thead th{background:#fff !important;color:#111 !important;border-bottom:1.5px solid #111;padding:7px 8px;}
+    tbody td{padding:6px 8px;}
+    tbody tr:nth-child(even) td{background:#faf8f4 !important;}
+    .thumb,.thumb-ph{width:31px;height:31px;}
+    .totals{margin-top:9px;}
+    .totals td{padding:6px 8px;}
+    .totals tr.total td{padding:9px 8px 8px;border-top:1.5px solid #111;border-bottom:1.5px solid var(--gold);}
+    .pnote{margin-top:11px;padding:9px 12px;}
+    .terms{margin-top:13px;padding:12px 15px;}
+    .terms-grid{gap:7px 22px;}
+    .remarks{margin-top:11px;}
+    .sign{margin-top:22px;}
+    .sign .line{height:28px;}
+    .foot{margin-top:auto;padding-top:10px;}
+    .foot-logo-wrap{margin-top:12px;}
+    .foot-logo{height:33px;}
+    .terms,.sign{break-inside:avoid;}
+    tbody tr{break-inside:avoid;}
+    .edit-in{border:0;background:none;padding:0;border-radius:0;}
+  }
+  @media(max-width:640px){
+    .sheet-in{padding:22px 16px;margin:7px;}
+    .parties,.sign{grid-template-columns:1fr;gap:16px;}
+    .terms-grid{grid-template-columns:1fr;}
+    .top{flex-direction:column;gap:12px;}
+    .qbox{text-align:left;}
+    .thumb,.thumb-ph{width:32px;height:32px;}
+    tbody td,tbody th{padding:7px 6px;}
+  }
+</style>
+</head>
+<body>
+<% if (isNew) { %>
+  <div class="notice no-print"><%= t('quote.notice_received') %>
+    <span><%= t('quote.notice_received_sub') %></span>
+  </div>
+<% } %>
+<% if (editable) { %>
+  <% if (saved) { %>
+    <div class="notice no-print"><%= t('quote.notice_saved') %>
+      <span><%= t('quote.notice_saved_sub') %></span>
+    </div>
+  <% } %>
+  <form id="qForm" method="post" action="/admin/quotation/<%= inquiry.ref %>/prices">
+  <div class="bar no-print">
+    <button type="submit" class="btn" name="print" value="1"><%= t('quote.btn_save_print') %> <small><%= t('quote.btn_save_print_hint') %></small></button>
+    <button type="submit" class="btn ghost" name="print" value="0"><%= t('quote.btn_save_only') %></button>
+    <a class="btn ghost" href="/quotation/<%= inquiry.ref %>" target="_blank" rel="noopener"><%= t('quote.btn_buyer_view') %></a>
+    <a class="btn ghost" href="/admin/inquiries"><%= t('quote.btn_back_inquiries') %></a>
+  </div>
+<% } else { %>
+<div class="bar no-print">
+  <button type="button" class="btn" onclick="window.print()"><%= t('quote.btn_download_pdf') %> <small><%= t('quote.btn_download_pdf_hint') %></small></button>
+  <a class="btn ghost" href="https://wa.me/<%= waDigits %>?text=<%= encodeURIComponent('Hi JOEFOX, about quotation ' + inquiry.ref + ' — I would like to confirm the final price.') %>" target="_blank" rel="noopener"><%= t('quote.btn_confirm_whatsapp') %></a>
+  <a class="btn ghost" href="/products"><%= t('quote.btn_back_catalog') %></a>
+</div>
+<% } %>
+
+<div class="sheet">
+
+  <div class="sheet-in">
+    <div class="top">
+      <div>
+        <img class="brand-logo" src="/uploads/brand/joefox-logo-red.png" alt="JOEFOX Watch Factory">
+        <div class="brand-sub"><%= t('quote.brand_sub') %></div>
+      </div>
+      <div class="qbox">
+        <h1><%= t('quote.title') %></h1>
+        <span class="q-cn"><%= t('quote.fob_cny') %></span>
+        <div class="qmeta">
+          <%= t('quote.ref_label') %> <b class="ref"><%= inquiry.ref %></b><br>
+          <%= t('quote.date_label') %> <b><%= created %></b><br>
+          <%= t('quote.valid_until_label') %> <b><%= validUntil %></b>
+        </div>
+      </div>
+    </div>
+
+    <div class="rule">
+      <i></i>
+      <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0L10 5 5 10 0 5z" fill="#c8ab6a"/></svg>
+      <i></i>
+    </div>
+
+    <div class="parties">
+      <div>
+        <div class="lbl"><%= t('quote.quotation_for') %></div>
+        <div class="party-name"><%= inquiry.company || inquiry.name %></div>
+        <% if (inquiry.company && inquiry.name) { %><div class="party-line"><%= t('quote.attn') %> <%= inquiry.name %></div><% } %>
+        <% if (inquiry.country) { %><div class="party-line"><%= inquiry.country %></div><% } %>
+        <% if (inquiry.email) { %><div class="party-line"><%= inquiry.email %></div><% } %>
+        <% if (inquiry.phone) { %><div class="party-line"><%= inquiry.phone %></div><% } %>
+      </div>
+      <div>
+        <div class="lbl"><%= t('quote.from') %></div>
+        <div class="party-name">JOEFOX Watch Co., Ltd.</div>
+        <div class="party-line"><%= settings.address %></div>
+        <div class="party-line"><%= settings.email %></div>
+        <div class="party-line">WhatsApp <%= settings.whatsapp %></div>
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:26px;">#</th>
+          <th style="width:52px;"><%= t('quote.th_photo') %></th>
+          <th><%= t('quote.th_model') %></th>
+          <th style="width:110px;"><%= t('quote.th_colour') %></th>
+          <th class="num" style="width:<%= editable ? 80 : 58 %>px;"><%= t('quote.th_qty') %></th>
+          <th class="num" style="width:<%= editable ? 96 : 92 %>px;"><%= t('quote.th_unit_price') %></th>
+          <th class="num" style="width:94px;"><%= t('quote.th_amount') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% items.forEach((it, i) => { %>
+        <% const bsur = boxSurOf(it); %>
+        <tr>
+          <td><%= i + 1 %></td>
+          <td>
+            <% if (it.image) { %>
+              <img class="thumb" src="<%= it.image %>" alt="<%= it.model %> <%= it.color || '' %>">
+            <% } else { %>
+              <div class="thumb-ph"></div>
+            <% } %>
+          </td>
+          <td>
+            <span class="m-model"><%= it.model %></span>
+            <% if (it.name) { %><span class="m-name"><%= it.name %></span><% } %>
+            <% if (it.box_label) { %>
+              <span class="m-pack"><%= t('quote.gift_box') %> <%= it.box_label %><% if (bsur) { %> · <b>+<%= cny(bsur) %>/pc</b> <%= t('quote.included') %><% } %></span>
+            <% } %>
+          </td>
+          <td><%= it.color || '—' %></td>
+          <% if (editable) { %>
+            <td class="num"><input class="edit-in" type="number" min="0" step="1" name="qty" value="<%= it.qty %>" data-qty></td>
+            <td class="num"><input class="edit-in" type="number" min="0" step="0.01" name="unit" value="<%= it.unit != null ? it.unit : '' %>" placeholder="—" data-unit></td>
+            <td class="num" data-amount><%= it.amount != null ? cny(it.amount) : '—' %></td>
+          <% } else { %>
+            <td class="num"><%= it.qty %></td>
+            <td class="num"><%= it.unit != null ? cny(it.unit) : '—' %></td>
+            <td class="num"><%= it.amount != null ? cny(it.amount) : '—' %></td>
+          <% } %>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+
+    <div class="totals">
+      <table>
+        <tr><td><%= t('quote.total_quantity') %></td><td id="tQty"><%= totalQty %> pcs</td></tr>
+        <% if (hasPrices) { %>
+          <tr class="total"><td><%= t('quote.total_cny_fob') %></td><td id="tAmt"><%= cny(totalAmt) %></td></tr>
+          <tr class="fx-row"><td>≈ <%= t('quote.ref_usd') %></td><td id="tUsd">US$<%= (totalAmt * usdRate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) %></td></tr>
+        <% } else { %>
+          <tr class="total"><td><%= t('quote.total_cny_fob') %></td><td id="tAmt"><%= t('quote.to_be_confirmed') %></td></tr>
+          <tr class="fx-row"><td>≈ <%= t('quote.ref_usd') %></td><td id="tUsd">—</td></tr>
+        <% } %>
+      </table>
+    </div>
+
+    <div class="pnote">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a67c1a" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+      <p><b><%= t('quote.pnote_main') %></b><br>
+        <%= t('quote.pnote_body') %>
+        <a href="https://wa.me/<%= waDigits %>?text=<%= encodeURIComponent('Hi JOEFOX, about quotation ' + inquiry.ref + ' —') %>" target="_blank" rel="noopener" style="color:#8a6a12;">WhatsApp <%= settings.whatsapp %></a>
+        <%= t('quote.pnote_quoting') %> <b><%= inquiry.ref %></b> <%= t('quote.pnote_tail') %></p>
+    </div>
+
+    <div class="terms">
+      <h2><%= t('quote.trade_terms') %></h2>
+      <div class="terms-grid">
+        <div><strong><%= t('quote.term_price_basis') %></strong><%= t('quote.term_price_basis_val') %></div>
+        <div><strong><%= t('quote.term_packing') %></strong><%= t('quote.term_packing_a') %> <%= trade.pack_boxed %><%= t('quote.term_packing_b') %> <%= trade.pack_bulk %></div>
+        <div><strong><%= t('quote.term_lead_time') %></strong><%= trade.sample_lead %> <%= t('quote.term_lead_mid') %> <%= String(trade.bulk_lead).toLowerCase() %></div>
+        <div><strong><%= t('quote.term_payment') %></strong><%= trade.payment %></div>
+        <div><strong><%= t('quote.term_certification') %></strong><%= trade.certs %></div>
+        <div><strong><%= t('quote.term_validity') %></strong><%= validityDays %> <%= t('quote.term_validity_val') %></div>
+      </div>
+      <% if (trade.pack_note) { %><p style="font-size:.73rem;color:#6b6b6b;margin-top:10px;"><%= trade.pack_note %></p><% } %>
+    </div>
+
+    <% if (inquiry.message) { %>
+    <div class="remarks">
+      <div class="lbl"><%= t('quote.your_requirements') %></div>
+      <p><%= inquiry.message %></p>
+    </div>
+    <% } %>
+
+    <div class="remarks">
+      <div class="lbl"><%= t('quote.remarks') %></div>
+      <p><%= t('quote.remarks_a') %> <%= usdRate %><%= t('quote.remarks_b') %></p>
+    </div>
+
+    <div class="sign">
+      <div><div class="line"></div><%= t('quote.sign_for') %> JOEFOX Watch Co., Ltd.</div>
+      <div><div class="line"></div><%= t('quote.sign_buyer') %></div>
+    </div>
+
+    <div class="foot">
+      <span><b><%= settings.email %></b> · WhatsApp <b><%= settings.whatsapp %></b></span>
+      <span><b><%= String(settings.site_url || 'https://www.joefoxwatch.com').replace(/^https?:\/\//, '').replace(/\/$/, '') %></b> · <%= t('quote.title') %> <b><%= inquiry.ref %></b></span>
+    </div>
+    <div class="foot-logo-wrap">
+      <img class="foot-logo" src="/uploads/brand/joefox-logo-red.png" alt="JOEFOX Watch Co., Ltd.">
+    </div>
+  </div>
+
+  <svg class="bot-rule" viewBox="0 0 1200 10" preserveAspectRatio="none" aria-hidden="true">
+    <rect x="0" y="3" width="590" height="1.3" fill="#141414" opacity=".8"/>
+    <rect x="610" y="3" width="590" height="1.3" fill="#141414" opacity=".8"/>
+    <path d="M600 0 L606 4 600 8 594 4z" fill="#c8ab6a"/>
+    <circle cx="578" cy="4.1" r="1.3" fill="#c8ab6a" opacity=".75"/>
+    <circle cx="622" cy="4.1" r="1.3" fill="#c8ab6a" opacity=".75"/>
+  </svg>
+</div>
+<% if (editable) { %>
+</form>
+<script>
+(function () {
+  var rate = <%= usdRate %>;
+  var rows = [].slice.call(document.querySelectorAll('tbody tr'));
+  function money(n) {
+    return '¥' + (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function recalc() {
+    var qty = 0, amt = 0, priced = 0;
+    rows.forEach(function (tr) {
+      var q = parseFloat(tr.querySelector('[data-qty]').value) || 0;
+      var raw = tr.querySelector('[data-unit]').value.trim();
+      var u = raw === '' ? NaN : parseFloat(raw);
+      qty += q;
+      var cell = tr.querySelector('[data-amount]');
+      if (isFinite(u)) { priced++; amt += q * u; cell.textContent = money(q * u); }
+      else { cell.textContent = '—'; }
+    });
+    document.getElementById('tQty').textContent = qty + ' pcs';
+    var amtEl = document.getElementById('tAmt'), usdEl = document.getElementById('tUsd');
+    if (priced) {
+      amtEl.textContent = money(amt);
+      usdEl.textContent = 'US$' + (amt * rate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    } else {
+      amtEl.textContent = '<%= t("quote.to_be_confirmed") %>';
+      usdEl.textContent = '—';
+    }
+  }
+  document.getElementById('qForm').addEventListener('input', function (e) {
+    if (e.target.matches('[data-qty],[data-unit]')) recalc();
+  });
+  recalc();
+  <% if (autoPrint) { %>
+  window.addEventListener('load', function () { setTimeout(function () { window.print(); }, 350); });
+  <% } %>
+})();
+</script>
+<% } %>
+</body>
+</html>

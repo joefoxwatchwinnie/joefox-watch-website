@@ -5,10 +5,83 @@ const path = require('path');
 const fs = require('fs');
 const bcrypt = require('bcryptjs');
 const db = require('./lib/db');
-const { t, langs } = require('./lib/i18n');
+
+// 中文 CMS 镜像播种：随代码携带 lib/cms-zh.json，生产库缺 key 时自动写入（幂等）
+(function seedZhCms() {
+  try {
+    let seeded = [];
+    for (const f of ['cms-zh.json', 'cms-ar.json']) {
+      const zh = JSON.parse(fs.readFileSync(path.join(__dirname, 'lib', f), 'utf8'));
+      ['contact_zh', 'oem_zh', 'factory_page_zh', 'contact_ar', 'oem_ar', 'factory_page_ar'].forEach(k => {
+        if (!db.getZh(k) && zh[k]) { db.setZh(k, zh[k]); seeded.push(k); }
+      });
+    }
+    if (seeded.length) console.log('[i18n] seeded zh CMS mirrors:', seeded.join(', '));
+  } catch (e) { /* cms-zh.json 缺失不影响启动 */ }
+})();
+
+// 工厂页增量播种：把 capabilities 真实车间图 / 认证 / 车间巡礼 随代码带到生产库。
+// 用版本标记幂等——只在首次（生产库还没有 _fpPatchV 标记）写入，之后老板在后台
+// 编辑这些字段也不会被启动播种覆盖回旧值。
+(function seedFactoryPagePatch() {
+  try {
+    const patch = JSON.parse(fs.readFileSync(path.join(__dirname, 'lib', 'factory-page-patch.json'), 'utf8'));
+    const fp = db.getFactoryPage() || {};
+    if (!fp._fpPatchV) {
+      if (patch.capabilities) fp.capabilities = patch.capabilities;
+      if (patch.trust_certifications) {
+        fp.trust = fp.trust || {};
+        fp.trust.certifications = patch.trust_certifications;
+      }
+      if (patch.tour) fp.tour = patch.tour;
+      fp._fpPatchV = 1;
+      db.updateFactoryPage(fp);
+      console.log('[factory] seeded factory-page patch (capabilities/tour/certifications)');
+    }
+  } catch (e) { /* patch 缺失不影响启动 */ }
+})();
+const { t, langs, langNames } = require('./lib/i18n');
 const { sendInquiryEmails } = require('./lib/mailer');
-const { upload, pdfUpload, uploadMixed, deleteUpload } = require('./lib/upload');
+const { upload, pdfUpload, uploadMixed, deleteUpload, optimizeImage, ensureMobileVariant } = require('./lib/upload');
+const quote = require('./lib/quote');
+const packaging = require('./lib/packaging');
+const quotationFile = require('./lib/quotation-file');
 const config = require('./config');
+
+// 把站内相对路径转成绝对 URL（og:image / 结构化数据必须有绝对地址）
+function absUrl(u, base) {
+  if (!u) return '';
+  if (/^https?:\/\//i.test(u)) return u;
+  const b = String(base || '').replace(/\/$/, '');
+  return b + (u.startsWith('/') ? u : '/' + u);
+}
+
+// ---------- 批发交易条款（包装 / 交期 / 付款 / 认证）----------
+// 批发买家在询盘前必须确认的四件事：怎么装箱、多久交货、怎么付款、有什么认证。
+// 这些是工厂口径，全站产品页、首页、工厂页、打样页共用一份，避免各页写的不一致。
+// 后台 Settings 里可改；数据库没有 trade 字段时用这里的默认值，所以部署即生效。
+const TRADE_DEFAULTS = {
+  pack_boxed: '100 pcs / carton (each watch in a gift box)',
+  pack_bulk: '200 pcs / carton (poly bag, no gift box)',
+  pack_note: 'Carton size, gross weight and CBM are confirmed per model, calculated from the actual product weight.',
+  sample_lead: '15 days',
+  bulk_lead: 'Within 30 days after sample approval',
+  bulk_note: 'The exact schedule depends on the model, colour split and order quantity.',
+  // 现货款（热卖常备库存）：不需要打样，确认订单后直接出货
+  ready_days: '5',
+  ready_note: 'Stock is held for this model — no sampling needed for repeat designs.',
+  payment: 'T/T (XTransfer accepted)',
+  certs: 'BSCI, PPWR'
+};
+
+// og:image 只接受位图；SVG 占位图在社媒和 Google 里都不会显示
+const OG_IMG_RE = /\.(jpe?g|png|webp|gif)(\?|$)/i;
+function pickOgImage(candidates, base) {
+  for (const u of (candidates || [])) {
+    if (typeof u === 'string' && OG_IMG_RE.test(u)) return absUrl(u, base);
+  }
+  return '';
+}
 
 const app = express();
 
@@ -21,14 +94,23 @@ app.set('layout extractStyles', true);
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public')));
+// 静态资源缓存：之前 max-age=0，客户每次翻页/回访都要向服务器重新验证每张图。
+// 品牌图（assets，随代码发布，基本不变）缓存一年；产品图（uploads，后台可能原路径替换）
+// 缓存 30 天不 immutable——换图后老访客最多 30 天看到旧图，急换可找我在 URL 加版本号。
+const YEAR = 1000 * 60 * 60 * 24 * 365;
+const MONTH = 1000 * 60 * 60 * 24 * 30;
+app.use('/assets', express.static(path.join(__dirname, 'public', 'assets'), { maxAge: YEAR, immutable: true }));
+app.use(express.static(path.join(__dirname, 'public'), { maxAge: MONTH, setHeaders(res, filePath) {
+  const base = path.basename(filePath);
+  if (filePath.endsWith('.html') || base === 'robots.txt' || base === 'sitemap.xml') res.setHeader('Cache-Control', 'no-cache');
+} }));
 
 // Product images and user uploads are persisted via the single volume mounted at /app/data
 const dataUploadsDir = path.join(__dirname, 'data', 'uploads');
 fs.mkdirSync(dataUploadsDir, { recursive: true });
-app.use('/uploads', express.static(dataUploadsDir));
+app.use('/uploads', express.static(dataUploadsDir, { maxAge: MONTH }));
 // Seeded catalog images shipped with the repo
-app.use('/uploads/products', express.static(path.join(__dirname, 'public', 'uploads', 'products')));
+app.use('/uploads/products', express.static(path.join(__dirname, 'public', 'uploads', 'products'), { maxAge: MONTH }));
 
 app.use(session({
   secret: config.sessionSecret,
@@ -45,7 +127,12 @@ const CANONICAL_ORIGIN = 'https://' + CANONICAL_HOST;
 app.use((req, res, next) => {
   const host = String(req.headers.host || '').toLowerCase().split(':')[0];
   if (host === 'joefoxwatch.com') {
-    return res.redirect(301, CANONICAL_ORIGIN + req.originalUrl);
+    // 裸域 301 到 www 时，剥离 ?cur= / ?lang= 切换参数，避免产生
+    // 「joefoxwatch.com/?cur=USD -> www/?cur=USD -> www/」这种重定向链
+    // （这正是 Search Console「网页会自动重定向」361 个页面的根因）。
+    const keep = Object.keys(req.query).filter(k => k !== 'cur' && k !== 'lang');
+    const qs = keep.map(k => k + '=' + encodeURIComponent(String(req.query[k]))).join('&');
+    return res.redirect(301, CANONICAL_ORIGIN + req.path + (qs ? '?' + qs : ''));
   }
   // 预览域名 / 内网健康检查：照常服务，但永远不进索引
   if (host && host !== CANONICAL_HOST &&
@@ -55,6 +142,25 @@ app.use((req, res, next) => {
   next();
 });
 
+// 中文会话用 _zh 镜像深度覆盖 CMS 英文数据；镜像缺失或为空的字段回退英文
+function zhMerge(en, zh) {
+  if (zh === undefined || zh === null || zh === '') return en;
+  if (Array.isArray(en)) {
+    if (!Array.isArray(zh)) return en;
+    return en.map((item, i) => (zh[i] === undefined ? item : (item && typeof item === 'object' ? zhMerge(item, zh[i]) : zh[i])));
+  }
+  if (en && typeof en === 'object') {
+    const out = { ...en };
+    for (const k of Object.keys(zh)) out[k] = zhMerge(en ? en[k] : undefined, zh[k]);
+    return out;
+  }
+  return zh;
+}
+function withLang(req, en, base) {
+  const lang = req.session.lang || 'en';
+  if (lang === 'en') return en;
+  return zhMerge(en, db.getZh(base + '_' + lang));
+}
 // ---------- i18n & currency middleware ----------
 app.use((req, res, next) => {
   const settings = db.getSettings();
@@ -68,6 +174,7 @@ app.use((req, res, next) => {
   const symbol = (settings.currency_symbols && settings.currency_symbols[cur]) || '';
   res.locals.lang = lang;
   res.locals.langs = langs;
+  res.locals.langNames = langNames;
   res.locals.t = (key) => t(lang, key);
   res.locals.dir = lang === 'ar' ? 'rtl' : 'ltr';
   res.locals.currency = cur;
@@ -77,12 +184,34 @@ app.use((req, res, next) => {
     const digits = cur === 'CNY' ? 2 : (v >= 100 ? 1 : 2);
     return symbol + v.toFixed(digits);
   };
+  // 卡片起价：与产品页口径一致。整款配色统一加价时（baked），详情页会把加价折进阶梯价，
+  // 列表与首页的 from 价也必须同步加上，否则同一款出现「列表 6.30 / 详情 7.42」两个数。
+  res.locals.cardUnit = (p) => {
+    const tiers = (p && p.tiers) || [];
+    if (!tiers.length) return null;
+    const base = Number(tiers[tiers.length - 1].price) || 0;
+    const cos = (p.color_options) || [];
+    if (!cos.length) return base;
+    const surs = cos.map(c => Number(c.sur) || 0);
+    if (!surs.every(s => s > 0)) return base;
+    const uniq = [...new Set(surs)];
+    return uniq.length === 1 ? base + uniq[0] : base;
+  };
   res.locals.user = req.session.user || null;
   res.locals.success = req.session.success || null;
   res.locals.error = req.session.error || null;
   delete req.session.success;
   delete req.session.error;
   res.locals.whatsappLink = 'https://wa.me/' + String(settings.whatsapp || '').replace(/\D/g, '');
+  // 交易条款：后台设置优先，缺省用工厂口径默认值
+  res.locals.trade = Object.assign({}, TRADE_DEFAULTS, settings.trade || {});
+  // 在线客服：默认用站内弹窗（零依赖），后台填了 Crisp/Tawk 的 ID 就换成第三方客服
+  res.locals.chatProvider = settings.chat_provider || 'builtin';
+  res.locals.chatId = settings.chat_id || '';
+  // 包装选项：产品页选、清单页改、报价单与 Excel 印出来，共用这一份
+  res.locals.packaging = packaging;
+  res.locals.boxOptions = packaging.BOXES;
+  res.locals.boxSur = packaging.BOX_SUR;
 
   // canonical：只保留真正区分内容的参数，避免 ?cur= / ?lang= 这类变体被当成独立页面。
   // 之前 canonical 只取 req.path，导致 sitemap 里的 /products?series=quartz 自己声明
@@ -94,26 +223,51 @@ app.use((req, res, next) => {
     .map(k => k + '=' + encodeURIComponent(String(req.query[k])))
     .join('&');
   const cleanPath = req.path === '/' ? '/' : req.path.replace(/\/+$/, '');
-  res.locals.canonicalUrl = siteBase + (cleanPath === '/' ? '' : cleanPath) + (canonQuery ? '?' + canonQuery : '');
+  // 首页 canonical 必须带结尾斜杠 /，否则 Google 会自己规范化成 / 并判定
+  // 「Google 选择的规范网页与用户指定的不同」（正是 Search Console 最新报错）。
+  res.locals.canonicalBase = siteBase + (cleanPath === '/' ? '/' : cleanPath) + (canonQuery ? '?' + canonQuery : '');
   res.locals.canonicalPath = cleanPath || '/';
+  // hreflang 体系：?lang=zh / ?lang=ar 变体直接 200 渲染目标语言（不再 301），
+  // 并自声明 canonical，这样 Google 把它们当作独立语言版本而非英文页的副本。
+  // 英文是默认版本，?lang=en 与干净 URL 等价，canonical 不带参数。
+  const langParam = (req.query.lang && langs.includes(req.query.lang)) ? req.query.lang : null;
+  const selfLang = langParam && langParam !== 'en' ? langParam : null;
+  if (selfLang) {
+    // 非英文语言变体：不索引（买家走 WhatsApp/邮件/投放，不靠 Google 搜多语言长尾）。
+    // canonical 仍自指向，配合 hreflang 让 Google 理解各语言版本对应关系即可。
+    const sep = canonQuery ? '&' : '?';
+    res.locals.canonicalUrl = res.locals.canonicalBase + sep + 'lang=' + selfLang;
+    res.locals.robotsNoindex = true;
+  } else {
+    res.locals.canonicalUrl = res.locals.canonicalBase;
+  }
+  res.locals.hreflangParam = selfLang;
   // 站内搜索 / 跟踪参数生成的是无限变体，标 noindex 但保留链接权重
   const junk = Object.keys(req.query).filter(k => !canonKeys.includes(k) && !['cur', 'lang', 'utm_source', 'utm_medium', 'utm_campaign'].includes(k));
   if (junk.length || req.query.q) res.locals.robotsNoindex = true;
+  // 订货清单、报价单属于“工具页/客户专属单据”，不留索引痕迹
+  if (cleanPath === '/order-list' || cleanPath.startsWith('/quotation')) res.locals.robotsNoindex = true;
   next();
 });
 
 // ---------- URL 规范化（301） ----------
 // 1. 非根路径结尾斜杠 -> 去掉（原来 /products/ 会 200 出第二份页面）
-// 2. ?cur= / ?lang= 这种切换参数 -> 会话已记下，301 回干净 URL，不再产生可索引变体
+// 2. ?cur= 切换参数 -> 会话已记下，301 回干净 URL，不再产生可索引变体
+// 3. ?lang=en 与英文版等价 -> 301 回干净 URL；?lang=zh/ar 直接渲染（noindex，仅供访客切换）
 app.use((req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return next();
   const trailing = req.path.length > 1 && req.path.endsWith('/');
-  const pref = req.query.cur || req.query.lang;
-  if (!trailing && !pref) return next();
-  const keep = Object.keys(req.query).filter(k => k !== 'cur' && k !== 'lang');
-  const qs = keep.map(k => k + '=' + encodeURIComponent(String(req.query[k]))).join('&');
-  const base = req.path.length > 1 ? req.path.replace(/\/+$/, '') : '/';
-  return res.redirect(301, base + (qs ? '?' + qs : ''));
+  if (trailing) {
+    const qs = Object.keys(req.query).map(k => k + '=' + encodeURIComponent(String(req.query[k]))).join('&');
+    const base = req.path.replace(/\/+$/, '') || '/';
+    return res.redirect(301, base + (qs ? '?' + qs : ''));
+  }
+  if (req.query.cur || req.query.lang === 'en') {
+    const keep = Object.keys(req.query).filter(k => k !== 'cur' && k !== 'lang');
+    const qs = keep.map(k => k + '=' + encodeURIComponent(String(req.query[k]))).join('&');
+    return res.redirect(301, req.path + (qs ? '?' + qs : ''));
+  }
+  return next();
 });
 
 // 语言/货币切换：改成 POST，不再用 <a href="?cur="> 这种可被爬虫抓取的链接
@@ -149,7 +303,13 @@ app.get('/', (req, res) => {
     contact: db.getContact(), footer: db.getFooter()
   };
   const meta = db.getPage('home');
-  res.render('public/index', { layout: 'public/layout', page: 'home', path: req.path, meta, ...data });
+  res.render('public/index', {
+    layout: 'public/layout', page: 'home', path: req.path, meta, ...data,
+    ogImage: pickOgImage(
+      db.getBanners().map(b => b.image)
+        .concat(featured.map(p => p.image), db.getFactory().image, db.getFactory().photo),
+      settings.site_url)
+  });
 });
 
 // Unified B2B catalog with series / movement / keyword filters
@@ -170,7 +330,10 @@ app.get('/products', (req, res) => {
     footer: db.getFooter()
   };
   const meta = db.getPage('products');
-  res.render('public/products', { layout: 'public/layout', page: 'products', path: req.path, meta, ...data });
+  res.render('public/products', {
+    layout: 'public/layout', page: 'products', path: req.path, meta, ...data,
+    ogImage: pickOgImage(products.map(p => p.image), settings.site_url)
+  });
 });
 
 // Aliases for legacy / series landing pages
@@ -189,20 +352,42 @@ app.get('/product/:id', (req, res) => {
   };
   res.render('public/product-detail', {
     layout: 'public/layout', page: 'product', path: req.path, meta,
-    settings, product, related, footer: db.getFooter()
+    settings, product, related, footer: db.getFooter(),
+    ogImage: pickOgImage([product.image].concat(product.gallery || []), settings.site_url),
+    ogType: 'product'
   });
+});
+
+// 清单页按需取颜色：购物车里通常只有几款，没必要把整个产品库塞进页面
+app.get('/api/colors', (req, res) => {
+  const ids = String(req.query.ids || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 60);
+  const out = {};
+  ids.forEach(id => {
+    const p = db.getProduct(id);
+    if (!p) return;
+    out[id] = {
+      image: p.image || '',
+      colors: (p.color_options || []).map(c => ({
+        label: c.label || c.name || '',
+        sur: Number(c.sur) || 0,
+        image: c.image || ''
+      })).filter(c => c.label)
+    };
+  });
+  res.set('Cache-Control', 'public, max-age=300');
+  res.json(out);
 });
 
 app.get('/our-factory', (req, res) => {
   const settings = db.getSettings();
-  const data = { settings, factory: db.getFactory(), factoryPage: db.getFactoryPage(), advantages: db.getAdvantages(), footer: db.getFooter() };
+  const data = { settings, factory: db.getFactory(), factoryPage: withLang(req, db.getFactoryPage(), 'factory_page'), advantages: db.getAdvantages(), footer: db.getFooter() };
   const meta = db.getPage('factory');
   res.render('public/our-factory', { layout: 'public/layout', page: 'factory', path: req.path, meta, ...data });
 });
 
 app.get('/oem-odm-service', (req, res) => {
   const settings = db.getSettings();
-  const data = { settings, oem: db.getOEM(), footer: db.getFooter() };
+  const data = { settings, oem: withLang(req, db.getOEM(), 'oem'), footer: db.getFooter() };
   const meta = db.getPage('oem');
   res.render('public/oem-odm-service', { layout: 'public/layout', page: 'oem', path: req.path, meta, ...data });
 });
@@ -221,7 +406,7 @@ app.get('/sample-request', (req, res) => {
 app.get('/contact', (req, res) => {
   const settings = db.getSettings();
   const data = {
-    settings, contact: db.getContact(), footer: db.getFooter(),
+    settings, contact: withLang(req, db.getContact(), 'contact'), footer: db.getFooter(),
     products: db.getProducts(), preselect: req.query.product || ''
   };
   const meta = db.getPage('contact');
@@ -231,40 +416,77 @@ app.get('/contact', (req, res) => {
 // ---------- Blog ----------
 app.get('/blog', (req, res) => {
   const settings = db.getSettings();
-  const data = { settings, posts: db.getPosts(), footer: db.getFooter() };
+  const posts = db.getPosts();
+  const data = { settings, posts, footer: db.getFooter() };
   const meta = db.getPage('blog');
-  res.render('public/blog', { layout: 'public/layout', page: 'blog', path: req.path, meta, ...data });
+  res.render('public/blog', {
+    layout: 'public/layout', page: 'blog', path: req.path, meta, ...data,
+    ogImage: pickOgImage(posts.map(p => p.image), settings.site_url)
+  });
 });
 
 app.get('/blog/:slug', (req, res) => {
   const post = db.getPost(req.params.slug);
   if (!post) return res.status(404).render('public/404', { layout: 'public/layout', page: '', path: req.path, meta: { title: 'Not Found' }, settings: db.getSettings(), footer: db.getFooter() });
   const settings = db.getSettings();
-  const data = { settings, post, recent: db.getPosts().filter(p => p.slug !== post.slug).slice(0, 3), footer: db.getFooter() };
+  const recent = db.getPosts().filter(p => p.slug !== post.slug).slice(0, 3);
+  const picked = (post.related || []).map(sl => db.getPost(sl)).filter(Boolean);
+  const data = { settings, post, recent: picked.length ? picked : recent, footer: db.getFooter() };
   const meta = { title: `${post.title} | JOEFOX Watch Factory`, meta_description: post.excerpt || '' };
-  res.render('public/blog-detail', { layout: 'public/layout', page: 'blog', path: req.path, meta, ...data });
+  res.render('public/blog-detail', {
+    layout: 'public/layout', page: 'blog', path: req.path, meta, ...data,
+    ogImage: absUrl(post.image, settings.site_url),
+    ogType: 'article'
+  });
 });
 
-// ---------- Inquiry / sample submission (shared) ----------
+// ---------- Inquiry / sample / order-list submission ----------
+
+// 统一校验：姓名 +（邮箱 或 WhatsApp）即可，不再强制邮箱。
+// 很多非洲/中东/南美买家只有 WhatsApp，强制填邮箱是最大的一处弃填原因。
+function validateContact(body, opts) {
+  const o = opts || {};
+  const name = String(body.name || '').trim();
+  const email = String(body.email || '').trim();
+  const phone = String(body.phone || '').trim();
+  const message = String(body.message || '').trim();
+  if (!name) return { error: 'Please tell us your name.' };
+  if (!email && !phone) return { error: 'Please leave an email or a WhatsApp number so we can send the quotation.' };
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return { error: 'That email address does not look right. Please check it.' };
+  if (!o.allowEmptyMessage && !message) return { error: 'Please describe what you need.' };
+  return { name, email, phone, message };
+}
+
+// 询盘落库 + 发信，单款询盘、多款清单、站内客服留言共用
+async function createInquiry(settings, fields) {
+  const inquiry = db.addInquiry(fields);
+  const mail = await sendInquiryEmails(settings, inquiry);
+  db.updateInquiry(inquiry.id, { email_sent: mail.sent });
+  return inquiry;
+}
+
 async function handleInquiry(req, res, type) {
   const settings = db.getSettings();
-  const { name, company, country, email, phone, quantity, message, product_id } = req.body;
-  if (!name || !email || !message) {
-    flash(req, 'error', 'Name, email and message are required.');
+  const v = validateContact(req.body);
+  if (v.error) {
+    flash(req, 'error', v.error);
     return res.redirect(req.headers.referer || '/contact');
   }
-  const product = product_id ? db.getProduct(product_id) : null;
-  const inquiry = db.addInquiry({
+  const product = req.body.product_id ? db.getProduct(req.body.product_id) : null;
+  await createInquiry(settings, {
     type: type || 'inquiry',
-    name, company: company || '', country: country || '',
-    email, phone: phone || '', quantity: quantity || '',
-    message,
+    ref: quote.makeRef('JF'),
+    name: v.name,
+    company: String(req.body.company || '').trim(),
+    country: String(req.body.country || '').trim(),
+    email: v.email,
+    phone: v.phone,
+    quantity: String(req.body.quantity || '').trim(),
+    message: v.message,
     product_id: product ? product.id : null,
     product_model: product ? product.model : '',
     product_name: product ? product.name : ''
   });
-  const mail = await sendInquiryEmails(settings, inquiry);
-  db.updateInquiry(inquiry.id, { email_sent: mail.sent });
   flash(req, 'success', t(res.locals.lang, 'form.success'));
   res.redirect('/contact');
 }
@@ -272,13 +494,233 @@ async function handleInquiry(req, res, type) {
 app.post('/inquiry', (req, res) => handleInquiry(req, res, 'inquiry'));
 app.post('/sample-request', (req, res) => handleInquiry(req, res, 'sample'));
 
+// ---------- 订货清单（多款合并询盘）----------
+// 买家在列表页和产品页把款加进清单，最后一次性提交。
+// 这里重新按数据库的阶梯价算一遍金额，不采信浏览器的价格。
+app.get('/order-list', (req, res) => {
+  const settings = db.getSettings();
+  const meta = {
+    title: 'Your Order List | JOEFOX Watch Factory',
+    meta_description: 'Review the watch models you selected and submit one combined quotation request.'
+  };
+  res.render('public/order-list', {
+    layout: 'public/layout', page: 'order-list', path: req.path, meta,
+    settings, footer: db.getFooter()
+  });
+});
+
+app.post('/order-request', async (req, res) => {
+  const settings = db.getSettings();
+  const v = validateContact(req.body, { allowEmptyMessage: true });
+  if (v.error) {
+    flash(req, 'error', v.error);
+    return res.redirect('/order-list');
+  }
+  let raw = [];
+  try { raw = JSON.parse(req.body.items || '[]'); } catch (e) { raw = []; }
+  const items = quote.normalizeItems(db.getProducts(), raw);
+  if (!items.length) {
+    flash(req, 'error', 'Your order list is empty — add at least one model first.');
+    return res.redirect('/products');
+  }
+  const sum = quote.totals(items);
+  const inquiry = await createInquiry(settings, {
+    type: 'order',
+    ref: quote.makeRef('JF'),
+    name: v.name,
+    company: String(req.body.company || '').trim(),
+    country: String(req.body.country || '').trim(),
+    email: v.email,
+    phone: v.phone,
+    quantity: sum.qty + ' pcs',
+    message: v.message || 'Combined quotation request submitted from the order list.',
+    items,
+    total_qty: sum.qty,
+    total_cny: sum.amount,
+    product_id: items.length === 1 ? items[0].id : null,
+    product_model: items.length === 1 ? items[0].model : items.length + ' models',
+    product_name: '',
+    source: String(req.body.source || 'order-list')
+  });
+  res.redirect('/quotation/' + inquiry.ref + '?new=1');
+});
+
+// 站内客服弹窗：异步提交，返回可直接打开的报价单地址
+app.post('/api/inquiry', async (req, res) => {
+  try {
+    const settings = db.getSettings();
+    const v = validateContact(req.body);
+    if (v.error) return res.status(400).json({ ok: false, error: v.error });
+    const product = req.body.product_id ? db.getProduct(req.body.product_id) : null;
+    const inquiry = await createInquiry(settings, {
+      type: 'chat',
+      ref: quote.makeRef('JF'),
+      name: v.name,
+      company: '',
+      country: String(req.body.country || '').trim(),
+      email: v.email,
+      phone: v.phone,
+      quantity: '',
+      message: v.message,
+      product_id: product ? product.id : null,
+      product_model: product ? product.model : '',
+      product_name: product ? product.name : '',
+      source: 'live-chat'
+    });
+    res.json({ ok: true, ref: inquiry.ref });
+  } catch (e) {
+    console.error('chat inquiry failed:', e.message);
+    res.status(500).json({ ok: false, error: 'Could not save your message. Please try WhatsApp.' });
+  }
+});
+
+// ---------- 报价单 / 形式发票（可打印、可另存 PDF）----------
+// 报价单里每一行都要有图：老的 records 可能没存 image，这里按 id + 颜色补回来
+function quotationItems(inquiry) {
+  const raw = Array.isArray(inquiry.items) && inquiry.items.length
+    ? inquiry.items
+    : [{
+        model: inquiry.product_model || 'Watch',
+        name: inquiry.product_name || '',
+        color: '—',
+        qty: quote.parseQty(inquiry.quantity) || 0,
+        unit: null,
+        amount: null
+      }];
+  const products = db.getProducts();
+  return raw.map(it => {
+    // 老询盘没有 box 字段，这里补齐，报价单不会出现“undefined”
+    const box = packaging.byKey(it.box);
+    const base = Object.assign({}, it, {
+      box: box.key,
+      box_label: it.box_label || (box.key === 'none' ? '' : box.label)
+    });
+    if (base.image) return base;
+    const p = products.find(x => x.id === it.id);
+    if (!p) return base;
+    const colors = Array.isArray(p.color_options) ? p.color_options : [];
+    const picked = colors.find(c => (c.label || c.name) === it.color);
+    return Object.assign({}, base, { image: (picked && picked.image) || p.image || '' });
+  });
+}
+
+// 报价单渲染：前台（只读）和后台（可改价）共用一份模板，
+// 这样“客户看到的”和“你改完打印的”长得一模一样。
+function renderQuotation(req, res, inquiry, opts) {
+  const settings = db.getSettings();
+  const items = quotationItems(inquiry);
+  const o = opts || {};
+  res.render('public/quotation', {
+    layout: false,
+    inquiry, items, settings,
+    trade: Object.assign({}, TRADE_DEFAULTS, settings.trade || {}),
+    totals: quote.totals(items.filter(i => i.amount)),
+    isNew: !!o.isNew,
+    validityDays: 30,
+    editable: !!o.editable,
+    saved: !!o.saved,
+    autoPrint: !!o.autoPrint
+  });
+}
+
+app.get('/quotation/:ref', (req, res) => {
+  const settings = db.getSettings();
+  const inquiry = db.getInquiryByRef(req.params.ref);
+  if (!inquiry) {
+    return res.status(404).render('public/404', {
+      layout: 'public/layout', page: '', path: req.path, settings,
+      footer: db.getFooter(), meta: { title: 'Quotation Not Found', meta_description: '' }
+    });
+  }
+  renderQuotation(req, res, inquiry, { isNew: req.query.new === '1' });
+});
+
+// ---------- 后台改价：Excel 里改完没好看的 PDF，就在这页改，改完直接打印 ----------
+app.get('/admin/quotation/:ref', requireAuth, (req, res) => {
+  const inquiry = db.getInquiryByRef(req.params.ref);
+  if (!inquiry) return res.status(404).send('Quotation not found');
+  renderQuotation(req, res, inquiry, {
+    editable: true,
+    saved: req.query.saved === '1',
+    autoPrint: req.query.print === '1'
+  });
+});
+
+app.post('/admin/quotation/:ref/prices', requireAuth, (req, res) => {
+  const inquiry = db.getInquiryByRef(req.params.ref);
+  if (!inquiry) return res.status(404).send('Quotation not found');
+  const items = quotationItems(inquiry);
+  const qty = [].concat(req.body.qty || []);
+  const unit = [].concat(req.body.unit || []);
+  const next = items.map((it, i) => {
+    const q = Math.max(0, parseInt(qty[i], 10) || 0);
+    const rawUnit = String(unit[i] == null ? '' : unit[i]).replace(/[^\d.]/g, '');
+    const u = rawUnit === '' ? null : Math.max(0, Number(rawUnit));
+    return Object.assign({}, it, {
+      qty: q,
+      unit: u,
+      amount: u == null ? null : Math.round(u * q * 100) / 100
+    });
+  }).filter(it => it.qty > 0);
+
+  const sum = quote.totals(next);
+  db.updateInquiry(inquiry.id, {
+    items: next,
+    total_qty: sum.qty,
+    total_cny: sum.amount,
+    quantity: sum.qty + ' pcs',
+    prices_edited_at: new Date().toISOString()
+  });
+  flash(req, 'success', 'Prices updated — the buyer’s link shows the new figures too.');
+  res.redirect('/admin/quotation/' + inquiry.ref + '?saved=1' + (req.body.print === '1' ? '&print=1' : ''));
+});
+
+// 可改价的 Excel：单价列是数字，金额/合计是公式，客户或业务员改完自动重算
+app.get('/quotation/:ref/excel', (req, res) => {
+  const settings = db.getSettings();
+  const inquiry = db.getInquiryByRef(req.params.ref);
+  if (!inquiry) return res.status(404).send('Quotation not found');
+  const items = quotationItems(inquiry);
+  const buf = quotationFile.buildQuotationXlsx({
+    inquiry,
+    items,
+    settings,
+    trade: Object.assign({}, TRADE_DEFAULTS, settings.trade || {}),
+    validityDays: 30
+  });
+  res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  res.setHeader('Content-Disposition',
+    `attachment; filename="JOEFOX-Quotation-${String(inquiry.ref || 'quote').replace(/[^\w-]/g, '')}.xlsx"`);
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  res.send(buf);
+});
+
+// ---------- 新品 / 价格表订阅 ----------
+app.post('/subscribe', (req, res) => {
+  const email = String((req.body && req.body.email) || '').trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    flash(req, 'error', 'Please enter a valid email address.');
+    return res.redirect(req.headers.referer || '/');
+  }
+  db.addSubscriber({ email, source: String(req.body.source || 'footer') });
+  flash(req, 'success', 'Thanks — we will send you the updated price list when new models are released.');
+  res.redirect(req.headers.referer || '/');
+});
+
 // ===================== SEO: SITEMAP & ROBOTS =====================
 
 app.get('/sitemap.xml', (req, res) => {
-  const base = (db.getSettings().site_url || '').replace(/\/$/, '');
+  const settings = db.getSettings();
+  const base = (settings.site_url || '').replace(/\/$/, '');
   const today = new Date().toISOString().slice(0, 10);
+  const img = (u) => !u ? '' : (/^https?:\/\//i.test(u) ? u : base + u);
+  const heroImgs = db.getBanners().map(b => b.image).filter(u => u && !/\.svg$/i.test(u)).map(img);
+  const factoryImgs = [db.getFactory().image, db.getFactory().photo]
+    .filter(u => u && !/\.svg$/i.test(u)).map(img);
+
   const urls = [
-    { url: '/', changefreq: 'weekly', priority: '1.0', lastmod: today },
+    { url: '/', changefreq: 'weekly', priority: '1.0', lastmod: today, images: heroImgs.slice(0, 3) },
     { url: '/products', changefreq: 'weekly', priority: '0.9', lastmod: today },
     { url: '/products?series=dual-movement', changefreq: 'weekly', priority: '0.9', lastmod: today },
     { url: '/products?series=quartz', changefreq: 'weekly', priority: '0.8', lastmod: today },
@@ -286,21 +728,38 @@ app.get('/sitemap.xml', (req, res) => {
     { url: '/products?category=sport', changefreq: 'weekly', priority: '0.8', lastmod: today },
     { url: '/products?category=steel-business', changefreq: 'weekly', priority: '0.8', lastmod: today },
     { url: '/products?category=steel-casual', changefreq: 'weekly', priority: '0.8', lastmod: today },
-    { url: '/our-factory', changefreq: 'monthly', priority: '0.8', lastmod: today },
+    { url: '/our-factory', changefreq: 'monthly', priority: '0.8', lastmod: today, images: factoryImgs.slice(0, 3) },
     { url: '/oem-odm-service', changefreq: 'monthly', priority: '0.8', lastmod: today },
     { url: '/sample-request', changefreq: 'monthly', priority: '0.6', lastmod: today },
     { url: '/blog', changefreq: 'weekly', priority: '0.7', lastmod: today },
     { url: '/contact', changefreq: 'yearly', priority: '0.5', lastmod: today }
   ];
   db.getProducts().forEach(p => {
-    urls.push({ url: '/product/' + p.id, changefreq: 'monthly', priority: '0.7', lastmod: today });
+    const imgs = [p.image].concat(p.gallery || [])
+      .filter(u => u && !/\.svg$/i.test(u)).slice(0, 3).map(img);
+    urls.push({
+      url: '/product/' + p.id, changefreq: 'monthly', priority: '0.7', lastmod: today,
+      images: imgs, imageTitle: [p.model, p.name].filter(Boolean).join(' ')
+    });
   });
   db.getPosts().forEach(p => {
-    urls.push({ url: '/blog/' + p.slug, changefreq: 'monthly', priority: '0.6', lastmod: String(p.created_at).slice(0, 10) });
+    urls.push({
+      url: '/blog/' + p.slug, changefreq: 'monthly', priority: '0.6',
+      lastmod: String(p.created_at).slice(0, 10),
+      images: p.image ? [img(p.image)] : [], imageTitle: p.title
+    });
   });
-  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n'
+    + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n'
+    + '        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n';
   urls.forEach(p => {
-    xml += `  <url><loc>${base}${p.url.replace(/&/g, '&amp;')}</loc><lastmod>${p.lastmod}</lastmod><changefreq>${p.changefreq}</changefreq><priority>${p.priority}</priority></url>\n`;
+    xml += `  <url><loc>${base}${p.url.replace(/&/g, '&amp;')}</loc><lastmod>${p.lastmod}</lastmod><changefreq>${p.changefreq}</changefreq><priority>${p.priority}</priority>`;
+    (p.images || []).forEach(u => {
+      xml += `<image:image><image:loc>${u.replace(/&/g, '&amp;')}</image:loc>`
+        + (p.imageTitle ? `<image:title>${String(p.imageTitle).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</image:title>` : '')
+        + '</image:image>';
+    });
+    xml += '</url>\n';
   });
   xml += '</urlset>';
   res.header('Content-Type', 'application/xml');
@@ -387,12 +846,30 @@ app.post('/admin/settings', requireAuth, uploadMixed.fields([
     currency_default: req.body.currency_default || settings.currency_default,
     solid_band_sur: req.body.solid_band_sur === undefined ? (settings.solid_band_sur || 0) : (parseInt(req.body.solid_band_sur, 10) || 0),
     logo_invert: req.body.logo_invert === '1',
+    // 在线客服：builtin = 站内弹窗；crisp / tawk 需要填对应的站点 ID
+    chat_provider: req.body.chat_provider || settings.chat_provider || 'builtin',
+    chat_id: req.body.chat_id !== undefined ? String(req.body.chat_id).trim() : (settings.chat_id || ''),
     smtp_host: req.body.smtp_host ?? settings.smtp_host,
     smtp_port: req.body.smtp_port ?? settings.smtp_port,
     smtp_user: req.body.smtp_user ?? settings.smtp_user,
     smtp_pass: req.body.smtp_pass || settings.smtp_pass,
     smtp_from: req.body.smtp_from ?? settings.smtp_from,
     smtp_secure: req.body.smtp_secure === '1' ? '1' : '0'
+  };
+  // 交易条款：留空即保留原值（首次保存用工厂默认口径），避免误清空产品页上的关键信息
+  const _curTrade = Object.assign({}, TRADE_DEFAULTS, settings.trade || {});
+  const _tradeVal = (k) => String(req.body['trade_' + k] || '').trim() || _curTrade[k];
+  updates.trade = {
+    pack_boxed: _tradeVal('pack_boxed'),
+    pack_bulk: _tradeVal('pack_bulk'),
+    pack_note: _tradeVal('pack_note'),
+    sample_lead: _tradeVal('sample_lead'),
+    bulk_lead: _tradeVal('bulk_lead'),
+    bulk_note: _tradeVal('bulk_note'),
+    ready_days: _tradeVal('ready_days'),
+    ready_note: _tradeVal('ready_note'),
+    payment: _tradeVal('payment'),
+    certs: _tradeVal('certs')
   };
   if (req.files?.logo_dark) { deleteUpload(settings.logo_dark); updates.logo_dark = '/uploads/' + req.files.logo_dark[0].filename; }
   if (req.files?.logo_light) { deleteUpload(settings.logo_light); updates.logo_light = '/uploads/' + req.files.logo_light[0].filename; }
@@ -419,22 +896,36 @@ app.get('/admin/banners', requireAuth, (req, res) => {
 app.post('/admin/banners', requireAuth, upload.fields([
   { name: 'image_0', maxCount: 1 },
   { name: 'image_1', maxCount: 1 }
-]), (req, res) => {
-  const banners = db.getBanners().map((b, idx) => {
+]), async (req, res) => {
+  const existing = db.getBanners();
+  const banners = [];
+  for (let idx = 0; idx < existing.length; idx++) {
+    const b = existing[idx];
     const key = `image_${idx}`;
-    const image = req.files?.[key] ? '/uploads/' + req.files[key][0].filename : b.image;
-    if (req.files?.[key]) deleteUpload(b.image);
-    return {
+    let image = b.image;
+    if (req.files?.[key]) {
+      // 轮播图是全屏大图：服务端压到限宽 + WebP，既传得上来又保持锐度
+      const filename = await optimizeImage(req.files[key][0].path);
+      image = '/uploads/' + filename;
+      deleteUpload(b.image);
+      deleteUpload(b.mobile_image);
+    }
+    // 手机用图：没有就现生成（老图也不用重新上传）
+    const mobile = await ensureMobileVariant(image) || (image === b.image ? b.mobile_image : null);
+    // 生成的是新规格（-mw）时，顺手清掉上一版竖裁图
+    if (mobile && b.mobile_image && mobile !== b.mobile_image) deleteUpload(b.mobile_image);
+    banners.push({
       ...b,
       title: req.body[`title_${idx}`] || b.title,
       subtitle: req.body[`subtitle_${idx}`] || b.subtitle,
       description: req.body[`description_${idx}`] || b.description,
       image,
+      mobile_image: mobile,
       cta_text: req.body[`cta_text_${idx}`] || b.cta_text,
       cta_link: req.body[`cta_link_${idx}`] || b.cta_link,
       active: req.body[`active_${idx}`] === 'on'
-    };
-  });
+    });
+  }
   db.updateBanners(banners);
   flash(req, 'success', 'Banners updated');
   res.redirect('/admin/banners');
@@ -531,6 +1022,11 @@ function parseProductBody(body, existing) {
   if (coRaw !== undefined && coRaw !== '') {
     try { colorOptions = JSON.parse(coRaw); } catch (e) { colorOptions = null; }
   }
+  // 后台复选框会先提交一个 hidden 0，勾选后再追加 1，所以这里要按数组或多值判断
+  const _srRaw = body.stock_ready;
+  const _isStock = Array.isArray(_srRaw)
+    ? _srRaw.includes('1')
+    : (_srRaw === '1' || _srRaw === 'on' || _srRaw === true);
   return {
     title: body.title ?? (existing ? existing.title : ''),
     name: body.name ?? (existing ? existing.name : ''),
@@ -562,7 +1058,10 @@ function parseProductBody(body, existing) {
       colors: colorOptions.length
     } : {}),
     ...(body.band_type !== undefined ? { band_type: body.band_type || 'steel' } : {}),
-    ...(body.band_note !== undefined ? { band_note: body.band_note } : {})
+    ...(body.band_note !== undefined ? { band_note: body.band_note } : {}),
+    // 供货方式：现货速发 vs 按单排产（打样 -> 大货）
+    ...(body.stock_ready !== undefined ? { stock_ready: _isStock } : {}),
+    ...(body.ready_days !== undefined ? { ready_days: String(body.ready_days).trim() } : {})
   };
 }
 
@@ -615,6 +1114,58 @@ app.post('/admin/products/:id', requireAuth, upload.any(), (req, res) => {
   db.updateProduct(req.params.id, updates);
   flash(req, 'success', 'Product updated');
   res.redirect('/admin/products');
+});
+
+// 轻量字段更新：只改供货方式（现货/排产），不经过 parseProductBody。
+// 走主更新接口时必须带齐所有字段，否则 tiers/specs 会被当空值重建；批量改标志位用这个。
+app.post('/admin/products/:id/flags', requireAuth, (req, res) => {
+  const p = db.getProduct(req.params.id);
+  if (!p) return res.status(404).json({ ok: false, error: 'Product not found' });
+  const patch = {};
+  if (req.body.stock_ready !== undefined) {
+    const v = req.body.stock_ready;
+    patch.stock_ready = (v === true || v === 1 || v === '1' || v === 'true' || v === 'on');
+  }
+  if (req.body.ready_days !== undefined) patch.ready_days = String(req.body.ready_days).trim();
+  if (!Object.keys(patch).length) return res.status(400).json({ ok: false, error: 'Nothing to update' });
+  const updated = db.updateProduct(p.id, patch);
+  res.json({ ok: true, id: updated.id, stock_ready: !!updated.stock_ready, ready_days: updated.ready_days || null });
+});
+
+// 轻量字段更新：只改表带加价口径（band_sur / 逐色 sur），不经过 parseProductBody。
+// 走主更新接口要么带齐 tiers 与完整 color_options，要么价格档会被清空；调价用这个。
+app.post('/admin/products/:id/pricing', requireAuth, (req, res) => {
+  const p = db.getProduct(req.params.id);
+  if (!p) return res.status(404).json({ ok: false, error: 'Product not found' });
+  const patch = {};
+  if (req.body.band_sur !== undefined) patch.band_sur = parseInt(req.body.band_sur, 10) || 0;
+  if (req.body.band_type !== undefined) patch.band_type = req.body.band_type || '';
+  if (req.body.band_note !== undefined) patch.band_note = String(req.body.band_note);
+  if (Array.isArray(req.body.color_sur)) {
+    const cos = (p.color_options || []).map(c => ({ ...c }));
+    let n = 0;
+    for (const item of req.body.color_sur) {
+      // 优先按 label 匹配：色板顺序会被前端重排，索引不可靠
+      let i = -1;
+      if (item.label !== undefined) {
+        i = cos.findIndex(c => (c.label || c.name || '') === item.label);
+      } else {
+        i = parseInt(item.index, 10);
+      }
+      if (!Number.isInteger(i) || i < 0 || i >= cos.length) continue;
+      cos[i].sur = Number(item.sur) || 0;
+      n++;
+    }
+    if (n) patch.color_options = cos;
+  }
+  if (!Object.keys(patch).length) return res.status(400).json({ ok: false, error: 'Nothing to update' });
+  const updated = db.updateProduct(p.id, patch);
+  res.json({
+    ok: true,
+    id: updated.id,
+    band_sur: updated.band_sur,
+    color_options: (updated.color_options || []).map(c => ({ label: c.label, bc: c.bc, sur: c.sur }))
+  });
 });
 
 app.post('/admin/products/:id/delete', requireAuth, (req, res) => {
@@ -814,8 +1365,12 @@ app.post('/admin/blog/add', requireAuth, upload.single('image'), (req, res) => {
     title: req.body.title || 'Untitled',
     excerpt: req.body.excerpt || '',
     content: req.body.content || '',
+    content_zh: req.body.content_zh || '',
+    related: req.body.related ? String(req.body.related).split(',').map(x=>x.trim()).filter(Boolean) : [],
     image: req.file ? '/uploads/' + req.file.filename : (req.body.image || null),
-    author: req.body.author || 'JOEFOX Team'
+    author: req.body.author || 'JOEFOX Team',
+    category: (req.body.category || '').trim(),
+    pinned: req.body.pinned === 'on'
   });
   flash(req, 'success', 'Blog post created');
   res.redirect('/admin/blog');
@@ -827,6 +1382,20 @@ app.get('/admin/blog/:id', requireAuth, (req, res) => {
   res.render('admin/blog', { page: 'blog', title: 'Edit Blog Post', posts: db.getAllPosts(), editPost });
 });
 
+// 只更新文章配图路径。整篇回写（POST /admin/blog/:id）需要带全部字段，
+// 用脚本批量改图时容易把生产内容覆盖掉，所以单独开一个只改图的口子。
+app.post('/admin/blog/:id/image', requireAuth, (req, res) => {
+  const p = db.getPostById(req.params.id);
+  if (!p) return res.status(404).json({ ok: false, error: 'Post not found' });
+  const img = String(req.body.image || '').trim();
+  if (!img) return res.status(400).json({ ok: false, error: 'image required' });
+  if (img.includes('..') || !/^\/uploads\/[\w\-./]+\.(jpe?g|png|gif|webp)$/i.test(img)) {
+    return res.status(400).json({ ok: false, error: 'bad image path' });
+  }
+  const updated = db.updatePost(p.id, { image: img });
+  res.json({ ok: true, id: updated.id, image: updated.image });
+});
+
 app.post('/admin/blog/:id', requireAuth, upload.single('image'), (req, res) => {
   const prev = db.getPostById(req.params.id);
   if (!prev) return res.redirect('/admin/blog');
@@ -835,9 +1404,14 @@ app.post('/admin/blog/:id', requireAuth, upload.single('image'), (req, res) => {
     slug: (req.body.slug || prev.slug).trim(),
     excerpt: req.body.excerpt ?? prev.excerpt,
     content: req.body.content ?? prev.content,
+    content_zh: req.body.content_zh ?? prev.content_zh,
+    related: req.body.related !== undefined ? String(req.body.related).split(',').map(x=>x.trim()).filter(Boolean) : prev.related,
     author: req.body.author || prev.author,
     active: req.body.active === 'on'
   };
+  // category / pinned 只在表单真的带了这两个字段时才覆盖，避免同步脚本把置顶清掉
+  if (typeof req.body.category === 'string') updates.category = req.body.category.trim();
+  if ('pinned_sent' in req.body || 'pinned' in req.body) updates.pinned = req.body.pinned === 'on';
   if (req.file) { deleteUpload(prev.image); updates.image = '/uploads/' + req.file.filename; }
   db.updatePost(req.params.id, updates);
   flash(req, 'success', 'Blog post updated');
@@ -954,7 +1528,7 @@ app.use((req, res) => {
   if (req.path.startsWith('/admin')) return res.status(404).send('Not found');
   res.status(404).render('public/404', {
     layout: 'public/layout', path: req.path, settings: db.getSettings(),
-    footer: db.getFooter(), meta: { title: 'Page Not Found', meta_description: '' }, page: ''
+    footer: db.getFooter(), meta: { title: t(req.session.lang || 'en', 'nf.title'), meta_description: '' }, page: ''
   });
 });
 

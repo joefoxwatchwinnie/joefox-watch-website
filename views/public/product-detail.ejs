@@ -31,21 +31,88 @@
   // 全色统一加价时，直接折进阶梯价，页面看到的价就是成交价，避免"底价 + 必加"两套数字
   const bakedSur = (allSur && allSurSame > 0) ? allSurSame : 0;
   const cpDefault = bakedSur
-    ? 'Tap a colour to switch photo — every colour costs the same (plating included).'
+    ? t('pdp.cp_default_baked')
     : (allSur
-        ? 'Tap a colour to switch photo — a plating surcharge of ¥' + (allSurSame || surVals[0]) + '/pc applies to every colour.'
+        ? t('pdp.cp_default_all_prefix') + (allSurSame || surVals[0]) + t('pdp.cp_default_all_suffix')
         : (hasSur
-            ? 'Tap a color to switch photo & update prices — plating colors carry a small surcharge.'
-            : 'Tap a color to switch photo — every color is the same price.'));
+            ? t('pdp.cp_default_some')
+            : t('pdp.cp_default_none')));
+  // ---------------------------------------------------------------
+  // 批发常见问题：文字与页面 FAQ 区块、FAQPage 结构化数据三处共用同一份数组，
+  // 避免 Google 判定“结构化数据与可见内容不一致”。
+  // 所有答案只陈述工厂已确认的口径，不写未经确认的承诺（退款、验厂、免费打样等）。
+  // ---------------------------------------------------------------
+  const moqMono = product.moq_mono || 100;
+  // ---------------------------------------------------------------
+  // 供货方式分两类，不能全站一个交期：
+  //   stock      = 热卖常备库存，不打样，确认后 ready_days 天内发货
+  //   production = 按单排产，先打样 sample_lead，确认样品后 bulk_lead 出货
+  // 产品级 ready_days 可覆盖全局默认值（例如某款要 7 天）。
+  // ---------------------------------------------------------------
+  const isStock = product.stock_ready === true || product.stock_ready === '1' || product.stock_ready === 'on';
+  const readyDays = String(product.ready_days || trade.ready_days || '5');
+  const faqs = isStock
+    ? [
+        {
+          q: t('pdp.faq_stock_q'),
+          a: t('pdp.faq_stock_a1') + ' ' + readyDays + ' ' + t('pdp.faq_stock_a2')
+        },
+        {
+          q: t('pdp.faq_sample_first_q'),
+          a: t('pdp.faq_sample_first_a')
+        },
+        {
+          q: t('pdp.faq_moq_q'),
+          a: t('pdp.faq_moq_a1') + ' ' + moqMono + ' ' + t('pdp.faq_moq_a2')
+        },
+        {
+          q: t('pdp.faq_payment_q'),
+          a: t('pdp.faq_payment_a1') + ' ' + trade.payment + '. ' + t('pdp.faq_payment_a2')
+        },
+        {
+          q: t('pdp.faq_packing_q'),
+          a: t('pdp.faq_packing_a1') + ' ' + trade.pack_boxed + '. ' + t('pdp.faq_packing_a2') + ' ' + trade.pack_bulk + '. ' + trade.pack_note
+        },
+        {
+          q: t('pdp.faq_certs_q'),
+          a: t('pdp.faq_certs_a1') + ' ' + trade.certs + '. ' + t('pdp.faq_certs_a2')
+        }
+      ]
+    : [
+        {
+          q: t('pdp.faq_moq_q'),
+          a: t('pdp.faq_moq_a1') + ' ' + moqMono + ' ' + t('pdp.faq_moq_a2')
+        },
+        {
+          q: t('pdp.faq_sample_bulk_q'),
+          a: t('pdp.faq_sample_bulk_a1') + ' ' + trade.sample_lead + ', ' + t('pdp.faq_sample_bulk_a2')
+        },
+        {
+          q: t('pdp.faq_lead_q'),
+          a: t('pdp.faq_lead_a1') + ' ' + trade.sample_lead + '. ' + t('pdp.faq_lead_a2') + ' ' + String(trade.bulk_lead).toLowerCase() + '. ' + trade.bulk_note
+        },
+        {
+          q: t('pdp.faq_payment_q'),
+          a: t('pdp.faq_payment_a1') + ' ' + trade.payment + '. ' + t('pdp.faq_payment_a2')
+        },
+        {
+          q: t('pdp.faq_packing_q'),
+          a: t('pdp.faq_packing_a1') + ' ' + trade.pack_boxed + '. ' + t('pdp.faq_packing_a2') + ' ' + trade.pack_bulk + '. ' + trade.pack_note
+        },
+        {
+          q: t('pdp.faq_certs_q'),
+          a: t('pdp.faq_certs_a1') + ' ' + trade.certs + '. ' + t('pdp.faq_certs_a2')
+        }
+      ];
 %>
 <main>
   <section class="pd-section">
     <div class="wrap">
-      <div class="breadcrumb"><a href="/">Home</a> / <a href="/products">Products</a> / <span><%= product.model %> <%= product.name %></span></div>
+      <div class="breadcrumb"><a href="/"><%= t('nav.home') %></a> / <a href="/products"><%= t('nav.products') %></a> / <span><%= product.model %> <%= product.name %></span></div>
 
       <div class="pd-grid">
         <div class="pd-gallery reveal">
-          <div class="pd-main-img"><img id="pdMain" src="<%= product.image %>" alt="<%= product.model %> <%= product.name %>" onerror="this.src='/assets/placeholders/product.svg'"></div>
+          <div class="pd-main-img"><img id="pdMain" src="<%= product.image %>" alt="<%= product.model %> <%= product.name %> — wholesale <%= product.series === 'quartz' ? 'quartz watch' : 'dual-movement watch' %>" onerror="this.src='/assets/placeholders/product.svg'"></div>
           <% // 色卡图已由右侧色块承担，缩略图里去掉重复的颜色图，只留真实的额外实拍图 %>
           <% const colorImgs = new Set((product.color_options || []).map(c => c.image)); %>
           <% const shots = [product.image].concat((product.gallery || []).filter(g => !colorImgs.has(g)))
@@ -53,16 +120,21 @@
           <% if (shots.length > 1) { %>
           <div class="pd-thumbs">
             <% shots.forEach((s,i) => { %>
-              <img src="<%= s %>" class="pd-thumb <%= i===0?'on':'' %>" data-src="<%= s %>" alt="view <%= i+1 %>" loading="lazy" onerror="this.style.display='none'">
+              <img src="<%= s %>" class="pd-thumb <%= i===0?'on':'' %>" data-src="<%= s %>" alt="<%= product.model %> <%= product.name %> — view <%= i+1 %>" loading="lazy" onerror="this.style.display='none'">
             <% }) %>
           </div>
           <% } %>
         </div>
 
         <div class="pd-info reveal">
-          <div class="pd-eyebrow"><%= t('common.moq') %> <%= product.moq_mono || 100 %> pcs · OEM & LOGO · <%= product.colors || 'Multiple' %> COLORS AVAILABLE</div>
+          <div class="pd-eyebrow"><%= t('common.moq') %> <%= product.moq_mono || 100 %> <%= t('pdp.pcs') %> · OEM & LOGO · <%= product.colors || 'Multiple' %> <%= t('pdp.colors_available') %></div>
           <h1><%= product.model %> — <%= product.name %></h1>
           <p class="pd-title"><%= product.title %></p>
+          <%# 供货状态：现货款直接给发货天数，排产款给打样周期，避免买家误判 %>
+          <div class="pd-ship <%= isStock ? 'pd-ship--stock' : '' %>">
+            <span class="pd-ship-dot"></span>
+            <% if (isStock) { %><%= t('pdp.in_stock') %> · <%= t('pdp.dispatched_within') %> <%= readyDays %> <%= t('pdp.days') %><% } else { %><%= t('pdp.made_to_order') %> · <%= t('pdp.sampling') %> <%= trade.sample_lead %><% } %>
+          </div>
 
           <% if (product.tiers && product.tiers.length) { %>
           <div class="tier-table">
@@ -71,28 +143,45 @@
               <thead><tr><th><%= t('detail.qty') %></th><th><%= t('detail.price') %></th></tr></thead>
               <tbody>
                 <% product.tiers.forEach(tr => { %>
-                <tr><td><%= tr.qty %> pcs</td><td class="price" data-base="<%= Number(tr.price) + bakedSur %>"><%= fmtPrice(Number(tr.price) + bakedSur) %></td></tr>
+                <tr><td><%= tr.qty %> <%= t('pdp.pcs') %></td><td class="price" data-base="<%= Number(tr.price) + bakedSur %>"><%= fmtPrice(Number(tr.price) + bakedSur) %></td></tr>
                 <% }) %>
               </tbody>
             </table>
-            <p class="tier-note">FOB Guangzhou/Shenzhen · shipping &amp; duties not included · CNY reference available via currency switcher</p>
+            <p class="tier-note"><%= t('pdp.tier_note') %></p>
+          </div>
+
+          <%# 数量框 + 实时小计：买家最想知道“1000 只到底多少钱”，不要让他自己心算 %>
+          <div class="qty-calc" id="qtyCalc">
+            <div class="qc-top">
+              <label for="qtyInput"><%= t('detail.calc_qty') %></label>
+              <div class="qc-input">
+                <button type="button" class="qc-step" data-step="-1" aria-label="decrease">−</button>
+                <input id="qtyInput" type="number" min="1" step="1" inputmode="numeric" value="<%= product.moq_mono || 100 %>">
+                <button type="button" class="qc-step" data-step="1" aria-label="increase">+</button>
+              </div>
+            </div>
+            <div class="qc-out">
+              <div><span><%= t('detail.calc_unit') %></span><strong id="qcUnit">—</strong></div>
+              <div><span><%= t('detail.calc_subtotal') %></span><strong id="qcSub">—</strong></div>
+            </div>
+            <p class="qc-next" id="qcNext"></p>
           </div>
           <% } %>
 
           <% if (product.color_options && product.color_options.length) { %>
           <div class="color-picker">
-            <h3>Color Options <span class="cp-count"><%= sortedColors.length %> colors available</span></h3>
-            <p class="cp-band">Strap: <strong><%= bandNote %></strong><%= isQuartzSteel ? ' (standard)' : '' %></p>
+            <h3><%= t('pdp.color_options') %> <span class="cp-count"><%= sortedColors.length %> <%= t('pdp.colors_available') %></span></h3>
+            <p class="cp-band"><%= t('pdp.strap_label') %> <strong><%= bandNote %></strong><%= isQuartzSteel ? ' (' + t('pdp.band_standard') + ')' : '' %></p>
             <p class="cp-band cp-band-sub">
-              <% if (isQuartzSteel && solidSur > 0) { %>Solid stainless-steel band available at <strong>+¥<%= solidSur %></strong>/pc.&nbsp; <% } %>
-              <% if (bakedSur) { %>Prices above already include the <strong>+¥<%= bakedSur %></strong>/pc plating surcharge that applies to every colour of this model.<% } else if (allSur) { %>Every colour in this model is a plated finish — <strong>+¥<%= allSurSame || surVals[0] %></strong>/pc is added to the tier price when you pick a colour.<% } else if (hasSur) { %>Colour surcharge applies to <strong><%= surText %></strong> finishes only — every other colour stays at the base price.<% } else { %>One price for every colour, no surcharge.<% } %>
+              <% if (isQuartzSteel && solidSur > 0) { %><%= t('pdp.solid_band_available') %> <strong>+¥<%= solidSur %></strong><%= t('pdp.per_pc') %>.&nbsp; <% } %>
+              <% if (bakedSur) { %><%= t('pdp.sur_baked_a') %> <strong>+¥<%= bakedSur %></strong><%= t('pdp.per_pc') %> <%= t('pdp.sur_baked_b') %><% } else if (allSur) { %><%= t('pdp.sur_all_a') %> <strong>+¥<%= allSurSame || surVals[0] %></strong><%= t('pdp.per_pc') %> <%= t('pdp.sur_all_b') %><% } else if (hasSur) { %><%= t('pdp.sur_some_a') %> <strong><%= surText %></strong> <%= t('pdp.sur_some_b') %><% } else { %><%= t('pdp.sur_none') %><% } %>
             </p>
             <div class="cp-swatches">
               <% sortedColors.forEach(c => { const sur = Math.max(0, surFor(c) - bakedSur); const tt = (c.bc === 'two-tone-gold'); %>
-              <button type="button" class="cp-swatch" data-img="<%= c.image %>" data-name="<%= c.label || c.name %>" data-sur="<%= sur %>" title="<%= c.label || c.name %><%= sur ? ' · +¥' + sur + '/pc' : ' · no surcharge' %>">
+              <button type="button" class="cp-swatch" data-img="<%= c.image %>" data-name="<%= c.label || c.name %>" data-sur="<%= sur %>" title="<%= c.label || c.name %><%= sur ? ' · +¥' + sur + t('pdp.per_pc') : ' · ' + t('pdp.no_surcharge') %>">
                 <span class="cp-dot <%= tt ? 'tt' : '' %>" style="<%= tt ? '' : '--fill:' + (c.hex || '#CCC') + ';--ring:' + (c.hex2 || c.hex || '#999') %>"></span>
                 <span class="cp-name"><%= c.label || c.name %></span>
-                <% if (sur) { %><span class="cp-badge">+¥<%= sur %></span><% } else if (bakedSur) { %><span class="cp-badge cp-badge-0">Incl.</span><% } else { %><span class="cp-badge cp-badge-0">Base</span><% } %>
+                <% if (sur) { %><span class="cp-badge">+¥<%= sur %></span><% } else if (bakedSur) { %><span class="cp-badge cp-badge-0"><%= t('pdp.badge_incl') %></span><% } else { %><span class="cp-badge cp-badge-0"><%= t('pdp.badge_base') %></span><% } %>
               </button>
               <% }) %>
             </div>
@@ -100,25 +189,83 @@
           </div>
           <% } %>
 
+          <% if (boxOptions && boxOptions.length) { %>
+          <div class="pack-picker" id="packPicker">
+            <h3><%= t('pdp.packaging') %> <span class="pk-hint"><%= t('pdp.pack_hint') %></span></h3>
+            <div class="pk-grid">
+              <% boxOptions.forEach(b => { %>
+              <div class="pk-opt<%= b.key === 'none' ? ' on' : '' %>" role="button" tabindex="0"
+                   data-box="<%= b.key %>" data-label="<%= b.label %>" data-note="<%= b.note %>" data-sur="<%= b.sur || 0 %>">
+                <span class="pk-thumb">
+                  <% if (b.image) { %>
+                    <img src="<%= b.image %>" alt="<%= b.label %>" loading="lazy" width="1200" height="1200">
+                    <button type="button" class="pk-zoom" data-zoom="<%= b.image %>" data-zoom-alt="<%= b.label %>" data-zoom-note="<%= b.note %>" aria-label="Enlarge <%= b.label %>">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6M11 8.5v5M8.5 11h5"/></svg>
+                    </button>
+                  <% } else { %>
+                    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20l4-10h24l4 10"/><path d="M8 20h32v18a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z"/><path d="M18 20v7h12v-7"/></svg>
+                  <% } %>
+                </span>
+                <span class="pk-name"><%= b.label %></span>
+                <span class="pk-price<%= b.sur ? '' : ' free' %>"><%= b.sur ? '+¥' + b.sur + t('pdp.per_pc') : t('pdp.box_included') %></span>
+              </div>
+              <% }) %>
+            </div>
+            <p class="pk-note" id="pkNote"><%= boxOptions[0].note %></p>
+          </div>
+          <% } %>
+
           <% /* 颜色加价里已经含了镀金差价时，不再重复挂一条"Gold Tone +¥6" */ %>
           <% if (product.gold_option && !hasSur) { %>
-            <p class="jap-note">ⓘ Tone option — <%= product.gold_option %></p>
+            <p class="jap-note">ⓘ <%= t('pdp.tone_option') %> — <%= product.gold_option %></p>
           <% } %>
           <% if (product.specs && product.specs.solid_steel && !isQuartzSteel) { %>
-            <p class="jap-note">ⓘ Strap option — solid stainless-steel strap available, +¥<%= solidSur %>/pc.</p>
+            <p class="jap-note">ⓘ <%= t('pdp.strap_option') %> +¥<%= solidSur %><%= t('pdp.per_pc') %>.</p>
           <% } %>
           <% if (product.japanese_option) { %>
             <p class="jap-note">ⓘ <%= t('detail.japanese_option') %> — <%= product.japanese_option.replace(/[（）]/g,'') %></p>
           <% } %>
 
           <div class="pd-actions">
-            <a href="#inquiry" class="btn"><%= t('common.get_quote') %></a>
-            <a href="<%= whatsappLink %>?text=<%= encodeURIComponent('Hello JOEFOX, I am interested in model ' + product.model + ' (' + product.name + '). Please send me your best quotation.') %>" target="_blank" rel="noopener" class="btn btn-wa">
+            <button type="button" class="btn" id="addToList">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              <span id="addToListLbl"><%= t('common.add_to_list') %></span>
+            </button>
+            <a href="<%= whatsappLink %>?text=<%= encodeURIComponent('Hello JOEFOX, I am interested in model ' + product.model + ' (' + product.name + '). Please send me your best quotation.') %>" target="_blank" rel="noopener" class="btn btn-wa" id="waBtn">
               WhatsApp: <%= product.model %>
             </a>
             <a href="/sample-request?product=<%= product.id %>" class="btn btn-outline"><%= t('common.request_sample') %></a>
           </div>
           <p class="pd-customize">✓ <%= t('detail.customization') %></p>
+          <p class="pd-list-hint"><%= t('pdp.list_hint') %></p>
+        </div>
+      </div>
+
+      <%# 认证与实力徽章：点击可要证书副本，比一行文字可信 %>
+      <div class="pd-trust reveal">
+        <button type="button" class="trust-badge" data-cert="BSCI">
+          <span class="tb-ic">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 3v6c0 5-3.2 8.6-7 11-3.8-2.4-7-6-7-11V5z"/><path d="M9 12l2 2 4-4"/></svg>
+          </span>
+          <span class="tb-txt"><strong><%= t('pdp.trust_bsci') %></strong><small><%= t('pdp.trust_bsci_sub') %></small></span>
+        </button>
+        <button type="button" class="trust-badge" data-cert="PPWR">
+          <span class="tb-ic">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7l-8-4-8 4v10l8 4 8-4z"/><path d="M4 7l8 4 8-4M12 21V11"/></svg>
+          </span>
+          <span class="tb-txt"><strong><%= t('pdp.trust_ppwr') %></strong><small><%= t('pdp.trust_ppwr_sub') %></small></span>
+        </button>
+        <div class="trust-badge static">
+          <span class="tb-ic">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M9 21v-6h6v6"/></svg>
+          </span>
+          <span class="tb-txt"><strong><%= t('pdp.trust_factory') %></strong><small><%= t('pdp.trust_factory_sub') %></small></span>
+        </div>
+        <div class="trust-badge static">
+          <span class="tb-ic">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
+          </span>
+          <span class="tb-txt"><strong><%= t('pdp.trust_fob') %></strong><small><%= t('pdp.trust_fob_sub') %></small></span>
         </div>
       </div>
 
@@ -135,18 +282,36 @@
         <div class="pd-block reveal">
           <h3><%= t('detail.specifications') %></h3>
           <table class="spec-table">
-            <tr><td>Model No.</td><td><%= product.model %></td></tr>
-            <% if (product.movement) { %><tr><td>Movement</td><td><%= product.movement %></td></tr><% } %>
-            <% if (product.specs && product.specs.case) { %><tr><td>Case</td><td><%= product.specs.case %></td></tr><% } %>
-            <% if (product.specs && product.specs.strap) { %><tr><td>Strap</td><td><%= product.specs.strap %></td></tr><% } %>
-            <% if (product.specs && product.specs.case_diameter) { %><tr><td>Case Diameter</td><td><%= product.specs.case_diameter %></td></tr><% } %>
-            <% if (product.specs && product.specs.case_thickness) { %><tr><td>Case Thickness</td><td><%= product.specs.case_thickness %></td></tr><% } %>
-            <% if (product.specs && product.specs.band_width) { %><tr><td>Band Width</td><td><%= product.specs.band_width %></td></tr><% } %>
-            <% if (product.specs && product.specs.weight) { %><tr><td>Weight</td><td><%= product.specs.weight %></td></tr><% } %>
-            <% if (product.specs && product.specs.crystal) { %><tr><td>Crystal</td><td><%= product.specs.crystal %></td></tr><% } %>
-            <tr><td>MOQ</td><td>Monochrome <%= product.moq_mono || 100 %> pcs<%= product.moq_mixed ? ' · Mixed color ' + product.moq_mixed + ' pcs' : '' %></td></tr>
+            <tr><td><%= t('pdp.spec_model_no') %></td><td><%= product.model %></td></tr>
+            <% if (product.movement) { %><tr><td><%= t('pdp.spec_movement') %></td><td><%= product.movement %></td></tr><% } %>
+            <% if (product.specs && product.specs.case) { %><tr><td><%= t('pdp.spec_case') %></td><td><%= product.specs.case %></td></tr><% } %>
+            <% if (product.specs && product.specs.strap) { %><tr><td><%= t('pdp.spec_strap') %></td><td><%= product.specs.strap %></td></tr><% } %>
+            <% if (product.specs && product.specs.case_diameter) { %><tr><td><%= t('pdp.spec_case_diameter') %></td><td><%= product.specs.case_diameter %></td></tr><% } %>
+            <% if (product.specs && product.specs.case_thickness) { %><tr><td><%= t('pdp.spec_case_thickness') %></td><td><%= product.specs.case_thickness %></td></tr><% } %>
+            <% if (product.specs && product.specs.band_width) { %><tr><td><%= t('pdp.spec_band_width') %></td><td><%= product.specs.band_width %></td></tr><% } %>
+            <% if (product.specs && product.specs.weight) { %><tr><td><%= t('pdp.spec_weight') %></td><td><%= product.specs.weight %></td></tr><% } %>
+            <% if (product.specs && product.specs.crystal) { %><tr><td><%= t('pdp.spec_crystal') %></td><td><%= product.specs.crystal %></td></tr><% } %>
+            <tr><td><%= t('common.moq') %></td><td><%= t('pdp.spec_monochrome') %> <%= product.moq_mono || 100 %> <%= t('pdp.pcs') %><%= product.moq_mixed ? ' · ' + t('pdp.spec_mixed_color') + ' ' + product.moq_mixed + ' ' + t('pdp.pcs') : '' %></td></tr>
           </table>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <%# 批发常见问题：页面唯一可见的条款区块，与 FAQPage 结构化数据同源 %>
+  <section class="faq-section">
+    <div class="wrap">
+      <div class="faq-head reveal">
+        <div class="eyebrow"><%= t('pdp.faq_eyebrow') %></div>
+        <h2 class="section-title"><%= t('pdp.faq_title') %> <%= product.model %></h2>
+      </div>
+      <div class="faq-list reveal">
+        <% faqs.forEach((f, i) => { %>
+        <details class="faq-item"<%= i === 0 ? ' open' : '' %>>
+          <summary><%= f.q %></summary>
+          <div class="faq-a"><p><%= f.a %></p></div>
+        </details>
+        <% }) %>
       </div>
     </div>
   </section>
@@ -155,9 +320,9 @@
     <div class="wrap">
       <div class="inquiry-grid">
         <div class="inquiry-head reveal">
-          <div class="eyebrow">Get Quotation</div>
-          <h2>Ask for <%= product.model %> quotation</h2>
-          <p>Tell us your target quantity and customization needs. Our sales team replies within 24 hours with tier pricing, sample terms and lead time.</p>
+          <div class="eyebrow"><%= t('pdp.inq_eyebrow') %></div>
+          <h2><%= t('pdp.inq_title_a') %> <%= product.model %> <%= t('pdp.inq_title_b') %></h2>
+          <p><%= t('pdp.inq_intro') %></p>
           <ul class="inq-contact-list">
             <li><a href="<%= whatsappLink %>" target="_blank" rel="noopener">WhatsApp: <%= settings.whatsapp %></a></li>
             <li><a href="mailto:<%= settings.email %>?subject=<%= encodeURIComponent('Quotation request - ' + product.model) %>"><%= settings.email %></a></li>
@@ -174,16 +339,17 @@
             <div><label><%= t('form.company') %></label><input name="company"></div>
           </div>
           <div class="frow two">
-            <div><label><%= t('form.email') %> *</label><input type="email" name="email" required></div>
-            <div><label><%= t('form.phone') %></label><input name="phone"></div>
+            <div><label><%= t('form.email') %></label><input type="email" name="email" placeholder="you@company.com"></div>
+            <div><label><%= t('common.whatsapp') %></label><input name="phone" placeholder="+1 555 0100"></div>
           </div>
+          <p class="form-tip"><%= t('pdp.form_tip') %></p>
           <div class="frow two">
             <div><label><%= t('form.country') %></label><input name="country"></div>
-            <div><label><%= t('form.quantity') %></label><input name="quantity" placeholder="e.g. 500 pcs"></div>
+            <div><label><%= t('form.quantity') %></label><input name="quantity" placeholder="<%= t('pdp.ph_quantity') %>"></div>
           </div>
           <div class="frow">
             <label><%= t('form.message') %> *</label>
-            <textarea name="message" rows="4" required placeholder="Target price, OEM/logo needs, packaging, delivery port..."></textarea>
+            <textarea name="message" rows="4" required placeholder="<%= t('pdp.ph_message') %>"></textarea>
           </div>
           <button type="submit" class="btn" style="width:100%;"><%= t('common.send_inquiry') %></button>
         </form>
@@ -194,12 +360,12 @@
   <% if (related && related.length) { %>
   <section class="related">
     <div class="wrap">
-      <div class="eyebrow">More Models</div>
-      <h2 class="section-title"><%= product.series === 'quartz' ? 'Related quartz watches' : 'Related dual-movement watches' %></h2>
+      <div class="eyebrow"><%= t('pdp.related_eyebrow') %></div>
+      <h2 class="section-title"><%= product.series === 'quartz' ? t('pdp.related_quartz') : t('pdp.related_dual') %></h2>
       <div class="rel-grid">
         <% related.forEach(p => { %>
         <a class="rel-card" href="/product/<%= p.id %>">
-          <img src="<%= p.image %>" alt="<%= p.model %> <%= p.name %>" loading="lazy" onerror="this.src='/assets/placeholders/product.svg'">
+          <img src="<%= p.image %>" alt="<%= p.model %> <%= p.name %> — wholesale <%= p.series === 'quartz' ? 'quartz watch' : 'dual-movement watch' %>" loading="lazy" onerror="this.src='/assets/placeholders/product.svg'">
           <div><span class="rel-model"><%= p.model %></span><span class="rel-name"><%= p.name %></span></div>
         </a>
         <% }) %>
@@ -207,6 +373,32 @@
     </div>
   </section>
   <% } %>
+
+  <%# 手机端固定底栏：滚到规格表也随时能加清单/发消息 %>
+  <div class="pd-sticky" id="pdSticky">
+    <div class="pds-price"><span><%= t('pdp.unit_price') %></span><strong id="pdsUnit">—</strong></div>
+    <button type="button" class="btn pds-add" id="pdsAdd"><%= t('common.add_to_list') %></button>
+    <a href="<%= whatsappLink %>" target="_blank" rel="noopener" class="pds-wa" aria-label="WhatsApp">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2zm5.5 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.2-.7-2.8-1.2-4.6-4.1-4.7-4.3-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-1.9.9-2.2.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.3 0 .5l-.4.5c-.1.2-.2.3-.1.5.1.2.5.9 1 1.5.7.7 1.3 1 1.5 1.1.2.1.3.1.4-.1l.5-.7c.2-.2.3-.2.5-.1l1.9.9c.2.1.4.2.4.3.1.1.1.6-.1 1.2z"/></svg>
+    </a>
+  </div>
+
+  <dialog class="cert-dlg" id="certDlg">
+    <h3 id="certTitle"><%= t('pdp.cert_title') %></h3>
+    <p><%= t('pdp.cert_body_a') %> <b id="certName"><%= t('pdp.cert_word') %></b> <%= t('pdp.cert_body_b') %></p>
+    <div class="cert-actions">
+      <a class="btn btn-wa" id="certWa" target="_blank" rel="noopener"><%= t('pdp.cert_request_wa') %></a>
+      <button type="button" class="btn btn-outline" id="certClose"><%= t('pdp.close') %></button>
+    </div>
+  </dialog>
+
+  <dialog class="pk-dlg" id="pkDlg">
+    <div class="pk-dlg-in">
+      <button type="button" class="pk-dlg-x" id="pkDlgX" aria-label="Close">&times;</button>
+      <img id="pkDlgImg" src="" alt="">
+      <div class="pk-dlg-cap"><b id="pkDlgTitle"></b><span id="pkDlgNote"></span></div>
+    </div>
+  </dialog>
 </main>
 
 <%
@@ -266,11 +458,54 @@
       seller: { '@type': 'Organization', name: 'JOEFOX Watch Factory' }
     };
   }
+  const _bcName = [product.model, product.name].filter(Boolean).join(' ');
+  const _bc = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: _site + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Products', item: _site + '/products' },
+      { '@type': 'ListItem', position: 3, name: _bcName, item: _site + '/product/' + product.id }
+    ]
+  };
+  // 批发条款同时进 Product.additionalProperty，让搜索引擎把 MOQ/交期/付款/认证
+  // 当成该型号的规格属性，而不是只当正文里的散文。
+  _ld.additionalProperty = [
+    { '@type': 'PropertyValue', name: 'MOQ', value: moqMono + ' pcs per colour' },
+    { '@type': 'PropertyValue', name: 'Packing', value: trade.pack_boxed + '; bulk: ' + trade.pack_bulk },
+    isStock
+      ? { '@type': 'PropertyValue', name: 'Availability', value: 'In stock — dispatched within ' + readyDays + ' days' }
+      : { '@type': 'PropertyValue', name: 'Lead time', value: 'Sampling ' + trade.sample_lead + '; bulk ' + String(trade.bulk_lead).toLowerCase() },
+    { '@type': 'PropertyValue', name: 'Payment terms', value: trade.payment },
+    { '@type': 'PropertyValue', name: 'Certification', value: trade.certs }
+  ];
+  const _faqLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(f => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a }
+    }))
+  };
 %>
 <script type="application/ld+json"><%- JSON.stringify(_ld).replace(/</g, '\\u003c') %></script>
+<script type="application/ld+json"><%- JSON.stringify(_bc).replace(/</g, '\\u003c') %></script>
+<script type="application/ld+json"><%- JSON.stringify(_faqLd).replace(/</g, '\\u003c') %></script>
+<%# 算价脚本用的数据：加价已经折算成“有效加价”，前端不必再理解表带/镀层规则 %>
+<script type="application/json" id="pdData"><%- JSON.stringify({
+  id: product.id,
+  model: product.model,
+  name: product.name,
+  image: product.image,
+  moq: Number(product.moq_mono) || 100,
+  baked: bakedSur,
+  tiers: (product.tiers || []).map(t => ({ q: String(t.qty || ''), price: Number(t.price) || 0 })),
+  colors: (sortedColors || []).map(c => ({ label: c.label || c.name, sur: Math.max(0, surFor(c) - bakedSur), image: c.image }))
+}).replace(/</g, '\\u003c') %></script>
 
 <style>
-  .pd-section{padding:120px 0 50px;}
+  .pd-section{padding:152px 0 50px;}
   .breadcrumb{font-size:.82rem;color:var(--gray-500);margin-bottom:22px;}
   .breadcrumb a:hover{text-decoration:underline;}
   .pd-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:start;}
@@ -280,6 +515,11 @@
   .pd-thumb{border:2px solid var(--gray-300);border-radius:6px;cursor:pointer;transition:.2s;aspect-ratio:3/4;object-fit:contain;background:#fff;width:100%;}
   .pd-thumb.on,.pd-thumb:hover{border-color:var(--ink);}
   .pd-eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gray-500);margin-bottom:10px;}
+  /* 供货状态徽标：现货用绿点，排产用灰点 */
+  .pd-ship{display:inline-flex;align-items:center;gap:7px;margin:12px 0 18px;padding:6px 14px;border:1px solid var(--gray-300);border-radius:24px;background:var(--gray-100);color:var(--gray-700);font-size:.78rem;font-weight:600;}
+  .pd-ship-dot{width:7px;height:7px;border-radius:50%;background:var(--gray-500);flex:none;}
+  .pd-ship--stock{border-color:rgba(10,143,77,.28);background:rgba(10,143,77,.07);color:#0a6b3c;}
+  .pd-ship--stock .pd-ship-dot{background:#0a8f4d;}
   .pd-info h1{font-size:clamp(1.7rem,4vw,2.5rem);font-weight:700;letter-spacing:-.02em;line-height:1.1;}
   .pd-title{font-size:.95rem;color:var(--gray-500);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 18px;}
   .tier-table{background:var(--gray-100);border:1px solid var(--gray-300);border-radius:var(--radius);padding:20px 22px;margin-bottom:16px;}
@@ -306,9 +546,40 @@
   .cp-badge{font-size:.6rem;font-weight:700;color:#8a5a00;background:#ffe9c2;padding:1px 7px;border-radius:8px;white-space:nowrap;}
   .cp-badge-0{color:#157a41;background:#e3f5e9;}
   .cp-selected{font-size:.82rem;color:var(--gray-700);margin-top:12px;font-weight:600;}
+  /* 包装（盒子）：四个选项一排，缩略图说话，比下拉框直观 */
+  .pack-picker{margin:4px 0 18px;}
+  .pack-picker h3{font-size:.95rem;font-weight:700;margin-bottom:10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+  .pk-hint{font-size:.72rem;font-weight:400;color:var(--gray-500);}
+  .pk-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;}
+  .pk-opt{position:relative;background:#fff;border:2px solid var(--gray-300);border-radius:9px;padding:5px 4px 5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:inherit;width:100%;min-width:0;transition:.2s var(--ease);}
+  .pk-opt:hover{border-color:var(--gray-500);transform:translateY(-2px);}
+  .pk-opt:focus-visible{outline:2px solid var(--ink);outline-offset:2px;}
+  .pk-opt.on{border-color:var(--ink);box-shadow:0 8px 18px -10px rgba(0,0,0,.35);}
+  .pk-thumb{position:relative;width:100%;aspect-ratio:1/1;border-radius:6px;overflow:hidden;background:#fff;border:1px solid var(--gray-100);display:flex;align-items:center;justify-content:center;}
+  .pk-thumb img{width:100%;height:100%;object-fit:contain;display:block;}
+  .pk-thumb svg{width:24px;height:24px;color:var(--gray-500);}
+  .pk-zoom{position:absolute;right:3px;bottom:3px;width:21px;height:21px;border-radius:50%;background:rgba(255,255,255,.94);border:1px solid var(--gray-300);color:var(--gray-700);display:flex;align-items:center;justify-content:center;cursor:zoom-in;padding:0;opacity:.6;transition:.18s;box-shadow:0 2px 6px rgba(0,0,0,.12);}
+  .pk-zoom svg{width:12px;height:12px;color:inherit;}
+  .pk-opt:hover .pk-zoom,.pk-opt.on .pk-zoom{opacity:1;}
+  .pk-zoom:hover{background:#fff;border-color:var(--ink);color:var(--ink);transform:scale(1.08);}
+  .pk-name{font-size:.66rem;font-weight:600;line-height:1.2;text-align:center;min-height:2.4em;display:flex;align-items:center;justify-content:center;}
+  .pk-price{font-size:.6rem;font-weight:600;color:#8a6a12;line-height:1;}
+  .pk-price.free{color:var(--gray-500);font-weight:400;}
+  .pk-note{font-size:.76rem;color:var(--gray-500);margin-top:9px;line-height:1.5;}
+  @media(max-width:520px){ .pk-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;} .pk-name{font-size:.7rem;} }
+  /* 盒子大图：点缩略图右下角放大镜，看内衬和做工细节 */
+  .pk-dlg{border:0;padding:0;background:transparent;max-width:min(94vw,760px);width:100%;margin:auto;}
+  .pk-dlg::backdrop{background:rgba(12,12,12,.72);backdrop-filter:blur(2px);}
+  .pk-dlg-in{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.4);position:relative;}
+  .pk-dlg-in img{width:100%;max-height:min(76vh,760px);object-fit:contain;display:block;background:#fff;}
+  .pk-dlg-cap{padding:13px 18px 15px;border-top:1px solid var(--gray-100);}
+  .pk-dlg-cap b{display:block;font-size:.95rem;}
+  .pk-dlg-cap span{font-size:.8rem;color:var(--gray-500);}
+  .pk-dlg-x{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid var(--gray-300);font-size:18px;line-height:1;cursor:pointer;color:var(--ink);display:flex;align-items:center;justify-content:center;}
+  .pk-dlg-x:hover{background:#fff;border-color:var(--ink);}
   .pd-actions{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 14px;}
   .pd-customize{font-size:.85rem;color:#157a41;font-weight:600;}
-  .pd-lower{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:44px;}
+  .pd-lower{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:44px;align-items:start;}
   .pd-block{background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);padding:26px 28px;}
   .pd-block h3{font-size:1.1rem;font-weight:700;margin-bottom:14px;}
   .feature-list li{padding:7px 0;font-size:.95rem;border-bottom:1px dashed var(--gray-300);}
@@ -316,6 +587,20 @@
   .spec-table{width:100%;border-collapse:collapse;}
   .spec-table td{padding:8px 0;font-size:.92rem;border-bottom:1px solid var(--gray-300);}
   .spec-table td:first-child{color:var(--gray-500);width:42%;font-size:.82rem;text-transform:uppercase;letter-spacing:.06em;}
+
+  /* 批发 FAQ */
+  .faq-section{padding:66px 0 70px;border-top:1px solid var(--gray-300);}
+  .faq-head{margin-bottom:24px;}
+  .faq-head .section-title{font-size:clamp(1.3rem,2.6vw,1.75rem);font-weight:700;}
+  .faq-list{max-width:900px;}
+  .faq-item{border-bottom:1px solid var(--gray-300);}
+  .faq-item summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 0;font-weight:600;font-size:.98rem;line-height:1.5;}
+  .faq-item summary::-webkit-details-marker{display:none;}
+  .faq-item summary::after{content:'+';flex:none;color:var(--gray-500);font-weight:400;font-size:1.35rem;line-height:1;}
+  .faq-item[open] summary::after{content:'–';}
+  .faq-item summary:hover{color:var(--ink);}
+  .faq-a{padding:0 0 16px;max-width:780px;}
+  .faq-a p{color:var(--gray-700);font-size:.95rem;line-height:1.75;}
 
   .inquiry-section{background:var(--gray-100);padding:70px 0;}
   .inquiry-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:36px;align-items:start;}
@@ -340,15 +625,62 @@
   .rel-model{font-size:.72rem;font-weight:700;letter-spacing:.12em;color:var(--gray-500);text-transform:uppercase;}
   .rel-name{font-size:.95rem;font-weight:600;}
 
+  /* 数量算价 */
+  .qty-calc{background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px;}
+  .qc-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;}
+  .qc-top label{font-size:.82rem;font-weight:600;color:var(--gray-700);}
+  .qc-input{display:flex;align-items:center;border:1px solid var(--gray-300);border-radius:8px;overflow:hidden;background:var(--gray-100);}
+  .qc-step{width:34px;height:36px;border:0;background:transparent;font-size:1.05rem;color:var(--gray-700);cursor:pointer;font-family:inherit;}
+  .qc-step:hover{background:var(--gray-300);}
+  .qc-input input{width:96px;height:36px;border:0;background:transparent;text-align:center;font-family:inherit;font-size:.95rem;font-weight:600;}
+  .qc-input input:focus{outline:none;background:#fff;}
+  .qc-out{display:flex;gap:30px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--gray-300);flex-wrap:wrap;}
+  .qc-out > div{display:flex;flex-direction:column;gap:3px;}
+  .qc-out span{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--gray-500);font-weight:600;}
+  .qc-out strong{font-size:1.15rem;font-weight:700;}
+  .qc-next{font-size:.76rem;color:#8a5a00;margin-top:10px;}
+  .qc-next:empty{display:none;}
+
+  /* 认证徽章 */
+  .pd-trust{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px;}
+  .trust-badge{display:flex;align-items:center;gap:10px;border:1px solid var(--gray-300);background:#fff;border-radius:10px;padding:10px 14px;font-family:inherit;text-align:left;}
+  button.trust-badge{cursor:pointer;transition:.2s var(--ease);}
+  button.trust-badge:hover{border-color:var(--ink);box-shadow:0 8px 20px -12px rgba(0,0,0,.3);}
+  .tb-ic{color:#0a8f4d;display:flex;}
+  .tb-txt{display:flex;flex-direction:column;line-height:1.25;}
+  .tb-txt strong{font-size:.82rem;font-weight:700;}
+  .tb-txt small{font-size:.7rem;color:var(--gray-500);}
+  .cert-dlg{border:1px solid var(--gray-300);border-radius:12px;padding:26px 28px;max-width:440px;width:calc(100vw - 40px);}
+  .cert-dlg::backdrop{background:rgba(0,0,0,.45);}
+  .cert-dlg h3{font-size:1.1rem;font-weight:700;margin-bottom:10px;}
+  .cert-dlg p{font-size:.88rem;color:var(--gray-700);line-height:1.7;}
+  .cert-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;}
+
+  .form-tip{font-size:.74rem;color:var(--gray-500);margin:-8px 0 16px;}
+  .pd-list-hint{font-size:.8rem;color:var(--gray-500);margin-top:10px;}
+  .pd-sticky{display:none;}
+
   @media(max-width:900px){
-    .pd-section{padding:104px 0 40px;}
+    .pd-section{padding:118px 0 40px;}
     .pd-grid,.pd-lower,.inquiry-grid{grid-template-columns:1fr;gap:26px;}
     .rel-grid{grid-template-columns:repeat(2,1fr);}
     .frow.two{grid-template-columns:1fr;}
+    /* 手机端固定底栏，比浮动的 WhatsApp 按钮更好点 */
+    .pd-sticky{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:130;background:#fff;border-top:1px solid var(--gray-300);padding:9px 12px;gap:9px;align-items:center;box-shadow:0 -6px 24px rgba(0,0,0,.1);}
+    .pds-price{display:flex;flex-direction:column;line-height:1.15;flex:0 0 auto;}
+    .pds-price span{font-size:.6rem;text-transform:uppercase;letter-spacing:.08em;color:var(--gray-500);}
+    .pds-price strong{font-size:.92rem;font-weight:700;}
+    .pds-add{flex:1;padding:11px 10px;font-size:.8rem;white-space:nowrap;}
+    .pds-wa{flex:0 0 44px;height:44px;border-radius:8px;background:var(--wa);display:flex;align-items:center;justify-content:center;}
+    .pds-wa svg{width:24px;height:24px;color:#fff;}
+    body{padding-bottom:68px;}
+    .wa-float{display:none;}
+    .chat-btn{bottom:76px;right:16px;}
   }
 </style>
 
 <script>
+  // 缩略图切换
   document.querySelectorAll('.pd-thumb').forEach(th => {
     th.addEventListener('click', () => {
       document.querySelectorAll('.pd-thumb').forEach(x => x.classList.remove('on'));
@@ -359,55 +691,208 @@
     });
   });
 
-  // ---- Color options: photo switch + live surcharge pricing ----
+  /* ------------------------------------------------------------------
+     颜色 + 数量 -> 单价 / 小计 / WhatsApp 预填文案，全部一处状态驱动。
+     价格规则与 lib/quote.js 一致：阶梯价（含统一折算的加价）+ 该颜色加价。
+     ------------------------------------------------------------------ */
   (function () {
-    const swatches = document.querySelectorAll('.cp-swatch');
-    if (!swatches.length) return;
-    const RATE = <%= (settings.currency_rates && settings.currency_rates[currency]) || 1 %>;
-    const SYM = <%- JSON.stringify(currencySymbol) %>;
-    const mainImg = document.getElementById('pdMain');
-    const selNote = document.getElementById('cpSelected');
-    const inquiryInput = document.querySelector('.inquiry-form input[readonly]');
-    const baseInterest = inquiryInput ? inquiryInput.value : '';
-    const waBtn = document.querySelector('.btn-wa');
-    const baseWa = waBtn ? waBtn.href : '';
-    if (selNote && !selNote.dataset.default) selNote.dataset.default = selNote.textContent.trim();
+    var PD = JSON.parse(document.getElementById('pdData').textContent);
+    var WA_BASE = <%- JSON.stringify(whatsappLink) %>;
+    var state = { qty: PD.moq || 100, color: '', sur: 0, img: '', box: 'none', boxLabel: '', boxSur: 0 };
 
-    function fadeMain(src) {
-      mainImg.style.opacity = 0;
-      setTimeout(() => { mainImg.style.transition = 'opacity .3s'; mainImg.src = src; mainImg.style.opacity = 1; }, 30);
+    var mainImg = document.getElementById('pdMain');
+    var qtyInput = document.getElementById('qtyInput');
+    var qcUnit = document.getElementById('qcUnit');
+    var qcSub = document.getElementById('qcSub');
+    var qcNext = document.getElementById('qcNext');
+    var pdsUnit = document.getElementById('pdsUnit');
+    var waBtn = document.getElementById('waBtn');
+    var addBtn = document.getElementById('addToList');
+    var pdsAdd = document.getElementById('pdsAdd');
+    var selNote = document.getElementById('cpSelected');
+    var swatches = Array.prototype.slice.call(document.querySelectorAll('.cp-swatch'));
+    if (selNote) selNote.dataset.default = selNote.textContent.trim();
+
+    function tq(v) { return parseInt(String(v || '').replace(/[^\d]/g, ''), 10) || 0; }
+    function unitAt(qty) {
+      var list = PD.tiers.slice().sort(function (a, b) { return tq(a.q) - tq(b.q); });
+      if (!list.length) return 0;
+      var price = Number(list[0].price) || 0;
+      list.forEach(function (t) { if (qty >= tq(t.q)) price = Number(t.price) || price; });
+      return price;
     }
-    function refreshPrices(sur) {
-      document.querySelectorAll('.tier-table td.price').forEach(td => {
-        const base = parseFloat(td.dataset.base || '0');
-        td.textContent = SYM + ((base + sur) * RATE).toFixed(2);
+    function unitNow() { return unitAt(state.qty) + PD.baked + state.sur + state.boxSur; }
+    function money(cny) { return window.JOEFOX.money(cny); }
+
+    function render() {
+      if (!PD.tiers.length) return;
+      var unit = unitNow();
+      var sub = unit * state.qty;
+      if (qcUnit) qcUnit.textContent = money(unit);
+      if (qcSub) qcSub.textContent = money(sub);
+      if (pdsUnit) pdsUnit.textContent = money(unit);
+      if (qtyInput) qtyInput.value = state.qty;
+
+      // 阶梯价表格跟着颜色加价和盒子加价一起变
+      document.querySelectorAll('.tier-table td.price').forEach(function (td) {
+        var base = parseFloat(td.dataset.base || '0');
+        td.textContent = money(base + state.sur + state.boxSur);
+      });
+
+      // 差一点点就进下一档的时候提醒一句，这是最有效的加量提示
+      if (qcNext) {
+        var cur = unitAt(state.qty);
+        var next = PD.tiers.filter(function (t) { return tq(t.q) > state.qty && Number(t.price) < cur; })
+          .sort(function (a, b) { return tq(a.q) - tq(b.q); })[0];
+        if (next) {
+          var need = tq(next.q) - state.qty;
+          qcNext.textContent = '<%= t('pdp.qc_next_a') %> ' + need + ' <%= t('pdp.qc_next_b') %> ' + money(Number(next.price) + PD.baked + state.sur + state.boxSur)
+            + '<%= t('pdp.qc_next_c') %> ' + money((cur - Number(next.price)) * state.qty) + ' <%= t('pdp.qc_next_d') %>';
+        } else {
+          qcNext.textContent = '';
+        }
+      }
+
+      // WhatsApp 预填：型号 + 颜色 + 数量 + 包装，客户开口就是完整需求
+      if (waBtn) {
+        var msg = 'Hello JOEFOX, I am interested in model ' + PD.model + ' (' + PD.name + ')'
+          + (state.color ? ', colour ' + state.color : '')
+          + ' — ' + state.qty + ' pcs'
+          + (state.boxLabel ? ', packaging: ' + state.boxLabel : '')
+          + '. Please send your best FOB quotation.';
+        waBtn.href = WA_BASE + '?text=' + encodeURIComponent(msg);
+      }
+      var stickyWa = document.querySelector('.pds-wa');
+      if (stickyWa) {
+        var msg2 = 'Hello JOEFOX, I am interested in model ' + PD.model + ' (' + PD.name + ')'
+          + (state.color ? ', colour ' + state.color : '') + ' — ' + state.qty + ' pcs.';
+        stickyWa.href = WA_BASE + '?text=' + encodeURIComponent(msg2);
+      }
+
+      // 已在清单里就把按钮标成已添加
+      var inList = window.JOEFOX.has(PD.id, state.color);
+      var lbl = document.getElementById('addToListLbl');
+      if (lbl) lbl.textContent = inList ? '✓ <%= t('common.in_list') %> — ' + state.qty + ' <%= t('pdp.pcs') %>' : '<%= t('common.add_to_list') %>';
+      if (addBtn) addBtn.classList.toggle('on', inList);
+      if (pdsAdd) pdsAdd.textContent = inList ? '✓ <%= t('pdp.added') %>' : '<%= t('common.add_to_list') %>';
+    }
+
+    // 数量
+    if (qtyInput) {
+      qtyInput.addEventListener('input', function () {
+        var v = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+        state.qty = v;
+        render();
+      });
+      document.querySelectorAll('.qc-step').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var step = parseInt(b.dataset.step, 10) || 1;
+          state.qty = Math.max(1, state.qty + step * (PD.moq || 100));
+          render();
+        });
       });
     }
-    swatches.forEach(sw => {
-      sw.addEventListener('click', () => {
-        const already = sw.classList.contains('on');
-        swatches.forEach(x => x.classList.remove('on'));
-        if (already) { // 再点一次取消，恢复基础价
-          refreshPrices(0);
-          selNote.textContent = selNote.dataset.default || 'Tap a color to switch photo & update prices.';
-          if (inquiryInput) inquiryInput.value = baseInterest;
-          if (waBtn) waBtn.href = baseWa;
+
+    // 颜色
+    swatches.forEach(function (sw) {
+      sw.addEventListener('click', function () {
+        var already = sw.classList.contains('on');
+        swatches.forEach(function (x) { x.classList.remove('on'); });
+        if (already) {
+          state.color = ''; state.sur = 0; state.img = '';
+          if (selNote) selNote.textContent = selNote.dataset.default || '';
+          render();
           return;
         }
         sw.classList.add('on');
-        const name = sw.dataset.name;
-        const sur = parseFloat(sw.dataset.sur || '0');
-        fadeMain(sw.dataset.img);
-        refreshPrices(sur);
-        selNote.innerHTML = sur > 0
-          ? 'Selected: <strong>' + name + '</strong> — extra ¥' + sur + '/pc (' + SYM + (sur * RATE).toFixed(2) + ') already added to every tier price above.'
-          : 'Selected: <strong>' + name + '</strong> — no surcharge, prices unchanged.';
-        if (inquiryInput) inquiryInput.value = baseInterest + ' — Color: ' + name;
-        if (waBtn) {
-          const msg = 'Hello JOEFOX, I am interested in model <%= product.model %> (<%= product.name %>)' + (name ? ' in color ' + name : '') + '. Please send me your best quotation.';
-          waBtn.href = baseWa.split('?')[0] + '?text=' + encodeURIComponent(msg);
+        state.color = sw.dataset.name || '';
+        state.sur = parseFloat(sw.dataset.sur || '0') || 0;
+        state.img = sw.dataset.img || '';
+        if (sw.dataset.img && mainImg) {
+          mainImg.style.opacity = 0;
+          setTimeout(function () { mainImg.style.transition = 'opacity .3s'; mainImg.src = sw.dataset.img; mainImg.style.opacity = 1; }, 30);
         }
+        if (selNote) {
+          selNote.innerHTML = state.sur > 0
+            ? '<%= t('pdp.selected_a') %> <strong>' + state.color + '</strong> <%= t('pdp.selected_b') %> ' + money(state.sur) + '<%= t('pdp.per_pc') %> <%= t('pdp.selected_c') %>'
+            : '<%= t('pdp.selected_a') %> <strong>' + state.color + '</strong> <%= t('pdp.selected_d') %>';
+        }
+        render();
       });
     });
+
+    // 包装（盒子）：默认不带盒，选了就记进清单，报价单上会印出来。
+    // 盒子加价按只计，直接进单价，所以选完立刻能看到价格变化。
+    var pkOpts = Array.prototype.slice.call(document.querySelectorAll('.pk-opt'));
+    var pkNote = document.getElementById('pkNote');
+    function pickBox(opt) {
+      pkOpts.forEach(function (x) { x.classList.remove('on'); });
+      opt.classList.add('on');
+      state.box = opt.dataset.box || 'none';
+      state.boxLabel = state.box === 'none' ? '' : (opt.dataset.label || '');
+      state.boxSur = parseFloat(opt.dataset.sur || '0') || 0;
+      if (pkNote) pkNote.textContent = opt.dataset.note || '';
+      render();
+    }
+    pkOpts.forEach(function (opt) {
+      opt.addEventListener('click', function () { pickBox(opt); });
+      opt.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickBox(opt); }
+      });
+    });
+
+    // 盒子大图：点右下角放大镜看细节，不改变当前选中项
+    var pkDlg = document.getElementById('pkDlg');
+    if (pkDlg) {
+      var pkDlgImg = document.getElementById('pkDlgImg');
+      var pkDlgTitle = document.getElementById('pkDlgTitle');
+      var pkDlgNote = document.getElementById('pkDlgNote');
+      document.querySelectorAll('.pk-zoom').forEach(function (z) {
+        z.addEventListener('click', function (e) {
+          e.stopPropagation();
+          e.preventDefault();
+          pkDlgImg.src = z.dataset.zoom;
+          pkDlgImg.alt = z.dataset.zoomAlt || '';
+          pkDlgTitle.textContent = z.dataset.zoomAlt || '';
+          pkDlgNote.textContent = z.dataset.zoomNote || '';
+          if (pkDlg.showModal) pkDlg.showModal(); else pkDlg.setAttribute('open', '');
+        });
+      });
+      document.getElementById('pkDlgX').addEventListener('click', function () { pkDlg.close ? pkDlg.close() : pkDlg.removeAttribute('open'); });
+      pkDlg.addEventListener('click', function (e) {
+        if (e.target === pkDlg) { pkDlg.close ? pkDlg.close() : pkDlg.removeAttribute('open'); }
+      });
+    }
+
+    // 加入清单
+    function addToList() {
+      window.JOEFOX.add({
+        id: PD.id, model: PD.model, name: PD.name, image: state.img || PD.image,
+        color: state.color, qty: state.qty, sur: state.sur + PD.baked,
+        box: state.box, box_label: state.boxLabel,
+        tiers: PD.tiers.map(function (t) { return { qty: t.q, price: t.price }; })
+      });
+      render();
+    }
+    if (addBtn) addBtn.addEventListener('click', addToList);
+    if (pdsAdd) pdsAdd.addEventListener('click', addToList);
+
+    // 证书弹窗
+    var dlg = document.getElementById('certDlg');
+    if (dlg) {
+      document.querySelectorAll('.trust-badge[data-cert]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var cert = b.dataset.cert;
+          document.getElementById('certTitle').textContent = cert + ' <%= t('pdp.cert_word') %>';
+          document.getElementById('certName').textContent = cert;
+          document.getElementById('certWa').href = WA_BASE + '?text=' + encodeURIComponent(
+            'Hello JOEFOX, please send me the ' + cert + ' certificate copy and test report for model ' + PD.model + '.');
+          if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+        });
+      });
+      document.getElementById('certClose').addEventListener('click', function () { dlg.close(); });
+    }
+
+    render();
   })();
 </script>

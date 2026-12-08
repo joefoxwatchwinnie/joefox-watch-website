@@ -23,6 +23,22 @@
     </div>
   </div>
 
+  <div class="two-col">
+    <div class="form-group">
+      <label>Live chat</label>
+      <select name="chat_provider">
+        <option value="builtin" <%= (settings.chat_provider || 'builtin') === 'builtin' ? 'selected' : '' %>>Built-in message window (works out of the box)</option>
+        <option value="crisp" <%= settings.chat_provider === 'crisp' ? 'selected' : '' %>>Crisp</option>
+        <option value="tawk" <%= settings.chat_provider === 'tawk' ? 'selected' : '' %>>Tawk.to</option>
+      </select>
+      <p class="hint">Built-in needs no account. Crisp / Tawk need the site ID on the right.</p>
+    </div>
+    <div class="form-group">
+      <label>Chat site ID</label>
+      <input type="text" name="chat_id" value="<%= settings.chat_id || '' %>" placeholder="Crisp website ID or Tawk property ID">
+    </div>
+  </div>
+
   <div class="form-group">
     <label>Meta Description</label>
     <textarea name="meta_description"><%= settings.meta_description %></textarea>
@@ -142,6 +158,57 @@
     <% } else { %>
       <div class="preview-placeholder" style="margin-top:10px;">No PDF uploaded</div>
     <% } %>
+  </div>
+
+  <h2>Packing &amp; Trade Terms</h2>
+  <p class="hint" style="margin-bottom:16px;">Shown on every product page, the homepage strip, the factory page and the sample page. Leave a field empty to keep the default factory wording.</p>
+  <div class="two-col">
+    <div class="form-group">
+      <label>Packing with gift box</label>
+      <input type="text" name="trade_pack_boxed" value="<%= (settings.trade && settings.trade.pack_boxed) || '' %>" placeholder="100 pcs / carton (each watch in a gift box)">
+    </div>
+    <div class="form-group">
+      <label>Packing bulk (no box)</label>
+      <input type="text" name="trade_pack_bulk" value="<%= (settings.trade && settings.trade.pack_bulk) || '' %>" placeholder="200 pcs / carton (poly bag, no gift box)">
+    </div>
+  </div>
+  <div class="form-group">
+    <label>Carton G.W. / CBM note</label>
+    <input type="text" name="trade_pack_note" value="<%= (settings.trade && settings.trade.pack_note) || '' %>">
+  </div>
+  <div class="two-col">
+    <div class="form-group">
+      <label>Sampling time</label>
+      <input type="text" name="trade_sample_lead" value="<%= (settings.trade && settings.trade.sample_lead) || '' %>" placeholder="15 days">
+    </div>
+    <div class="form-group">
+      <label>Bulk lead time</label>
+      <input type="text" name="trade_bulk_lead" value="<%= (settings.trade && settings.trade.bulk_lead) || '' %>" placeholder="Within 30 days after sample approval">
+    </div>
+  </div>
+  <div class="form-group">
+    <label>Bulk lead time note</label>
+    <input type="text" name="trade_bulk_note" value="<%= (settings.trade && settings.trade.bulk_note) || '' %>">
+  </div>
+  <div class="two-col">
+    <div class="form-group">
+      <label>Ready-to-ship days (stock models)</label>
+      <input type="text" name="trade_ready_days" value="<%= (settings.trade && settings.trade.ready_days) || '' %>" placeholder="5">
+    </div>
+    <div class="form-group">
+      <label>Stock note</label>
+      <input type="text" name="trade_ready_note" value="<%= (settings.trade && settings.trade.ready_note) || '' %>">
+    </div>
+  </div>
+  <div class="two-col">
+    <div class="form-group">
+      <label>Payment terms</label>
+      <input type="text" name="trade_payment" value="<%= (settings.trade && settings.trade.payment) || '' %>" placeholder="T/T (XTransfer accepted)">
+    </div>
+    <div class="form-group">
+      <label>Certifications (comma separated)</label>
+      <input type="text" name="trade_certs" value="<%= (settings.trade && settings.trade.certs) || '' %>" placeholder="BSCI, PPWR">
+    </div>
   </div>
 
   <button type="submit" class="btn">Save Settings</button>

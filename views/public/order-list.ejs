@@ -1,0 +1,329 @@
+<main>
+  <section class="page-hero">
+    <div class="wrap">
+      <div class="eyebrow"><%= t('list.eyebrow') %></div>
+      <h1><%= t('list.h1') %></h1>
+      <p><%= t('list.hero_sub') %></p>
+    </div>
+  </section>
+
+  <section class="ol-section">
+    <div class="wrap">
+      <div class="ol-layout">
+        <div class="ol-main">
+          <div class="ol-card">
+            <div class="ol-head">
+              <h2><%= t('list.selected_models') %> <span class="ol-count-txt" id="olCountTxt"></span></h2>
+              <button type="button" class="ol-clear" id="olClear" hidden><%= t('list.clear_all') %></button>
+            </div>
+            <div id="olItems"></div>
+            <div class="ol-empty" id="olEmpty" hidden>
+              <p><%= t('list.empty') %></p>
+              <a href="/products" class="btn"><%= t('list.browse_catalog') %></a>
+            </div>
+            <div class="ol-total" id="olTotal" hidden>
+              <span><%= t('list.estimated_total') %></span>
+              <strong data-ol-total>—</strong>
+            </div>
+            <p class="ol-hint"><%= t('list.hint') %></p>
+          </div>
+
+          <div class="ol-note">
+            <strong><%= t('list.note_title') %></strong>
+            <p><%= t('list.note_body') %></p>
+            <a href="<%= whatsappLink %>" target="_blank" rel="noopener" class="btn btn-wa"><%= t('list.btn_send_whatsapp') %></a>
+          </div>
+        </div>
+
+        <aside class="ol-side">
+          <form method="post" action="/order-request" id="olForm" class="ol-form">
+            <h2><%= t('list.form_title') %></h2>
+            <p class="ol-form-sub"><%= t('list.form_sub') %></p>
+            <input type="hidden" name="items" id="olItemsInput" value="[]">
+            <input type="hidden" name="source" value="order-list">
+            <div class="frow">
+              <label><%= t('list.label_name') %></label>
+              <input name="name" required autocomplete="name">
+            </div>
+            <div class="frow">
+              <label><%= t('list.label_company') %></label>
+              <input name="company" autocomplete="organization">
+            </div>
+            <div class="frow two">
+              <div><label><%= t('list.label_email') %></label><input type="email" name="email" autocomplete="email" placeholder="you@company.com"></div>
+              <div><label><%= t('list.label_whatsapp') %></label><input name="phone" autocomplete="tel" placeholder="+1 555 0100"></div>
+            </div>
+            <div class="frow">
+              <label><%= t('list.label_country') %></label>
+              <input name="country" placeholder="e.g. Lagos, Nigeria">
+            </div>
+            <div class="frow">
+              <label><%= t('list.label_message') %></label>
+              <textarea name="message" rows="3" placeholder="<%= t('list.placeholder_message') %>"></textarea>
+            </div>
+            <button type="submit" class="btn" style="width:100%;"><%= t('list.btn_submit') %></button>
+            <p class="ol-price-note">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+              <span><%= t('list.price_note_a') %> <a href="<%= whatsappLink %>?text=<%= encodeURIComponent('Hi JOEFOX, I would like to confirm pricing before ordering.') %>" target="_blank" rel="noopener"><%= t('list.price_note_link') %></a> <%= t('list.price_note_b') %></span>
+            </p>
+            <p class="ol-privacy"><%= t('list.privacy') %></p>
+          </form>
+
+          <div class="ol-side-card">
+            <h3><%= t('list.how_title') %></h3>
+            <ol>
+              <li><%= t('list.step1') %></li>
+              <li><%= t('list.step2') %></li>
+              <li><%= t('list.step3') %></li>
+              <li><%= t('list.step4') %></li>
+            </ol>
+            <p class="ol-side-note"><%= t('list.moq_note') %></p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+
+<style>
+  section{padding:70px 0;}
+  .page-hero{background:var(--ink);color:#fff;padding:164px 0 62px;}
+  .page-hero .eyebrow{color:rgba(255,255,255,.6);}
+  .page-hero h1{font-size:clamp(2rem,5vw,2.9rem);font-weight:700;letter-spacing:-.02em;margin-bottom:12px;}
+  .page-hero p{color:rgba(255,255,255,.75);font-size:1.05rem;max-width:700px;}
+  .ol-section{background:var(--gray-100);padding-top:44px;}
+  .ol-layout{display:grid;grid-template-columns:1.5fr 1fr;gap:28px;align-items:start;}
+
+  .ol-card{background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);padding:24px 26px;}
+  .ol-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:16px;}
+  .ol-head h2{font-size:1.15rem;font-weight:700;}
+  .ol-count-txt{font-size:.8rem;font-weight:600;color:var(--gray-500);margin-left:8px;}
+  .ol-clear{background:none;border:0;font-family:inherit;font-size:.78rem;color:var(--gray-500);cursor:pointer;text-decoration:underline;}
+  .ol-clear:hover{color:var(--danger);}
+
+  .ol-row{display:grid;grid-template-columns:64px 1fr 96px 96px 80px 32px;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--gray-300);}
+  .ol-row:last-of-type{border-bottom:none;}
+  .ol-row img{width:64px;height:80px;object-fit:contain;border:1px solid var(--gray-300);border-radius:6px;background:#fff;}
+  .ol-row-model{font-size:.72rem;font-weight:700;letter-spacing:.12em;color:var(--gray-500);text-transform:uppercase;}
+  .ol-row-name{font-size:.95rem;font-weight:600;line-height:1.3;}
+  .ol-row-color{font-size:.78rem;color:var(--gray-700);margin-top:2px;}
+  .ol-row-pack{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap;}
+  .ol-pack-lbl{font-size:.64rem;text-transform:uppercase;letter-spacing:.09em;color:var(--gray-500);}
+  .ol-pack-sel{border:1px solid var(--gray-300);border-radius:5px;padding:3px 6px;font-size:.76rem;font-family:inherit;background:var(--gray-100);color:var(--gray-700);max-width:210px;}
+  .ol-pack-sel:focus{outline:none;border-color:var(--ink);background:#fff;}
+  /* 颜色/款式下拉：和 Box 同一套样式，但更宽一点，色名后面带加价 */
+  .ol-color-sel{max-width:100%;width:100%;padding:4px 6px;font-size:.78rem;}
+  .ol-cell-label{display:none;font-size:.66rem;text-transform:uppercase;letter-spacing:.08em;color:var(--gray-500);margin-bottom:3px;}
+  .ol-qty{width:100%;border:1px solid var(--gray-300);border-radius:6px;padding:7px 9px;font-family:inherit;font-size:.9rem;text-align:center;background:var(--gray-100);}
+  .ol-qty:focus{outline:none;border-color:var(--ink);background:#fff;}
+  .ol-amount{font-weight:700;font-size:.92rem;text-align:right;}
+  .ol-unit{font-size:.74rem;color:var(--gray-500);text-align:right;}
+  /* 手机端没有单独的单价列，单价缩成金额下面一行小字 */
+  .ol-unit-m{display:none;font-size:.72rem;color:var(--gray-500);text-align:right;margin-top:2px;white-space:nowrap;}
+  .ol-del{background:none;border:0;color:var(--gray-500);font-size:1.15rem;cursor:pointer;line-height:1;padding:4px;}
+  .ol-del:hover{color:var(--danger);}
+  .ol-total{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-top:2px solid var(--ink);margin-top:6px;padding-top:16px;}
+  .ol-total span{font-size:.82rem;color:var(--gray-700);}
+  .ol-total strong{font-size:1.25rem;font-weight:700;}
+  .ol-hint{font-size:.74rem;color:var(--gray-500);margin-top:12px;line-height:1.6;}
+  .ol-empty{text-align:center;padding:34px 10px;color:var(--gray-700);}
+  .ol-empty p{margin-bottom:16px;}
+
+  .ol-note{background:var(--ink);color:#fff;border-radius:var(--radius);padding:24px 26px;margin-top:22px;}
+  .ol-note strong{font-size:1rem;}
+  .ol-note p{font-size:.88rem;color:rgba(255,255,255,.7);margin:6px 0 16px;max-width:560px;}
+
+  .ol-form{background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);padding:26px;}
+  .ol-form h2{font-size:1.15rem;font-weight:700;margin-bottom:6px;}
+  .ol-form-sub{font-size:.82rem;color:var(--gray-500);margin-bottom:18px;}
+  .frow{margin-bottom:14px;}
+  .frow.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .frow label{display:block;font-size:.78rem;font-weight:600;color:var(--gray-700);margin-bottom:5px;}
+  .frow input,.frow textarea{width:100%;border:1px solid var(--gray-300);border-radius:6px;padding:10px 12px;font-size:.9rem;font-family:inherit;background:var(--gray-100);}
+  .frow input:focus,.frow textarea:focus{outline:none;border-color:var(--ink);background:#fff;}
+  .ol-privacy{font-size:.72rem;color:var(--gray-500);margin-top:10px;line-height:1.5;}
+  .ol-price-note{display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:10px 12px;border:1px solid #f0dfba;background:#fdf7e9;border-radius:7px;font-size:.75rem;line-height:1.55;color:#5c4a1e;}
+  .ol-price-note svg{flex:0 0 14px;margin-top:2px;color:#a67c1a;}
+  .ol-price-note a{color:#8a6a12;font-weight:600;text-decoration:underline;}
+
+  .ol-side-card{background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);padding:22px 24px;margin-top:20px;}
+  .ol-side-card h3{font-size:.95rem;font-weight:700;margin-bottom:10px;}
+  .ol-side-card ol{margin:0 0 10px 18px;font-size:.86rem;color:var(--gray-700);line-height:1.7;list-style:decimal;}
+  .ol-side-note{font-size:.76rem;color:var(--gray-500);}
+
+  @media(max-width:900px){
+    section{padding:52px 0;}
+    .page-hero{padding:124px 0 48px;}
+    .ol-layout{grid-template-columns:1fr;}
+    /* 信息列横跨右侧两列：下拉才有足够宽度显示完整文案 */
+    .ol-row{grid-template-columns:56px 92px minmax(0,1fr);
+            grid-template-areas:"img info info" "img qty amount";
+            column-gap:12px;row-gap:10px;align-items:start;position:relative;padding-right:24px;}
+    .ol-row img{grid-area:img;width:56px;height:70px;}
+    .ol-row-info{grid-area:info;min-width:0;}
+    /* 删除按钮定位到卡片右上角，不再占一列宽度 */
+    .ol-del{position:absolute;top:6px;right:0;}
+    .ol-cell-qty{grid-area:qty;min-width:0;}
+    .ol-cell-amount{grid-area:amount;min-width:0;}
+    .ol-row > .ol-cell-unit{display:none;}
+    .ol-unit-m{display:block;}
+    .ol-cell-label{display:block;}
+    .ol-amount{white-space:nowrap;}
+    /* 颜色/包装：标签放到下拉上方，下拉占满信息列，避免 “Large square bo…” 截断 */
+    .ol-row-pack{flex-direction:column;align-items:stretch;gap:3px;margin-top:8px;}
+    .ol-pack-lbl{font-size:.6rem;}
+    .ol-pack-sel{width:100%;max-width:100%;}
+    .ol-card{padding:18px 16px;}
+    .ol-total{flex-wrap:wrap;gap:4px 12px;}
+    .ol-total strong{font-size:1.15rem;}
+    .frow.two{grid-template-columns:1fr;}
+  }
+  @media(max-width:420px){
+    .ol-row{grid-template-columns:48px 84px minmax(0,1fr);}
+    .ol-row img{width:48px;height:62px;}
+    .ol-qty{padding:6px 4px;font-size:.86rem;}
+    .ol-amount{font-size:.86rem;}
+  }
+</style>
+
+<script>
+  (function () {
+    var wrap = document.getElementById('olItems');
+    var empty = document.getElementById('olEmpty');
+    var totalRow = document.getElementById('olTotal');
+    var countTxt = document.getElementById('olCountTxt');
+    var clearBtn = document.getElementById('olClear');
+    var form = document.getElementById('olForm');
+    var input = document.getElementById('olItemsInput');
+    var BOXES = <%- JSON.stringify((boxOptions || []).map(b => ({ k: b.key, l: b.label, s: b.sur || 0 }))) %>;
+    // 颜色/款式表：只拉购物车里这几款的，不把整个产品库塞进页面
+    var COLORS = {};
+
+    function loadColors(cb) {
+      var ids = window.JOEFOX.read().map(function (i) { return i.id; })
+        .filter(function (v, i, a) { return a.indexOf(v) === i; });
+      var missing = ids.filter(function (id) { return !COLORS[id]; });
+      if (!missing.length) { cb(); return; }
+      fetch('/api/colors?ids=' + encodeURIComponent(missing.join(',')))
+        .then(function (r) { return r.json(); })
+        .then(function (map) {
+          Object.keys(map || {}).forEach(function (id) { COLORS[id] = map[id]; });
+          // 老清单里存的颜色加价可能是旧算法，按当前数据校一次，免得小计和报价单对不上
+          window.JOEFOX.read().forEach(function (it) {
+            var m = COLORS[it.id];
+            if (!m || !it.color) return;
+            var c = m.colors.filter(function (x) { return x.label === it.color; })[0];
+            if (!c) return;
+            if (Number(it.sur || 0) !== Number(c.sur || 0) || (c.image && it.image !== c.image)) {
+              window.JOEFOX.setColor(window.JOEFOX.keyOf(it), it.color, m);
+            }
+          });
+        })
+        .catch(function () {})
+        .then(cb);
+    }
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+      });
+    }
+
+    function render() {
+      var list = window.JOEFOX.read();
+      countTxt.textContent = list.length ? '(' + list.length + ')' : '';
+      clearBtn.hidden = !list.length;
+      empty.hidden = list.length > 0;
+      totalRow.hidden = !list.length;
+      if (!list.length) { wrap.innerHTML = ''; input.value = '[]'; window.JOEFOX.paint(); return; }
+
+      wrap.innerHTML = list.map(function (it) {
+        var unit = window.JOEFOX.unit(it);
+        var k = window.JOEFOX.keyOf(it);
+        var boxOpts = BOXES.map(function (b) {
+          return '<option value="' + b.k + '"' + ((it.box || 'none') === b.k ? ' selected' : '') + '>'
+            + esc(b.l) + (b.s ? ' · +¥' + b.s : '') + '</option>';
+        }).join('');
+        // 颜色/款式：和盒子一样在下拉里换，换完图片、加价、金额一起跟着变
+        var meta = COLORS[it.id];
+        var hasColors = !!(meta && meta.colors && meta.colors.length);
+        var colorRow = hasColors
+          ? '<div class="ol-row-pack ol-row-color"><span class="ol-pack-lbl"><%= t('list.colour') %></span>'
+            + '<select class="ol-pack-sel ol-color-sel" data-color="' + esc(k) + '">'
+            + '<option value=""><%= t('list.to_be_confirmed') %></option>'
+            + meta.colors.map(function (c) {
+                return '<option value="' + esc(c.label) + '"' + (it.color === c.label ? ' selected' : '') + '>'
+                  + esc(c.label) + (c.sur ? ' · +¥' + c.sur : '') + '</option>';
+              }).join('')
+            + '</select></div>'
+          : '<div class="ol-row-color">' + (it.color ? '<%= t('list.colour') %>: ' + esc(it.color) : '<%= t('list.colour') %>: <%= t('list.to_be_confirmed') %>') + '</div>';
+        return '<div class="ol-row" data-key="' + esc(k) + '">'
+          + '<img src="' + esc(it.image) + '" alt="' + esc(it.model) + '" onerror="this.src=\'/assets/placeholders/product.svg\'">'
+          + '<div class="ol-row-info">'
+          +   '<div class="ol-row-model">' + esc(it.model) + '</div>'
+          +   '<div class="ol-row-name">' + esc(it.name) + '</div>'
+          +   colorRow
+          +   '<div class="ol-row-pack"><span class="ol-pack-lbl"><%= t('list.box') %></span>'
+          +     '<select class="ol-pack-sel" data-box="' + esc(k) + '">' + boxOpts + '</select></div>'
+          + '</div>'
+          + '<div class="ol-cell-qty"><span class="ol-cell-label"><%= t('list.lbl_qty') %></span>'
+          +   '<input class="ol-qty" type="number" min="1" step="1" value="' + it.qty + '" data-qty="' + esc(k) + '"></div>'
+          + '<div class="ol-cell-unit"><div class="ol-unit">' + window.JOEFOX.money(unit) + '/pc</div></div>'
+          + '<div class="ol-cell-amount"><span class="ol-cell-label"><%= t('list.lbl_line_total') %></span>'
+          +   '<div class="ol-amount">' + window.JOEFOX.money(unit * it.qty) + '</div>'
+          +   '<div class="ol-unit-m">' + window.JOEFOX.money(unit) + ' /pc</div></div>'
+          + '<button type="button" class="ol-del" data-del="' + esc(k) + '" aria-label="Remove">&times;</button>'
+          + '</div>';
+      }).join('');
+      input.value = JSON.stringify(list.map(function (it) {
+        return { id: it.id, color: it.color, qty: it.qty, box: it.box || 'none' };
+      }));
+      window.JOEFOX.paint();
+    }
+
+    wrap.addEventListener('change', function (e) {
+      var colSel = e.target.closest('[data-color]');
+      if (colSel) {
+        var k = colSel.dataset.color;
+        var pid = k.split('|')[0];
+        window.JOEFOX.setColor(k, colSel.value, COLORS[pid]);
+        render();
+        return;
+      }
+      var boxSel = e.target.closest('[data-box]');
+      if (boxSel) {
+        window.JOEFOX.setBox(boxSel.dataset.box, boxSel.value);
+        render();
+        return;
+      }
+      var el = e.target.closest('[data-qty]');
+      if (!el) return;
+      window.JOEFOX.setQty(el.dataset.qty, el.value);
+      render();
+    });
+    wrap.addEventListener('click', function (e) {
+      var el = e.target.closest('[data-del]');
+      if (!el) return;
+      window.JOEFOX.remove(el.dataset.del);
+      render();
+    });
+    clearBtn.addEventListener('click', function () {
+      if (!confirm('<%= t('list.confirm_clear') %>')) return;
+      window.JOEFOX.clear();
+      render();
+    });
+    form.addEventListener('submit', function (e) {
+      var list = window.JOEFOX.read();
+      if (!list.length) {
+        e.preventDefault();
+        alert('<%= t('list.alert_empty') %>');
+        return;
+      }
+      input.value = JSON.stringify(list.map(function (it) {
+        return { id: it.id, color: it.color, qty: it.qty, box: it.box || 'none' };
+      }));
+    });
+    document.addEventListener('joefox:list', function () { loadColors(render); });
+    loadColors(render);
+  })();
+</script>

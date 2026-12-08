@@ -1,10 +1,62 @@
+<%
+  // 只轮播启用中的 banner：停用的占位图不该出现在首屏
+  const heroBanners = banners.filter(b => b.active !== false);
+  // 首页配图（2026-11-26 版）：全部走 /assets/brand，随代码部署，不进持久卷
+  const brandImg = {
+    heroDual:      '/assets/brand/hero-dual.jpg',
+    qualityMain:   '/assets/brand/quality-inspection.jpg',
+    qualityMini:   '/assets/brand/standard-wrist.jpg',
+    factoryMain:   '/assets/brand/factory-assembly.jpg',
+    factoryMini:   '/assets/brand/factory-testing.jpg',
+    oemDesk:       '/assets/brand/oem-desk.jpg',
+    catalog:       '/assets/brand/catalog-flatlay.jpg'
+  };
+  // 卖点图标（与后台 highlights 的 icon 字段对应）
+  const ICONS = {
+    shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>',
+    movement: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2.5"/></svg>',
+    water: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M12 3.5s6.5 7 6.5 11.5a6.5 6.5 0 1 1-13 0C5.5 10.5 12 3.5 12 3.5z"/><path d="M9.5 14.5a2.8 2.8 0 0 0 2 2.6"/></svg>'
+  };
+%>
 <main>
-  <!-- ========== BLOCK 2: HERO CAROUSEL ========== -->
+
+  <!-- ========== 品牌封面（首屏：叠放拼贴，黑白垫底 + 彩色主图） ========== -->
+  <section class="cover" id="cover">
+    <div class="cover-top">
+      <p class="cv-kicker reveal"><%= t('home.cover_kicker') %></p>
+      <h1 class="cv-title reveal"><%= t('home.cover_title') %><em><%= t('home.cover_em') %></em></h1>
+      <div class="cv-rule" aria-hidden="true"></div>
+
+      <div class="cv-stage reveal">
+        <figure class="cv-ph cv-bw cv-p1"><img src="/assets/brand/factory-facade.jpg" alt="JOEFOX factory building" loading="eager"></figure>
+        <figure class="cv-ph cv-bw cv-p2"><img src="/assets/brand/craftsman-hands.jpg" alt="Watch assembly by hand at the bench" loading="eager"></figure>
+        <figure class="cv-ph cv-main"><img src="/assets/brand/watches-trio.jpg" alt="JOEFOX watches — dual-movement, two-tone and digital sport"></figure>
+        <figure class="cv-ph cv-bw cv-p3"><img src="/assets/brand/factory-aerial.jpg" alt="Factory campus aerial view"></figure>
+        <figure class="cv-ph cv-bw cv-p4"><img src="/assets/brand/factory-assembly.jpg" alt="Watch assembly line"></figure>
+      </div>
+    </div>
+
+    <div class="cover-bottom">
+      <div class="cv-mark reveal">JOE<span>FOX</span></div>
+      <div class="cv-flourish reveal" aria-hidden="true"><i></i></div>
+      <p class="cv-copy reveal"><%= t('home.cover_sub') %></p>
+      <div class="cv-cta reveal">
+        <a href="#best-sellers" class="btn-ink"><%= t('home.cover_cta1') %> <span aria-hidden="true">&rarr;</span></a>
+        <a href="/oem-odm-service" class="btn-line"><%= t('home.cover_cta2') %></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== HERO ========== -->
   <section class="hero" id="top">
     <div class="slides">
-      <% banners.forEach((banner, idx) => { %>
+      <% heroBanners.forEach((banner, idx) => {
+           const parts = String(banner.title || '').split('|');
+           const line1 = parts[0];
+           const line2 = parts[1];
+      %>
       <div class="slide <%= idx === 0 ? 'active' : '' %>" data-index="<%= idx %>">
-        <div class="slide-bg" style="<%= banner.image ? `background-image:url('${banner.image}')` : '' %>">
+        <div class="slide-bg" style="<%= banner.image ? `--bg-d:url('${banner.image}');--bg-m:url('${banner.mobile_image || banner.image}')` : '' %>">
           <% if(!banner.image){ %>
             <div class="upload-prompt">
               <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
@@ -15,71 +67,192 @@
         <div class="slide-overlay"></div>
         <div class="wrap">
           <div class="hero-content">
-            <% if(banner.subtitle){ %><div class="hero-eyebrow"><%= banner.subtitle %></div><% } %>
-            <h1><%= banner.title %></h1>
-            <p><%= banner.description %></p>
+            <% if(banner.subtitle){ %>
+              <div class="hero-kicker"><span class="kc"></span><span><%= banner.subtitle %></span></div>
+            <% } %>
+            <% if (idx === 0) { %>
+              <h1 class="hero-title"><%= line1 %><% if(line2){ %><em><%= line2 %></em><% } %></h1>
+            <% } else { %>
+              <h2 class="hero-title"><%= line1 %><% if(line2){ %><em><%= line2 %></em><% } %></h2>
+            <% } %>
+            <p class="hero-desc"><%= banner.description %></p>
             <div class="hero-actions">
-              <a href="<%= banner.cta_link %>" class="btn btn-light"><%= banner.cta_text %></a>
+              <a href="<%= banner.cta_link %>" class="btn-hero"><%= banner.cta_text %> <span aria-hidden="true">&rarr;</span></a>
+              <a href="/oem-odm-service" class="btn-ghost">Partner with us</a>
             </div>
           </div>
         </div>
       </div>
       <% }) %>
     </div>
-    <div class="hero-dots">
-      <% banners.forEach((_, idx) => { %>
-        <button class="dot <%= idx === 0 ? 'active' : '' %>" data-index="<%= idx %>" aria-label="Slide <%= idx + 1 %>"></button>
-      <% }) %>
+
+    <div class="hero-foot">
+      <div class="wrap hf">
+        <div class="hf-proof">
+          <span>Since <b>1990</b></span>
+          <span><b>In-House</b> Manufacturing</span>
+          <span><b>20+</b> Export Markets</span>
+          <span><b>OEM &amp; ODM</b> Programs</span>
+        </div>
+        <% if (heroBanners.length > 1) { %>
+        <div class="hero-nums">
+          <% heroBanners.forEach((_, idx) => { %>
+            <button class="dot <%= idx === 0 ? 'active' : '' %>" data-index="<%= idx %>" aria-label="Slide <%= idx + 1 %>"><span>0<%= idx + 1 %></span></button>
+          <% }) %>
+          <span class="hero-count">/ 0<%= heroBanners.length %></span>
+        </div>
+        <% } %>
+      </div>
     </div>
   </section>
 
-  <!-- ========== BLOCK 3: 4-COLUMN CORE ADVANTAGES ========== -->
-  <section class="highlights" id="highlights">
+  <!-- ========== THE HOUSE (品牌叙事) ========== -->
+  <section class="house">
     <div class="wrap">
-      <div class="sec-head center reveal">
-        <div class="eyebrow">Why Choose JOEFOX</div>
-        <h2 class="section-title">Built For Global B2B Buyers</h2>
-      </div>
-      <div class="hl-grid">
-        <% highlights.forEach(h => { %>
-        <div class="hl-card reveal">
-          <div class="hl-ic"><%- hlIcon(h.icon) %></div>
-          <div class="hl-body">
-            <h4><%= h.title %></h4>
-            <p><%= h.desc %></p>
+      <div class="house-grid">
+        <div class="house-l reveal">
+          <div class="shead-k"><span class="dash"></span><%= t('home.house_kicker') %></div>
+          <h2 class="serif-xl"><%= t('home.house_title') %></h2>
+          <p class="house-sub"><%= t('home.house_sub') %></p>
+        </div>
+        <div class="house-r reveal">
+          <p><%= t('home.house_p1') %></p>
+          <p><%= t('home.house_p2') %></p>
+          <div class="house-facts">
+            <div class="house-fact"><b>1990</b><span><%= t('home.fact_founded') %></span></div>
+            <div class="house-fact"><b>219</b><span><%= t('home.fact_refs') %></span></div>
+            <div class="house-fact"><b>20+</b><span><%= t('home.fact_countries') %></span></div>
           </div>
+        </div>
+      </div>
+
+      <!-- Milestones：横向年份轨 + 下方内容面板，碰/点都会切换 -->
+      <div class="tl reveal">
+        <div class="tl-h">
+          <span class="dash"></span>
+          <span class="tl-eyebrow"><%= t('home.tl_eyebrow') %></span>
+          <span class="tl-hint"><%= t('home.tl_hint') %></span>
+        </div>
+        <div class="tl-rail" role="tablist" aria-label="Milestones">
+          <span class="tl-fill" aria-hidden="true"></span>
+          <button class="tl-tab is-on" type="button" role="tab" aria-selected="true" aria-controls="tl-b0"><span class="tl-y">1990</span><span class="tl-t"><%= t('home.tl_tab0') %></span></button>
+          <button class="tl-tab" type="button" role="tab" aria-selected="false" aria-controls="tl-b1"><span class="tl-y">2009</span><span class="tl-t"><%= t('home.tl_tab1') %></span></button>
+          <button class="tl-tab" type="button" role="tab" aria-selected="false" aria-controls="tl-b2"><span class="tl-y">2019</span><span class="tl-t"><%= t('home.tl_tab2') %></span></button>
+          <button class="tl-tab" type="button" role="tab" aria-selected="false" aria-controls="tl-b3"><span class="tl-y">2020</span><span class="tl-t"><%= t('home.tl_tab3') %></span></button>
+          <button class="tl-tab" type="button" role="tab" aria-selected="false" aria-controls="tl-b4"><span class="tl-y">2025</span><span class="tl-t"><%= t('home.tl_tab4') %></span></button>
+        </div>
+        <div class="tl-panel">
+          <div class="tl-body is-on" id="tl-b0" role="tabpanel">
+            <p class="tl-lead"><span class="tl-pt"><%= t('home.tl_pt0') %></span><%= t('home.tl_lead0') %></p>
+            <p class="tl-note"><%= t('home.tl_note0') %></p>
+          </div>
+          <div class="tl-body" id="tl-b1" role="tabpanel">
+            <p class="tl-lead"><span class="tl-pt"><%= t('home.tl_pt1') %></span><%= t('home.tl_lead1') %></p>
+            <p class="tl-note"><%= t('home.tl_note1') %></p>
+          </div>
+          <div class="tl-body" id="tl-b2" role="tabpanel">
+            <p class="tl-lead"><span class="tl-pt"><%= t('home.tl_pt2') %></span><%= t('home.tl_lead2') %></p>
+            <p class="tl-note"><%= t('home.tl_note2') %></p>
+          </div>
+          <div class="tl-body" id="tl-b3" role="tabpanel">
+            <p class="tl-lead"><span class="tl-pt"><%= t('home.tl_pt3') %></span><%= t('home.tl_lead3') %></p>
+            <p class="tl-note"><%= t('home.tl_note3') %></p>
+          </div>
+          <div class="tl-body" id="tl-b4" role="tabpanel">
+            <p class="tl-lead"><span class="tl-pt"><%= t('home.tl_pt4') %></span><%= t('home.tl_lead4') %></p>
+            <p class="tl-note"><%= t('home.tl_note4') %></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== WHY JOEFOX（品质理念） ========== -->
+  <section class="why" id="highlights">
+    <div class="wrap">
+      <div class="why-top">
+        <div class="shead reveal">
+          <div class="shead-k"><span class="dash"></span><%= t('home.why_kicker') %></div>
+          <h2 class="shead-t"><%= t('home.why_title') %></h2>
+          <p class="shead-p"><%= t('home.why_p') %></p>
+        </div>
+        <div class="why-media reveal">
+          <figure class="wm-main">
+            <img src="<%= brandImg.qualityMain %>" alt="A watchmaker inspecting a JOEFOX watch under the bench lamp" loading="lazy">
+            <figcaption><%= t('home.why_caption') %></figcaption>
+          </figure>
+          <figure class="wm-mini">
+            <img src="<%= brandImg.qualityMini %>" alt="A JOEFOX steel watch worn on the wrist" loading="lazy">
+          </figure>
+        </div>
+      </div>
+      <div class="why-grid">
+        <% highlights.forEach((h, i) => { %>
+        <div class="why-item reveal" style="transition-delay:<%= i * 0.08 %>s">
+          <span class="wi-ic"><%- ICONS[h.icon] || '' %></span>
+          <h4><%= h.title %></h4>
+          <p><%= h.desc %></p>
         </div>
         <% }) %>
       </div>
     </div>
   </section>
 
-  <!-- ========== BLOCK 3B: BEST SELLERS ========== -->
-  <section class="home-products best-sellers" id="best-sellers">
+  <!-- ========== TRADE TERMS ========== -->
+  <section class="terms">
     <div class="wrap">
-      <div class="sec-head center reveal">
-        <div class="eyebrow">Best Sellers</div>
-        <h2 class="section-title">Hot Selling Models</h2>
-        <p class="section-sub">Our most ordered dual-movement watches — proven designs, stable supply and factory-direct pricing. All models support OEM/ODM customization.</p>
+      <div class="terms-grid">
+        <div class="term reveal">
+          <span class="tk">Sampling</span>
+          <span class="tv"><%= trade.sample_lead %></span>
+          <span class="tn">Pre-production sample before bulk</span>
+        </div>
+        <div class="term reveal">
+          <span class="tk">Lead time</span>
+          <span class="tv">Stock in <%= trade.ready_days %> days</span>
+          <span class="tn"><%= trade.bulk_lead %> for made-to-order styles</span>
+        </div>
+        <div class="term reveal">
+          <span class="tk">Packing</span>
+          <span class="tv">100 / 200 pcs per carton</span>
+          <span class="tn">100 pcs with gift box &middot; 200 pcs bulk</span>
+        </div>
+        <div class="term reveal">
+          <span class="tk">Payment &amp; certification</span>
+          <span class="tv"><%= trade.payment %></span>
+          <span class="tn"><%= trade.certs %></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== BEST SELLERS ========== -->
+  <section class="sec bs" id="best-sellers">
+    <div class="wrap">
+      <div class="shead center reveal">
+        <div class="shead-k"><span class="dash"></span><%= t('home.bs_kicker') %><span class="dash"></span></div>
+        <h2 class="shead-t"><%= t('home.bs_title') %></h2>
+        <p class="shead-p"><%= t('home.bs_p') %></p>
       </div>
       <div class="product-grid bs-grid">
         <% bestSellers.forEach(p => { %>
         <div class="product-card reveal">
           <a href="/product/<%= p.id %>" class="product-image">
-            <span class="bs-badge">BEST SELLER</span>
+            <span class="bs-badge">Best seller</span>
             <img src="<%= p.image %>" alt="<%= p.model %> <%= p.name %>" loading="lazy" onerror="this.src='/assets/placeholders/product.svg'">
             <%- include('_card_colors', { p }) %>
           </a>
           <div class="product-body">
-            <h3><%= p.model %> — <%= p.name %></h3>
+            <h3><%= p.model %> <span><%= p.name %></span></h3>
             <div class="product-meta">
               <span><%= p.title %></span>
-              <span><%= (p.color_options && p.color_options.length) || p.colors %> colors</span>
-              <% if (p.tiers && p.tiers.length) { %>
-                <span>from <%= fmtPrice(p.tiers[p.tiers.length-1].price) %>/pc</span>
-              <% } %>
+              <span><%= (p.color_options && p.color_options.length) || p.colors %> colours</span>
+              <%- include('_ship_chip', { p }) %>
             </div>
-            <a href="/product/<%= p.id %>" class="btn btn-outline">View Details & Pricing</a>
+            <% if (p.tiers && p.tiers.length) { %>
+              <div class="p-price">from <b><%= fmtPrice(cardUnit(p)) %></b><i>/pc</i></div>
+            <% } %>
+            <a href="/product/<%= p.id %>" class="btn-line">View details &amp; pricing</a>
           </div>
         </div>
         <% }) %>
@@ -87,74 +260,45 @@
     </div>
   </section>
 
-  <!-- ========== BLOCK 4: OUR FACTORY PREVIEW ========== -->
-  <section class="home-factory" id="factory">
+  <!-- ========== FACTORY ========== -->
+  <section class="sec mill" id="factory">
     <div class="wrap">
-      <div class="sec-head reveal">
-        <div class="eyebrow">About Us</div>
-        <h2 class="section-title"><%= factory.title %></h2>
-        <p class="section-sub"><%= factory.subtitle %></p>
-      </div>
-      <div class="factory-grid">
-        <div class="factory-media reveal">
-          <% if(factory.image){ %>
-            <img src="<%= factory.image %>" alt="JOEFOX Factory">
-          <% } else { %>
-            <div class="media-placeholder">
-              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
-              <span>Factory image upload slot<br>Recommended 1200×800px</span>
-            </div>
-          <% } %>
+      <div class="mill-grid">
+        <div class="mill-media reveal">
+          <figure class="mm-main">
+            <img src="<%= brandImg.factoryMain %>" alt="JOEFOX watch assembly floor" loading="lazy">
+            <figcaption>Assembly floor &middot; Guangzhou</figcaption>
+          </figure>
+          <figure class="mm-mini">
+            <img src="<%= brandImg.factoryMini %>" alt="Quartz movements on timing machines" loading="lazy">
+            <figcaption>Timing &amp; testing</figcaption>
+          </figure>
         </div>
-        <div class="factory-text reveal">
-          <p><%= factory.content %></p>
-          <div class="factory-stats">
+        <div class="mill-text reveal">
+          <div class="shead-k"><span class="dash"></span><%= t('home.factory_kicker') %></div>
+          <h2 class="shead-t"><%= t('home.factory_title') %></h2>
+          <p class="mill-p"><%= t('home.mill_p') %></p>
+          <div class="mill-stats">
             <% factory.stats.forEach(s => { %>
-              <div class="fstat"><strong><%= s.value %></strong><span><%= s.label %></span></div>
+              <div class="mstat"><b><%= s.value %></b><span><%= s.label %></span></div>
             <% }) %>
           </div>
-          <a href="/our-factory" class="btn" style="margin-top:28px;">Learn More About Our Factory</a>
+          <div class="mill-cta">
+            <a href="/our-factory" class="btn-ink"><%= t('home.mill_cta1') %> <span aria-hidden="true">&rarr;</span></a>
+            <a href="/contact" class="btn-line"><%= t('home.mill_cta2') %></a>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ========== BLOCK 5: OEM & ODM SERVICE PREVIEW ========== -->
-  <section class="home-oem" id="oem">
+  <!-- ========== DUAL-MOVEMENT ========== -->
+  <section class="sec" id="products">
     <div class="wrap">
-      <div class="sec-head center reveal">
-        <div class="eyebrow">Partnership</div>
-        <h2 class="section-title"><%= oem.title %></h2>
-        <p class="section-sub"><%= oem.subtitle %></p>
-      </div>
-      <div class="oem-highlights reveal">
-        <div class="oh-item">
-          <span>OEM Minimum MOQ</span>
-          <strong><%= oem.moq %></strong>
-        </div>
-        <div class="oh-item">
-          <span>Fast Sample Production</span>
-          <strong>Within <%= oem.sample_lead %></strong>
-        </div>
-        <div class="oh-item">
-          <span>Mass Production Lead Time</span>
-          <strong><%= oem.mass_lead %></strong>
-        </div>
-      </div>
-      <p class="home-oem-line reveal"><%= oem.content %></p>
-      <div class="reveal" style="text-align:center;">
-        <a href="/oem-odm-service" class="btn">Explore OEM &amp; ODM Service</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ========== BLOCK 6: FEATURED PRODUCTS PREVIEW ========== -->
-  <section class="home-products" id="products">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <div class="eyebrow">Product Range</div>
-        <h2 class="section-title">Dual-Movement Sport Watches</h2>
-        <p class="section-sub">Analog + digital dual display sport watches, factory-direct wholesale. All models support OEM/ODM customization and private-label packaging.</p>
+      <div class="shead reveal">
+        <div class="shead-k"><span class="dash"></span><%= t('home.range_kicker1') %></div>
+        <h2 class="shead-t"><%= t('home.range_title1') %></h2>
+        <p class="shead-p"><%= t('home.range_p1') %></p>
       </div>
       <div class="product-grid">
         <% featured.forEach(p => { %>
@@ -164,33 +308,34 @@
             <%- include('_card_colors', { p }) %>
           </a>
           <div class="product-body">
-            <h3><%= p.model %> — <%= p.name %></h3>
+            <h3><%= p.model %> <span><%= p.name %></span></h3>
             <div class="product-meta">
               <span><%= p.title %></span>
               <span>MOQ <%= p.moq_mono || 100 %> pcs</span>
-              <% if (p.tiers && p.tiers.length) { %>
-                <span>from <%= fmtPrice(p.tiers[p.tiers.length-1].price) %>/pc</span>
-              <% } %>
+              <%- include('_ship_chip', { p }) %>
             </div>
-            <a href="/product/<%= p.id %>" class="btn btn-outline">View Details & Pricing</a>
+            <% if (p.tiers && p.tiers.length) { %>
+              <div class="p-price">from <b><%= fmtPrice(cardUnit(p)) %></b><i>/pc</i></div>
+            <% } %>
+            <a href="/product/<%= p.id %>" class="btn-line"><%= t('home.range_view') %></a>
           </div>
         </div>
         <% }) %>
       </div>
-      <div class="reveal" style="text-align:center;margin-top:44px;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
-        <a href="/products?series=dual-movement" class="btn" >Browse All Dual-Movement Watches</a>
-        <a href="/download-catalog" class="btn btn-outline" style="border-color:var(--ink);">Download Catalog (PDF)</a>
+      <div class="sec-actions reveal">
+        <a href="/products?series=dual-movement" class="btn-ink"><%= t('home.range_browse1') %> <span aria-hidden="true">&rarr;</span></a>
+        <a href="/download-catalog" class="btn-line"><%= t('home.range_download') %></a>
       </div>
     </div>
   </section>
 
-  <!-- ========== BLOCK 6B: QUARTZ WATCHES PREVIEW ========== -->
-  <section class="home-products" id="quartz" style="background:var(--gray-100);">
+  <!-- ========== QUARTZ ========== -->
+  <section class="sec quartz" id="quartz">
     <div class="wrap">
-      <div class="sec-head reveal">
-        <div class="eyebrow">Quartz Collection</div>
-        <h2 class="section-title">Classic Quartz Watches</h2>
-        <p class="section-sub">Timeless business &amp; dress quartz watches for men and ladies — silver tone FOB pricing, gold tone and solid steel strap options. 145+ models ready for OEM branding.</p>
+      <div class="shead reveal">
+        <div class="shead-k"><span class="dash"></span><%= t('home.range_kicker2') %></div>
+        <h2 class="shead-t"><%= t('home.range_title2') %></h2>
+        <p class="shead-p"><%= t('home.range_p2') %></p>
       </div>
       <div class="product-grid">
         <% featuredQuartz.forEach(p => { %>
@@ -200,159 +345,552 @@
             <%- include('_card_colors', { p }) %>
           </a>
           <div class="product-body">
-            <h3><%= p.model %> — <%= p.name %></h3>
+            <h3><%= p.model %> <span><%= p.name %></span></h3>
             <div class="product-meta">
               <span><%= p.title %></span>
               <span>MOQ <%= p.moq_mono || 100 %> pcs</span>
-              <% if (p.tiers && p.tiers.length) { %>
-                <span>from <%= fmtPrice(p.tiers[p.tiers.length-1].price) %>/pc</span>
-              <% } %>
+              <%- include('_ship_chip', { p }) %>
             </div>
-            <a href="/product/<%= p.id %>" class="btn btn-outline">View Details & Pricing</a>
+            <% if (p.tiers && p.tiers.length) { %>
+              <div class="p-price">from <b><%= fmtPrice(cardUnit(p)) %></b><i>/pc</i></div>
+            <% } %>
+            <a href="/product/<%= p.id %>" class="btn-line"><%= t('home.range_view') %></a>
           </div>
         </div>
         <% }) %>
       </div>
-      <div class="reveal" style="text-align:center;margin-top:44px;">
-        <a href="/products?series=quartz" class="btn" >Browse All Quartz Watches</a>
+      <div class="sec-actions reveal">
+        <a href="/products?series=quartz" class="btn-ink"><%= t('home.range_browse2') %> <span aria-hidden="true">&rarr;</span></a>
       </div>
     </div>
   </section>
 
-  <!-- ========== DOWNLOAD CATALOG CTA ========== -->
-  <section class="catalog-cta">
+  <!-- ========== OEM / ODM ========== -->
+  <section class="sec craft" id="oem">
     <div class="wrap">
-      <div class="cc-inner reveal">
-        <div class="cc-text">
-          <div class="eyebrow">Product Catalog</div>
-          <h2 class="section-title">Download Our Full Watch Catalog</h2>
-          <p class="section-sub">Get the complete JOEFOX wholesale &amp; OEM product catalog with specs, MOQ and pricing guidance. Perfect for importers, distributors and brand owners.</p>
+      <div class="craft-grid">
+        <div class="craft-media reveal">
+          <img src="<%= brandImg.oemDesk %>" alt="Watch case sketches, case blanks and calipers on the development desk" loading="lazy">
+          <span class="craft-cap"><%= t('home.oem_cap') %></span>
         </div>
-        <a href="/download-catalog" class="btn btn-light">Download Catalog (PDF)</a>
+        <div class="craft-text reveal">
+          <div class="shead-k"><span class="dash"></span><%= t('home.oem_kicker') %></div>
+          <h2 class="shead-t"><%= t('home.oem_title') %></h2>
+          <p class="craft-p"><%= t('home.oem_p') %></p>
+          <ul class="craft-list">
+            <li><%= t('home.oem_li1') %></li>
+            <li><%= t('home.oem_li2') %></li>
+            <li><%= t('home.oem_li3') %></li>
+            <li><%= t('home.oem_li4') %></li>
+          </ul>
+          <p class="craft-note"><%= t('home.oem_note') %></p>
+        </div>
+      </div>
+      <div class="steps reveal">
+        <div class="step">
+          <span class="st-n">01</span>
+          <span class="st-t"><%= t('home.step_t1') %></span>
+          <span class="st-d"><%= t('home.step_d1') %></span>
+        </div>
+        <div class="step">
+          <span class="st-n">02</span>
+          <span class="st-t"><%= t('home.step_t2') %></span>
+          <span class="st-d"><%= t('home.step_d2') %></span>
+        </div>
+        <div class="step">
+          <span class="st-n">03</span>
+          <span class="st-t"><%= t('home.step_t3') %></span>
+          <span class="st-d"><%= t('home.step_d3') %></span>
+        </div>
+        <div class="step">
+          <span class="st-n">04</span>
+          <span class="st-t"><%= t('home.step_t4') %></span>
+          <span class="st-d"><%= t('home.step_d4') %></span>
+        </div>
+      </div>
+      <div class="craft-cta reveal">
+        <a href="/oem-odm-service" class="btn-hero"><%= t('home.oem_cta1') %> <span aria-hidden="true">&rarr;</span></a>
+        <a href="/contact" class="btn-ghost"><%= t('home.oem_cta2') %></a>
       </div>
     </div>
   </section>
+
+  <!-- ========== CATALOG ========== -->
+  <section class="sec cat">
+    <div class="wrap">
+      <div class="cat-inner reveal">
+        <div class="cat-text">
+          <div class="shead-k"><span class="dash"></span><%= t('home.catalog_kicker') %></div>
+          <h2 class="shead-t"><%= t('home.catalog_title') %></h2>
+          <p class="shead-p"><%= t('home.catalog_p') %></p>
+          <div class="cat-actions">
+            <a href="/download-catalog" class="btn-ink"><%= t('home.cat_cta1') %> <span aria-hidden="true">&rarr;</span></a>
+            <a href="/sample-request" class="btn-line"><%= t('home.cat_cta2') %></a>
+          </div>
+          <span class="cat-note"><%= t('home.cat_note') %></span>
+        </div>
+        <figure class="cat-fig">
+          <img src="<%= brandImg.catalog %>" alt="JOEFOX product catalogues and a steel watch on linen" loading="lazy">
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CLOSING ========== -->
+  <section class="close-band">
+    <div class="wrap">
+      <span class="cb-brand">JOEFOX</span>
+      <p class="cb-line">Time, <em>well made.</em></p>
+      <p class="cb-sub"><%= t('home.close_sub') %></p>
+      <div class="cb-links">
+        <a href="/our-factory"><%= t('home.close_story') %> <span aria-hidden="true">&rarr;</span></a>
+        <a href="/contact"><%= t('home.close_contact') %> <span aria-hidden="true">&rarr;</span></a>
+      </div>
+    </div>
+  </section>
+
 </main>
 
 <style>
-  /* Hero */
-  .hero{position:relative;height:88vh;min-height:560px;max-height:900px;overflow:hidden;background:var(--ink);}
+  /* ============ 品牌封面（首屏：叠放拼贴） ============ */
+  .cover{position:relative;background:#0b0b0d;overflow:hidden;color:#fff;}
+  /* 黑区里隐隐透出厂区航拍底图 */
+  .cover::before{content:'';position:absolute;inset:0;
+    background:url('/assets/brand/factory-aerial.jpg') center 30%/cover no-repeat;
+    opacity:.14;filter:grayscale(1) contrast(1.05);}
+  .cover-top{position:relative;padding:120px 24px 0;text-align:center;}
+  .cv-kicker{color:var(--gold-soft);font-size:.66rem;font-weight:600;letter-spacing:.42em;text-transform:uppercase;margin-bottom:26px;}
+  .cv-title{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;
+    font-size:clamp(30px,4.2vw,52px);line-height:1.12;letter-spacing:.18em;color:#efe9dc;text-transform:uppercase;}
+  .cv-title em{font-style:italic;font-weight:400;color:var(--gold-soft);letter-spacing:.04em;}
+  .cv-rule{width:54px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:30px auto 0;}
+
+  /* 叠放拼贴：黑白配角四角错落，彩色主图压在最上 */
+  .cv-stage{position:relative;max-width:1150px;height:640px;margin:64px auto -180px;z-index:1;}
+  .cv-ph{position:absolute;overflow:hidden;margin:0;box-shadow:0 30px 60px rgba(0,0,0,.5);}
+  .cv-ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.6,.2,1);}
+  .cv-ph:hover img{transform:scale(1.05);}
+  .cv-ph::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(245,242,234,.18);pointer-events:none;}
+  .cv-bw img{filter:grayscale(1) contrast(1.06);}
+  .cv-p1{left:0;top:64px;width:27%;height:400px;transform:rotate(-1.8deg);z-index:1;}
+  .cv-p2{left:14.5%;top:268px;width:24%;height:300px;transform:rotate(1.4deg);z-index:2;}
+  .cv-p3{right:0;top:22px;width:27%;height:390px;transform:rotate(1.8deg);z-index:1;}
+  .cv-p4{right:14.5%;top:250px;width:24%;height:310px;transform:rotate(-1.3deg);z-index:2;}
+  .cv-main{left:50%;top:44px;width:46%;height:548px;transform:translateX(-50%) rotate(-1deg);z-index:3;
+    box-shadow:0 46px 90px rgba(0,0,0,.62);outline:1px solid rgba(245,242,234,.22);outline-offset:-1px;}
+
+  /* 拼贴下半截沉进米白区 */
+  .cover-bottom{position:relative;background:var(--ivory);padding:250px 24px 96px;text-align:center;color:#14161a;}
+  .cv-mark{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(44px,6vw,76px);letter-spacing:.3em;color:#14161a;margin-left:.3em;}
+  .cv-mark span{color:var(--gold-dark);}
+  .cv-flourish{display:flex;align-items:center;justify-content:center;gap:14px;margin:30px 0 28px;}
+  .cv-flourish::before,.cv-flourish::after{content:'';width:90px;height:1px;background:rgba(16,16,20,.14);}
+  .cv-flourish i{width:7px;height:7px;background:var(--gold);transform:rotate(45deg);display:block;}
+  .cv-copy{max-width:620px;margin:0 auto;font-size:13.5px;line-height:2.15;font-weight:300;color:rgba(16,16,20,.78);}
+  .cv-cta{display:flex;align-items:center;justify-content:center;gap:26px;margin-top:36px;flex-wrap:wrap;}
+
+  @media (max-width:768px){
+    .cover-top{padding:70px 16px 0;}
+    .cv-kicker{font-size:.56rem;letter-spacing:.24em;}
+    .cv-title{font-size:clamp(19px,5.4vw,26px);letter-spacing:.13em;}
+    .cv-stage{height:500px;max-width:440px;margin:46px auto -140px;}
+    .cv-p1,.cv-p3{display:none;}
+    .cv-main{left:0;right:0;top:0;width:100%;height:380px;transform:none;}
+    .cv-p2{left:5%;top:348px;width:43%;height:152px;transform:rotate(-1.8deg);}
+    .cv-p4{right:5%;top:356px;width:43%;height:144px;transform:rotate(1.6deg);}
+    .cover-bottom{padding:200px 22px 72px;}
+    .cv-copy{font-size:13px;line-height:2;}
+    .cv-cta{gap:16px;margin-top:28px;}
+  }
+
+  /* ============ Hero ============ */
+  .hero{position:relative;height:86vh;min-height:600px;max-height:900px;overflow:hidden;background:#0d0f12;}
+  .hero .wrap{width:100%;}
   .slides{position:absolute;inset:0;}
-  .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s var(--ease),visibility .9s;display:flex;align-items:center;}
+  .slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity 1s var(--ease),visibility 1s;display:flex;align-items:center;}
   .slide.active{opacity:1;visibility:visible;}
-  .slide-bg{position:absolute;inset:0;background-size:cover;background-position:center;background-color:#1a1a1a;}
-  .slide-overlay{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.65),rgba(0,0,0,.2) 70%,transparent);}
+  .slide-bg{position:absolute;inset:0;background-image:var(--bg-d);background-size:cover;background-position:center top;background-repeat:no-repeat;background-color:#1a1a1a;}
+  .slide-overlay{position:absolute;inset:0;
+    background:linear-gradient(90deg,rgba(6,8,11,.96) 0%,rgba(6,8,11,.92) 30%,rgba(6,8,11,.76) 52%,rgba(6,8,11,.28) 74%,rgba(6,8,11,0) 92%),
+               linear-gradient(180deg,rgba(6,8,11,.55) 0%,rgba(6,8,11,0) 26%,rgba(6,8,11,0) 62%,rgba(6,8,11,.72) 100%);}
   .upload-prompt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:rgba(255,255,255,.35);gap:16px;text-align:center;}
-  .hero-content{position:relative;z-index:2;color:#fff;max-width:640px;text-shadow:0 2px 28px rgba(0,0,0,.45);}
-  .hero-eyebrow{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.7);margin-bottom:14px;font-weight:600;}
-  .hero-content h1{font-size:clamp(1.55rem,3vw,2.4rem);font-weight:600;line-height:1.3;letter-spacing:-.01em;margin-bottom:14px;}
-  .hero-content p{font-size:.95rem;color:rgba(255,255,255,.78);max-width:470px;font-weight:300;line-height:1.65;}
-  .hero-actions{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap;}
-  .hero-dots{position:absolute;bottom:36px;left:0;right:0;z-index:3;display:flex;justify-content:center;gap:12px;}
-  .dot{width:40px;height:3px;background:rgba(255,255,255,.3);border:none;cursor:pointer;transition:.3s;}
-  .dot.active{background:#fff;}
-  .btn-outline-light{background:transparent;color:#fff;border-color:rgba(255,255,255,.5);}
-  .btn-outline-light:hover{background:#fff;color:var(--ink);border-color:#fff;}
+  .hero-content{position:relative;z-index:2;color:#fff;max-width:640px;transform:translateY(-16px);}
+  /* 文字背后一团柔和的暗雾：表盘穿到字上也不影响阅读，又没有硬边 */
+  .hero-content::before{content:'';position:absolute;z-index:-1;inset:-70px -180px -70px -240px;
+    background:radial-gradient(ellipse at 34% 50%, rgba(5,7,10,.88) 0%, rgba(5,7,10,.62) 48%, rgba(5,7,10,0) 78%);
+    filter:blur(26px);}
+  .hero-kicker{display:inline-flex;align-items:center;gap:13px;font-size:.63rem;font-weight:600;letter-spacing:.26em;text-transform:uppercase;color:var(--gold-soft);}
+  .hero-kicker .kc{width:38px;height:1px;background:var(--gold-soft);opacity:.72;flex:none;}
+  .hero-title{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:500;
+    font-size:clamp(2.15rem,4.1vw,3.55rem);line-height:1.08;letter-spacing:.002em;color:#fff;
+    margin:20px 0 20px;text-shadow:0 2px 40px rgba(0,0,0,.35);}
+  .hero-title em{display:block;font-style:italic;color:var(--gold-soft);font-weight:400;}
+  .hero-desc{max-width:465px;font-size:.94rem;line-height:1.75;color:rgba(255,255,255,.78);font-weight:300;}
+  .hero-actions{display:flex;align-items:center;gap:16px;margin-top:30px;flex-wrap:wrap;}
 
-  /* Section spacing */
-  section{padding:90px 0;}
-  .sec-head{margin-bottom:48px;}
-  .sec-head.center{text-align:center;}
-  .sec-head.center .section-sub{margin-left:auto;margin-right:auto;}
+  .btn-hero{display:inline-flex;align-items:center;gap:12px;background:var(--ivory);color:#14161a;border:1px solid var(--ivory);
+    border-radius:2px;padding:15px 26px;font-size:.66rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+    transition:.25s var(--ease);}
+  .btn-hero span{font-size:.9rem;letter-spacing:0;transition:transform .25s var(--ease);}
+  .btn-hero:hover{background:#fff;border-color:#fff;transform:translateY(-1px);}
+  .btn-hero:hover span{transform:translateX(4px);}
+  .btn-ghost{display:inline-flex;align-items:center;gap:10px;color:#fff;border:1px solid rgba(255,255,255,.42);border-radius:2px;
+    padding:15px 22px;font-size:.66rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;transition:.25s var(--ease);}
+  .btn-ghost:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.6);}
 
-  /* Highlights (single row, 3 columns) */
-  .highlights{background:var(--white);}
-  .hl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;}
-  .hl-card{background:var(--gray-100);border:1px solid var(--gray-300);border-radius:var(--radius);padding:32px 34px;transition:.3s var(--ease);display:flex;align-items:flex-start;gap:20px;}
-  .hl-card:hover{border-color:var(--ink);transform:translateY(-4px);box-shadow:0 20px 40px -25px rgba(0,0,0,.15);}
-  .hl-ic{width:48px;height:48px;flex:0 0 48px;border-radius:12px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;}
-  .hl-ic svg{width:24px;height:24px;}
-  .hl-body{min-width:0;}
-  .hl-card h4{font-size:1.05rem;font-weight:700;margin-bottom:8px;white-space:nowrap;}
-  .hl-card p{color:var(--gray-700);font-size:.88rem;line-height:1.55;}
+  .hero-foot{position:absolute;left:0;right:0;bottom:30px;z-index:3;}
+  .hf{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;border-top:1px solid rgba(255,255,255,.14);padding-top:16px;}
+  .hf-proof{display:flex;gap:0;flex-wrap:wrap;font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.52);}
+  .hf-proof span{padding-right:26px;}
+  .hf-proof span + span{border-left:1px solid rgba(255,255,255,.16);padding-left:26px;}
+  .hf-proof b{color:rgba(255,255,255,.86);font-weight:600;}
+  .hero-nums{display:flex;align-items:center;gap:16px;}
+  .hero-nums .dot{background:none;border:0;padding:0 0 3px;cursor:pointer;font:inherit;
+    font-family:'Cormorant Garamond',Georgia,serif;font-size:.9rem;letter-spacing:.08em;color:rgba(255,255,255,.32);
+    position:relative;transition:color .3s;}
+  .hero-nums .dot.active{color:#fff;}
+  .hero-nums .dot.active::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:1px;background:var(--gold-soft);}
+  .hero-count{font-size:.62rem;letter-spacing:.14em;color:rgba(255,255,255,.28);}
 
-  /* Factory preview */
-  .home-factory{background:var(--gray-100);}
-  .factory-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:center;}
-  .factory-media{border-radius:var(--radius);overflow:hidden;background:var(--white);border:1px solid var(--gray-300);min-height:420px;}
-  .factory-media img{width:100%;height:100%;object-fit:cover;}
-  .media-placeholder{height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--gray-500);gap:14px;text-align:center;}
-  .factory-text p{color:var(--gray-700);font-size:1.05rem;}
-  .factory-stats{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px;}
-  .fstat{background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);padding:18px;}
-  .fstat strong{display:block;font-size:1.5rem;font-weight:700;color:var(--ink);}
-  .fstat span{font-size:.78rem;color:var(--gray-500);text-transform:uppercase;letter-spacing:.06em;}
+  /* ============ 共用标题 ============ */
+  .sec{padding:104px 0;}
+  .shead{max-width:760px;margin-bottom:56px;}
+  .shead.center{text-align:center;margin-left:auto;margin-right:auto;}
+  .shead-k{display:inline-flex;align-items:center;justify-content:center;gap:11px;font-size:.6rem;font-weight:700;
+    letter-spacing:.26em;text-transform:uppercase;color:var(--gold);margin-bottom:20px;}
+  .shead-k .dash{width:30px;height:1px;background:var(--gold);opacity:.55;flex:none;}
+  .shead-t{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(1.95rem,3.5vw,2.85rem);
+    line-height:1.12;letter-spacing:.004em;color:#14161a;}
+  .shead-t em{font-style:italic;color:var(--gold);font-weight:400;}
+  .shead-p{margin-top:18px;font-size:.98rem;line-height:1.78;color:#5c5c5c;max-width:620px;}
+  .shead.center .shead-p{margin-left:auto;margin-right:auto;}
 
-  /* OEM preview */
-  .home-oem{background:var(--white);}
-  .oem-highlights{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:28px;}
-  .oh-item{background:var(--gray-100);border:1px solid var(--gray-300);border-radius:var(--radius);padding:26px;text-align:center;}
-  .oh-item span{display:block;font-size:.8rem;color:var(--gray-500);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;}
-  .oh-item strong{font-size:1.5rem;font-weight:700;color:var(--ink);}
-  .home-oem-line{max-width:720px;margin:0 auto 32px;text-align:center;color:var(--gray-700);font-size:1.05rem;}
+  .btn-ink{display:inline-flex;align-items:center;gap:12px;background:#14161a;color:#fff;border:1px solid #14161a;
+    border-radius:2px;padding:15px 26px;font-size:.66rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;transition:.25s var(--ease);}
+  .btn-ink span{font-size:.9rem;letter-spacing:0;transition:transform .25s var(--ease);}
+  .btn-ink:hover{background:#2a2e35;border-color:#2a2e35;}
+  .btn-ink:hover span{transform:translateX(4px);}
+  .btn-line{display:inline-flex;align-items:center;gap:8px;font-size:.63rem;font-weight:700;letter-spacing:.16em;
+    text-transform:uppercase;color:#14161a;border-bottom:1px solid rgba(20,22,26,.25);padding-bottom:4px;transition:.25s;}
+  .btn-line:hover{color:var(--gold);border-color:var(--gold);}
 
-  /* Products preview */
-  .home-products{background:var(--gray-100);}
-  .product-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
-  .best-sellers{background:var(--white);}
-  .bs-grid{grid-template-columns:repeat(3,1fr);gap:28px;}
-  .bs-badge{position:absolute;top:14px;left:14px;z-index:2;background:var(--ink);color:#fff;font-size:.66rem;font-weight:700;letter-spacing:.14em;padding:6px 12px;border-radius:20px;}
+  /* ============ 品牌叙事 ============ */
+  .house{background:var(--ivory);padding:96px 0 88px;border-top:1px solid rgba(15,17,20,.06);border-bottom:1px solid rgba(15,17,20,.08);}
+  .house-grid{display:grid;grid-template-columns:1fr 1.06fr;gap:74px;align-items:start;}
+  .serif-xl{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;font-size:clamp(2.1rem,3.9vw,3.2rem);
+    line-height:1.1;letter-spacing:.004em;color:#14161a;}
+  .serif-xl em{font-style:italic;color:var(--gold);font-weight:400;}
+  .house-sub{margin-top:26px;padding-top:22px;border-top:1px solid rgba(15,17,20,.14);
+    font-size:.85rem;line-height:1.75;color:#7d7872;max-width:340px;}
+  .house-r p{color:#4c4c4c;font-size:.97rem;line-height:1.85;margin-bottom:16px;}
+  .house-r p:last-of-type{margin-bottom:0;}
+  .house-facts{display:grid;grid-template-columns:repeat(3,1fr);margin-top:38px;border-top:1px solid rgba(15,17,20,.14);padding-top:24px;}
+  .house-fact b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.9rem;font-weight:500;line-height:1;color:#14161a;}
+  .house-fact span{display:block;margin-top:9px;font-size:.56rem;letter-spacing:.16em;text-transform:uppercase;color:#8a8681;line-height:1.6;}
+  .house-fact + .house-fact{border-left:1px solid rgba(15,17,20,.1);padding-left:22px;}
 
-  /* Catalog CTA */
-  .catalog-cta{background:var(--ink);color:#fff;}
-  .cc-inner{display:flex;align-items:center;justify-content:space-between;gap:40px;flex-wrap:wrap;}
-  .cc-text{max-width:640px;}
-  .cc-text .eyebrow{color:rgba(255,255,255,.6);}
-  .cc-text .section-title{color:#fff;}
-  .cc-text .section-sub{color:rgba(255,255,255,.7);}
-  .product-card{background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);overflow:hidden;transition:.35s var(--ease);display:flex;flex-direction:column;}
-  .product-card:hover{transform:translateY(-6px);box-shadow:0 24px 50px -25px rgba(0,0,0,.18);border-color:transparent;}
-  .product-image{display:block;aspect-ratio:1/1;background:var(--gray-100);position:relative;overflow:hidden;}
-  .product-image img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease);}
-  .product-card:hover .product-image img{transform:scale(1.06);}
+  /* Milestones：年份轨 + 面板 */
+  .tl{margin-top:66px;border-top:1px solid rgba(15,17,20,.14);padding-top:24px;}
+  .tl-h{display:flex;align-items:center;gap:12px;margin-bottom:22px;}
+  .tl-eyebrow{font-size:.57rem;letter-spacing:.22em;text-transform:uppercase;color:#8a8681;font-weight:600;}
+  .tl-hint{margin-left:auto;font-size:.55rem;letter-spacing:.16em;text-transform:uppercase;color:#a8a29a;}
+  .tl-rail{position:relative;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid rgba(15,17,20,.16);}
+  .tl-fill{position:absolute;left:0;top:-1px;height:1px;width:0;background:var(--gold);transition:width .6s var(--ease);}
+  .tl-tab{position:relative;display:block;background:none;border:0;border-left:1px solid rgba(15,17,20,.08);
+    padding:26px 18px 22px 18px;text-align:left;cursor:pointer;font:inherit;color:inherit;transition:background .4s var(--ease);}
+  .tl-tab:first-child{border-left:0;padding-left:0;}
+  .tl-tab::before{content:"";position:absolute;left:0;top:-4px;width:7px;height:7px;border-radius:50%;
+    background:var(--ivory);border:1px solid rgba(179,145,90,.5);transition:.35s var(--ease);}
+  .tl-tab .tl-y{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.5rem;line-height:1;
+    letter-spacing:.02em;color:#a9a29a;transition:color .35s var(--ease),transform .35s var(--ease);}
+  .tl-tab .tl-t{display:block;margin-top:10px;font-size:.6rem;letter-spacing:.15em;text-transform:uppercase;
+    font-weight:600;color:#a09a91;transition:color .35s var(--ease);}
+  .tl-tab:hover .tl-y{color:#7d766d;}
+  .tl-tab:hover .tl-t{color:#5d5d5d;}
+  .tl-tab.is-on{background:linear-gradient(180deg,rgba(179,145,90,.07) 0%,rgba(179,145,90,.02) 62%,rgba(179,145,90,0) 100%);}
+  .tl-tab.is-on .tl-y{color:var(--gold);transform:translateY(-2px);}
+  .tl-tab.is-on .tl-t{color:#14161a;}
+  .tl-tab:hover::before,.tl-tab.is-on::before{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 4px rgba(179,145,90,.13);}
+  .tl-tab:focus-visible{outline:1px solid rgba(179,145,90,.7);outline-offset:4px;}
+  .tl-panel{display:grid;margin-top:26px;}
+  .tl-body{grid-area:1/1;display:grid;grid-template-columns:.92fr 1.08fr;gap:54px;align-items:start;
+    opacity:0;visibility:hidden;transform:translateY(7px);
+    transition:opacity .45s var(--ease),transform .45s var(--ease),visibility .45s;}
+  .tl-body.is-on{opacity:1;visibility:visible;transform:none;}
+  .tl-lead{font-size:1rem;line-height:1.72;color:#333;max-width:430px;}
+  .tl-pt{display:none;}
+  .tl-note{font-size:.9rem;line-height:1.8;color:#807970;border-left:1px solid rgba(179,145,90,.42);padding-left:20px;max-width:470px;}
+
+  /* ============ 品质理念 ============ */
+  .why{background:#fff;padding:104px 0;}
+  .why-top{display:grid;grid-template-columns:1.02fr .98fr;gap:62px;align-items:start;margin-bottom:76px;}
+  .why-top .shead{max-width:none;margin-bottom:0;padding-top:6px;}
+  /* 双图拼贴：主图 + 右下角叠小图 */
+  .why-media{position:relative;padding-bottom:30px;}
+  .wm-main{position:relative;margin:0;}
+  .wm-main img{position:relative;z-index:1;width:100%;display:block;aspect-ratio:4/3;object-fit:cover;}
+  .wm-main::before{content:"";position:absolute;inset:16px -16px -16px 16px;border:1px solid rgba(179,145,90,.42);pointer-events:none;}
+  .wm-main figcaption{position:absolute;z-index:2;left:0;bottom:0;background:#111;color:rgba(255,255,255,.78);
+    font-size:.53rem;letter-spacing:.2em;text-transform:uppercase;padding:9px 13px;}
+  .wm-mini{position:absolute;z-index:3;right:3%;bottom:-26px;width:44%;margin:0;border:6px solid #fff;
+    box-shadow:0 24px 48px -20px rgba(0,0,0,.35);}
+  .wm-mini img{width:100%;display:block;aspect-ratio:1/1;object-fit:cover;}
+  .why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:52px;}
+  .why-item{position:relative;border-top:1px solid rgba(15,17,20,.16);padding-top:26px;transition:.35s var(--ease);}
+  /* hover 反应：金线从左长出来 + 图标转金 + 整体上移 */
+  .why-item::before{content:"";position:absolute;left:0;top:-1px;height:1px;width:0;background:var(--gold);transition:width .5s var(--ease);}
+  .why-item:hover::before{width:100%;}
+  .why-item:hover{transform:translateY(-3px);}
+  .wi-ic{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border:1px solid rgba(15,17,20,.14);
+    border-radius:50%;color:var(--gold);margin-bottom:18px;transition:.35s var(--ease);}
+  .wi-ic svg{width:21px;height:21px;}
+  .why-item:hover .wi-ic{background:var(--gold);border-color:var(--gold);color:#fff;}
+  .why-item h4{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.42rem;font-weight:600;line-height:1.25;color:#14161a;margin-bottom:12px;}
+  .why-item p{font-size:.88rem;line-height:1.75;color:#5f5f5f;}
+
+  /* ============ 条款 ============ */
+  .terms{background:#111;color:#fff;padding:0;}
+  .terms-grid{display:grid;grid-template-columns:repeat(4,1fr);}
+  .term{padding:52px 30px 52px 34px;border-left:1px solid rgba(255,255,255,.1);}
+  .term:first-child{border-left:0;padding-left:0;}
+  .term .tk{display:block;font-size:.56rem;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-soft);margin-bottom:16px;}
+  .term .tv{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.38rem;line-height:1.3;color:#fff;margin-bottom:10px;}
+  .term .tn{display:block;font-size:.75rem;line-height:1.65;color:rgba(255,255,255,.46);}
+
+  /* ============ 产品卡 ============ */
+  .product-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;}
+  .bs-grid{grid-template-columns:repeat(3,1fr);gap:30px;}
+  .product-card{background:#fff;border:1px solid rgba(15,17,20,.09);border-radius:0;overflow:hidden;
+    display:flex;flex-direction:column;transition:.35s var(--ease);}
+  .product-card:hover{border-color:rgba(179,145,90,.55);box-shadow:0 30px 60px -42px rgba(0,0,0,.45);transform:translateY(-3px);}
+  .product-image{display:block;aspect-ratio:1/1;background:#f4f2ed;position:relative;overflow:hidden;}
+  .product-image img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease);}
+  .product-card:hover .product-image img{transform:scale(1.04);}
   .img-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--gray-500);gap:10px;text-align:center;font-size:.85rem;}
-  .product-body{padding:22px;display:flex;flex-direction:column;flex:1;}
-  .product-body h3{font-size:1.05rem;font-weight:700;margin-bottom:10px;}
-  .product-meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
-  .product-meta span{font-size:.72rem;color:var(--gray-500);background:var(--gray-100);padding:4px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.04em;}
-  .product-body p{color:var(--gray-700);font-size:.88rem;margin-bottom:18px;flex:1;}
-  .product-body .btn{width:100%;}
+  .product-body{padding:24px 22px 26px;display:flex;flex-direction:column;flex:1;}
+  .product-body h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.12rem;font-weight:600;line-height:1.3;color:#14161a;margin-bottom:12px;}
+  .product-body h3 span{color:#6d6a66;font-weight:400;}
+  .product-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:18px;}
+  .product-meta span{font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:#75716c;
+    border:1px solid rgba(15,17,20,.1);padding:4px 8px;border-radius:0;background:none;white-space:nowrap;}
+  .product-meta span:first-child{flex:1 0 100%;border:0;padding:0;color:#8d8983;font-size:.58rem;letter-spacing:.14em;white-space:normal;line-height:1.5;}
+  /* 现货标签改成"绿点 + 文字"，不加边框，免得和价格牌抢视线 */
+  .product-meta .chip-ship{border:0;padding:0 0 0 11px;background:none;color:#0a6b3c;font-weight:700;position:relative;}
+  .product-meta .chip-ship::before{content:"";position:absolute;left:0;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#0a8f4d;}
+  .p-price{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.16rem;color:#14161a;margin-bottom:16px;letter-spacing:.01em;}
+  .p-price b{font-weight:600;}
+  .p-price i{font-style:normal;font-size:.6rem;font-family:Inter,system-ui,sans-serif;letter-spacing:.1em;color:#8d8983;margin-left:5px;text-transform:uppercase;position:relative;top:-1px;}
+  .product-body .btn-line{margin-top:auto;align-self:flex-start;}
+  .bs-badge{position:absolute;top:0;left:0;z-index:2;background:rgba(255,255,255,.94);color:var(--gold);
+    font-size:.52rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;padding:8px 12px;border-radius:0;}
+  .sec-actions{display:flex;align-items:center;gap:26px;margin-top:52px;flex-wrap:wrap;}
 
-  @media(max-width:1024px){
+  /* ============ 工厂 ============ */
+  .mill{background:#fff;padding:96px 0;}
+  .mill-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:70px;align-items:center;}
+  /* 小图压在主图右下角，向下探出一截：不挡工人脸部 */
+  .mill-media{position:relative;padding-bottom:66px;}
+  .mm-main{position:relative;margin:0;}
+  .mm-main img{position:relative;z-index:1;width:100%;display:block;aspect-ratio:4/3;object-fit:cover;object-position:35% 50%;}
+  .mm-main::before{content:"";position:absolute;inset:18px -18px -18px 18px;border:1px solid rgba(179,145,90,.42);pointer-events:none;}
+  .mm-main figcaption{position:absolute;z-index:2;left:0;bottom:0;background:#111;color:rgba(255,255,255,.78);
+    font-size:.53rem;letter-spacing:.2em;text-transform:uppercase;padding:9px 13px;}
+  .mm-mini{position:absolute;z-index:3;bottom:-52px;right:-28px;width:37%;margin:0;border:9px solid #fff;
+    box-shadow:0 34px 64px -24px rgba(0,0,0,.55),0 6px 18px rgba(0,0,0,.12);}
+  .mm-mini img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover;}
+  .mm-mini figcaption{position:absolute;left:0;bottom:0;background:rgba(17,17,17,.92);color:rgba(255,255,255,.78);
+    font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;padding:7px 11px;}
+  .mill-text .shead-t{margin-bottom:18px;}
+  .mill-p{font-size:.95rem;line-height:1.85;color:#525252;}
+  .mill-stats{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(15,17,20,.1);margin:32px 0 30px;}
+  .mstat{background:#fff;padding:24px 22px;transition:.35s var(--ease);}
+  .mstat:hover{background:var(--ivory);}
+  .mstat b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.85rem;font-weight:500;line-height:1;color:#14161a;}
+  .mstat span{display:block;margin-top:9px;font-size:.55rem;letter-spacing:.16em;text-transform:uppercase;color:#8a8681;line-height:1.6;}
+  .mill-cta{display:flex;align-items:center;gap:26px;flex-wrap:wrap;}
+
+  /* ============ OEM ============ */
+  .craft{background:#111;color:#fff;padding:104px 0;}
+  .craft .shead-t{color:#fff;}
+  .craft .shead-t em{color:var(--gold-soft);}
+  .craft-grid{display:grid;grid-template-columns:.94fr 1.06fr;gap:64px;align-items:center;margin-bottom:64px;}
+  .craft-media{position:relative;}
+  .craft-media img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover;position:relative;z-index:1;}
+  .craft-media::before{content:"";position:absolute;inset:16px -16px -16px 16px;border:1px solid rgba(212,175,110,.4);pointer-events:none;}
+  .craft-cap{position:absolute;z-index:2;left:0;bottom:0;background:rgba(17,17,17,.94);color:rgba(255,255,255,.78);
+    font-size:.53rem;letter-spacing:.2em;text-transform:uppercase;padding:9px 13px;}
+  .craft-text .shead-k{margin-bottom:18px;}
+  .craft-text .shead-t{margin-bottom:16px;}
+  .craft-p{font-size:.94rem;line-height:1.8;color:rgba(255,255,255,.6);max-width:560px;}
+  .craft-list{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:13px 30px;max-width:600px;}
+  .craft-list li{position:relative;padding-left:26px;font-size:.86rem;line-height:1.6;color:rgba(255,255,255,.78);}
+  .craft-list li::before{content:"";position:absolute;left:0;top:7px;width:12px;height:6px;
+    border-left:1.5px solid var(--gold-soft);border-bottom:1.5px solid var(--gold-soft);transform:rotate(-45deg);}
+  .craft-note{margin-top:22px;font-size:.8rem;line-height:1.7;color:rgba(255,255,255,.4);border-left:1px solid rgba(212,175,110,.35);padding-left:16px;max-width:520px;}
+  /* 四步流程条 */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.14);}
+  .step{position:relative;padding:30px 24px 30px 0;border-left:1px solid rgba(255,255,255,.09);transition:.35s var(--ease);}
+  .step:first-child{border-left:0;}
+  .step:not(:first-child){padding-left:26px;}
+  .step::before{content:"";position:absolute;left:0;top:-1px;height:1px;width:0;background:var(--gold-soft);transition:width .5s var(--ease);}
+  .step:hover::before{width:calc(100% - 24px);}
+  .step:hover .st-n{color:var(--gold-soft);}
+  .st-n{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.35rem;line-height:1;color:rgba(255,255,255,.35);margin-bottom:14px;transition:color .35s var(--ease);}
+  .st-t{display:block;font-size:.66rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#fff;margin-bottom:9px;}
+  .st-d{display:block;font-size:.78rem;line-height:1.65;color:rgba(255,255,255,.42);}
+  .craft-cta{display:flex;align-items:center;gap:22px;margin-top:48px;flex-wrap:wrap;}
+  .craft .btn-ghost{padding:15px 24px;}
+
+  /* ============ 石英 ============ */
+  .quartz{background:var(--ivory);}
+
+  /* ============ 目录 ============ */
+  .cat{background:#fff;padding:96px 0 104px;}
+  .cat-inner{display:grid;grid-template-columns:1.05fr .95fr;gap:64px;align-items:center;
+    border:1px solid rgba(15,17,20,.12);padding:56px 60px;position:relative;}
+  .cat-inner::before{content:"";position:absolute;left:-1px;top:-1px;width:44px;height:1px;background:var(--gold);}
+  .cat-inner::after{content:"";position:absolute;left:-1px;top:-1px;width:1px;height:44px;background:var(--gold);}
+  .cat-text .shead-t{font-size:clamp(1.8rem,3vw,2.4rem);}
+  .cat-text .shead-p{margin-top:14px;}
+  .cat-actions{display:flex;align-items:center;gap:26px;margin-top:30px;flex-wrap:wrap;}
+  .cat-note{display:block;margin-top:20px;font-size:.56rem;letter-spacing:.18em;text-transform:uppercase;color:#8f8b85;}
+  .cat-fig{margin:0;position:relative;}
+  .cat-fig img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover;}
+  .cat-fig::before{content:"";position:absolute;inset:14px -14px -14px 14px;border:1px solid rgba(179,145,90,.4);pointer-events:none;}
+
+  /* ============ Closing band ============ */
+  .close-band{background:#0d0f12;color:#fff;padding:96px 0 84px;text-align:center;}
+  .cb-brand{display:block;font-size:.62rem;font-weight:700;letter-spacing:.5em;text-transform:uppercase;color:var(--gold-soft);margin-bottom:26px;}
+  .cb-line{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(2.1rem,4vw,3.3rem);
+    line-height:1.2;color:#fff;letter-spacing:.01em;font-weight:500;}
+  .cb-line em{font-style:italic;color:var(--gold-soft);font-weight:400;}
+  .cb-sub{margin-top:22px;font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:rgba(255,255,255,.4);}
+  .cb-links{display:flex;justify-content:center;gap:38px;margin-top:36px;flex-wrap:wrap;}
+  .cb-links a{font-size:.68rem;letter-spacing:.19em;text-transform:uppercase;color:rgba(255,255,255,.7);
+    display:inline-flex;align-items:center;gap:9px;transition:color .3s var(--ease);}
+  .cb-links a:hover{color:#fff;}
+  .cb-links span{transition:transform .3s var(--ease);}
+  .cb-links a:hover span{transform:translateX(4px);}
+
+  /* ============ 响应式 ============ */
+  @media(max-width:1080px){
+    .sec{padding:84px 0;}
+    .house-grid{grid-template-columns:1fr;gap:40px;}
+    .tl{margin-top:44px;}
+    .tl-tab{padding:22px 12px 18px 12px;}
+    .tl-body{grid-template-columns:1fr;gap:16px;}
+    .tl-lead{max-width:none;font-size:.96rem;}
+    .tl-note{max-width:none;padding-left:16px;}
+    .why-top{grid-template-columns:1fr;gap:40px;margin-bottom:44px;}
+    .why-grid{grid-template-columns:1fr;gap:0;}
+    .why-item{padding:28px 0;}
+    .why-item + .why-item{border-top:1px solid rgba(15,17,20,.1);}
+    .terms-grid{grid-template-columns:1fr 1fr;}
+    .term{padding:38px 24px 38px 28px;}
+    .term:nth-child(odd){border-left:0;padding-left:0;}
+    .term:nth-child(3),.term:nth-child(4){border-top:1px solid rgba(255,255,255,.1);}
     .product-grid{grid-template-columns:repeat(2,1fr);}
     .bs-grid{grid-template-columns:repeat(2,1fr);}
-    .hl-grid{grid-template-columns:1fr;}
-    .hl-card h4{white-space:normal;}
-    .oem-highlights{grid-template-columns:1fr;}
+    .mill-grid{grid-template-columns:1fr;gap:52px;}
+    .craft-grid{grid-template-columns:1fr;gap:40px;}
+    .craft-list{grid-template-columns:1fr;}
+    .steps{grid-template-columns:1fr 1fr;}
+    .step{padding:26px 20px 26px 0;}
+    .step:nth-child(odd){border-left:0;padding-left:0;}
+    .step:nth-child(3),.step:nth-child(4){border-top:1px solid rgba(255,255,255,.1);}
+    .cat-inner{grid-template-columns:1fr;gap:40px;padding:42px 40px;}
   }
   @media(max-width:768px){
-    .hero{height:70vh;min-height:480px;}
-    .slide-overlay{background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.4));}
-    section{padding:64px 0;}
-    .factory-grid{grid-template-columns:1fr;gap:36px;}
-    .factory-media,.media-placeholder{min-height:280px;}
-    .product-grid{grid-template-columns:1fr 1fr;gap:16px;}
-    .product-body{padding:16px;}
-    .factory-stats{grid-template-columns:1fr 1fr;}
-    .hero-actions{flex-direction:column;gap:10px;}
-    .hero-actions .btn{width:100%;justify-content:center;}
+    /* 手机首屏：横图在上、文字在下，图片按原比例，不裁掉表盘 */
+    .hero{height:auto;min-height:0;max-height:none;background:#0c0e11;}
+    .slides{position:static;inset:auto;}
+    .slide{display:none;position:relative;opacity:1;visibility:visible;}
+    .slide.active{display:block;}
+    .slide-bg{position:relative;inset:auto;height:auto;aspect-ratio:2/1;background-image:var(--bg-m);background-position:center;background-size:cover;}
+    .slide-overlay{display:none;}
+    .hero .wrap{padding-top:28px;padding-bottom:4px;}
+    .hero-content{max-width:100%;transform:none;}
+    .hero-kicker{font-size:.55rem;letter-spacing:.2em;}
+    .hero-kicker .kc{width:24px;}
+    .hero-title{font-size:1.85rem;line-height:1.14;margin:16px 0 14px;}
+    .hero-desc{font-size:.84rem;line-height:1.62;color:rgba(255,255,255,.62);}
+    .hero-actions{margin-top:22px;gap:12px;}
+    .btn-hero{padding:13px 20px;font-size:.6rem;letter-spacing:.14em;}
+    .btn-ghost{padding:13px 16px;font-size:.6rem;letter-spacing:.12em;}
+    .hero-foot{position:static;padding:20px 0 24px;background:#0c0e11;}
+    .hf{border-top:1px solid rgba(255,255,255,.12);padding-top:14px;align-items:center;}
+    .hf-proof{gap:0;font-size:.5rem;letter-spacing:.14em;}
+    .hf-proof span{padding-right:14px;}
+    .hf-proof span + span{padding-left:14px;}
+    .sec{padding:64px 0;}
+    .why{padding:56px 0;}
+    .shead{margin-bottom:36px;}
+    .shead-t{font-size:1.85rem;}
+    .shead-p{font-size:.9rem;line-height:1.7;}
+    .why-top{margin-bottom:36px;}
+    .why-media{padding-bottom:0;margin-bottom:34px;}
+    .wm-mini{position:static;width:64%;margin:-42px 0 0 auto;}
+    .house{padding:64px 0;}
+    .house-sub{font-size:.8rem;line-height:1.7;max-width:none;padding-top:18px;margin-top:20px;}
+    .house-facts{grid-template-columns:1fr 1fr 1fr;margin-top:28px;padding-top:20px;}
+    .house-fact b{font-size:1.5rem;}
+    .house-fact span{font-size:.5rem;letter-spacing:.1em;}
+    .house-fact + .house-fact{padding-left:12px;}
+    .terms-grid{grid-template-columns:1fr;}
+    .term{padding:28px 0;border-left:0;}
+    .term + .term{border-top:1px solid rgba(255,255,255,.1);}
+    .term .tv{font-size:1.2rem;}
+    .product-grid{grid-template-columns:1fr 1fr;gap:14px;}
+    .bs-grid{grid-template-columns:1fr 1fr;}
+    .product-body{padding:16px 14px 18px;}
+    .product-body h3{font-size:.98rem;}
+    .product-meta{gap:4px;margin-bottom:14px;}
+    .product-meta span{font-size:.53rem;padding:3px 6px;letter-spacing:.04em;}
+    .product-meta span:first-child{font-size:.52rem;letter-spacing:.1em;}
+    .p-price{font-size:1.02rem;margin-bottom:14px;}
+    .mill{padding:64px 0;}
+    .mill-media{padding-bottom:104px;}
+    .mm-main img{aspect-ratio:4/3;object-position:20% 50%;}
+    .mm-main::before{inset:10px -8px -10px 10px;}
+    .mm-mini{width:47%;right:-8px;bottom:-58px;border-width:6px;}
+    .mill-stats{margin:24px 0;}
+    .mstat{padding:18px 16px;}
+    .mstat b{font-size:1.5rem;}
+    .mill-cta{gap:18px;}
+    .craft{padding:70px 0;}
+    .steps{grid-template-columns:1fr;}
+    .step{border-left:0;padding:22px 0;}
+    .step + .step{border-top:1px solid rgba(255,255,255,.1);}
+    .craft-cta{margin-top:34px;gap:16px;}
+    .sec-actions{gap:16px;margin-top:34px;}
+    .cat{padding:64px 0 72px;}
+    .cat-inner{padding:32px 26px;gap:32px;}
+    .cat-actions{gap:18px;margin-top:26px;}
+    .cat-note{font-size:.5rem;}
+    .tl{margin-top:40px;padding-top:20px;}
+    .tl-hint{display:none;}
+    .tl-tab{padding:18px 8px 14px 8px;}
+    .tl-tab .tl-t{display:none;}
+    .tl-tab .tl-y{font-size:1.22rem;}
+    .tl-pt{display:block;font-size:.55rem;letter-spacing:.18em;text-transform:uppercase;color:#a8a29a;margin-bottom:10px;}
+    .tl-panel{margin-top:20px;}
+    .tl-lead{font-size:.92rem;line-height:1.68;}
+    .tl-note{font-size:.85rem;line-height:1.72;}
   }
   @media(max-width:560px){
-    .hl-grid{grid-template-columns:1fr;}
-    .product-grid{grid-template-columns:1fr;}
+    .product-grid{grid-template-columns:1fr 1fr;}
+    .tl-tab{padding:16px 6px 12px 6px;}
+    .tl-tab .tl-y{font-size:1.05rem;}
+    .tl-tab .tl-t{display:none;}
+    .close-band{padding:70px 0 60px;}
+    .cb-links{gap:22px;margin-top:28px;}
+    .cb-brand{letter-spacing:.4em;}
+    .hero-title{font-size:1.6rem;}
+    .house-facts{grid-template-columns:1fr;}
+    .house-fact + .house-fact{border-left:0;padding-left:0;border-top:1px solid rgba(15,17,20,.08);padding-top:14px;margin-top:14px;}
+    .shead-t{font-size:1.6rem;}
   }
 </style>
-
-<% function hlIcon(name){
-  const m = {
-    shipping: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h1"/><path d="M14 9h4l4 4v4a1 1 0 0 1-1 1h-1"/><circle cx="7.5" cy="18.5" r="1.6"/><circle cx="17.5" cy="18.5" r="1.6"/></svg>',
-    water: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5S5.5 9.5 5.5 14a6.5 6.5 0 0 0 13 0C18.5 9.5 12 2.5 12 2.5z"/></svg>',
-    movement: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
-    return: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h11a4 4 0 0 1 0 8H9"/><path d="M6 5L3 8l3 3"/></svg>',
-    oem: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5l9-5 9 5v9l-9 5-9-5z"/><path d="M3 7.5l9 5 9-5"/><path d="M12 12.5v9"/></svg>'
-  };
-  return m[name] || m.shipping;
-} %>
 
 <script>
   // Hero carousel
@@ -360,6 +898,7 @@
   const dots = document.querySelectorAll('.hero .dot');
   let current = 0, timer;
   function show(i){
+    if(!slides.length) return;
     slides[current].classList.remove('active');
     dots[current].classList.remove('active');
     current = (i + slides.length) % slides.length;
@@ -367,9 +906,32 @@
     dots[current].classList.add('active');
   }
   function next(){ show(current + 1); }
-  function start(){ timer = setInterval(next, 6000); }
+  function start(){ timer = setInterval(next, 6500); }
   function stop(){ clearInterval(timer); }
   dots.forEach((d, i) => d.addEventListener('click', () => { show(i); stop(); start(); }));
   const hero = document.querySelector('.hero');
   if(hero){ hero.addEventListener('mouseenter', stop); hero.addEventListener('mouseleave', start); start(); }
+
+  // Milestones：鼠标掠过或点年份，金色进度线走过去、下方文字换一篇
+  (function(){
+    const tl = document.querySelector('.tl');
+    if(!tl) return;
+    const tabs = Array.from(tl.querySelectorAll('.tl-tab'));
+    const bodies = Array.from(tl.querySelectorAll('.tl-body'));
+    const fill = tl.querySelector('.tl-fill');
+    function go(i){
+      tabs.forEach((t, k) => {
+        t.classList.toggle('is-on', k === i);
+        t.setAttribute('aria-selected', k === i ? 'true' : 'false');
+      });
+      bodies.forEach((b, k) => b.classList.toggle('is-on', k === i));
+      if(fill) fill.style.width = (i / tabs.length * 100) + '%';
+    }
+    tabs.forEach((t, i) => {
+      t.addEventListener('mouseenter', () => go(i));
+      t.addEventListener('focus', () => go(i));
+      t.addEventListener('click', () => go(i));
+    });
+    go(0);
+  })();
 </script>

@@ -20,7 +20,7 @@
       <% if (q.company) { %><span style="color:#666;"> · <%= q.company %></span><% } %>
       <span class="hint" style="margin-left:10px;"><%= q.created_at.slice(0,16).replace('T',' ') %></span>
       <div style="margin-top:6px;font-size:.85rem;color:#555;">
-        <span class="tag"><%= q.type === 'sample' ? '🎁 SAMPLE' : '📩 INQUIRY' %></span>
+        <span class="tag"><%= q.type === 'sample' ? '🎁 SAMPLE' : (q.type === 'order' ? '🧾 ORDER LIST' : (q.type === 'chat' ? '💬 LIVE CHAT' : '📩 INQUIRY')) %></span>
         <span class="tag" style="background:<%= q.status==='new' ? '#fdecea;color:#b71c1c;' : '#eef;color:#335;' %>"><%= q.status.toUpperCase() %></span>
         <% if (q.email_sent) { %><span class="tag" style="background:#e8f5e9;color:#1b5e20;">MAIL SENT</span><% } %>
       </div>
@@ -29,15 +29,46 @@
       <button type="submit" class="btn btn-sm btn-danger">Delete</button>
     </form>
   </div>
+  <% if (q.ref) { %>
+    <p style="margin-top:10px;font-size:.85rem;">
+      Quotation: <a href="/quotation/<%= q.ref %>" target="_blank"><strong><%= q.ref %></strong></a>
+      <a href="/quotation/<%= q.ref %>" target="_blank" class="btn btn-sm" style="margin-left:8px;">Open / Print</a>
+      <a href="/admin/quotation/<%= q.ref %>" target="_blank" class="btn btn-sm btn-secondary" style="margin-left:6px;">Edit prices &amp; print</a>
+      <a href="/quotation/<%= q.ref %>/excel" target="_blank" class="btn btn-sm btn-secondary" style="margin-left:6px;">Excel (editable)</a>
+    </p>
+  <% } %>
 
   <table style="margin-top:16px;">
-    <tr><th style="width:120px;">Email</th><td><a href="mailto:<%= q.email %>"><%= q.email %></a></td></tr>
+    <tr><th style="width:120px;">Email</th><td><%= q.email ? '<a href="mailto:' + q.email + '">' + q.email + '</a>' : '—' %></td></tr>
     <tr><th>Phone / WA</th><td><%= q.phone || '—' %> <%= q.phone ? '<a href="https://wa.me/' + q.phone.replace(/\D/g,'') + '" target="_blank" style="color:#1b5e20;margin-left:8px;">(WhatsApp)</a>' : '' %></td></tr>
     <tr><th>Country</th><td><%= q.country || '—' %></td></tr>
     <tr><th>Product</th><td><%= q.product_model ? q.product_model + ' — ' + (q.product_name || '') : 'General' %> <%= q.product_id ? '<a href="/product/' + q.product_id + '" target="_blank">(view)</a>' : '' %></td></tr>
     <tr><th>Quantity</th><td><%= q.quantity || '—' %></td></tr>
     <tr><th>Message</th><td style="white-space:pre-wrap;"><%= q.message %></td></tr>
   </table>
+
+  <% if (q.items && q.items.length) { %>
+    <h2 style="margin-top:18px;">Order list — <%= q.items.length %> models · <%= q.total_qty %> pcs</h2>
+    <table>
+      <tr><th>Model</th><th>Colour</th><th>Packaging</th><th style="text-align:right;">Qty</th><th style="text-align:right;">Unit</th><th style="text-align:right;">Amount</th></tr>
+      <% q.items.forEach(it => { %>
+        <tr>
+          <td><a href="/product/<%= it.id %>" target="_blank"><strong><%= it.model %></strong></a> <span style="color:#888;font-size:.85rem;"><%= it.name %></span></td>
+          <td><%= it.color || '—' %></td>
+          <td><%= it.box_label || 'No box' %></td>
+          <td style="text-align:right;"><%= it.qty %></td>
+          <td style="text-align:right;">¥<%= it.unit %></td>
+          <td style="text-align:right;">¥<%= it.amount %></td>
+        </tr>
+      <% }) %>
+      <tr>
+        <td colspan="3"><strong>Total</strong></td>
+        <td style="text-align:right;"><strong><%= q.total_qty %></strong></td>
+        <td></td>
+        <td style="text-align:right;"><strong>¥<%= q.total_cny %></strong></td>
+      </tr>
+    </table>
+  <% } %>
 
   <% if (q.notes && q.notes.length) { %>
     <h2>Notes</h2>

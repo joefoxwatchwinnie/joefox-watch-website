@@ -13,36 +13,45 @@
   const qcImages = gv('qc.images', []);
 %>
 <main class="factory-page">
-  <!-- HERO -->
+  <!-- HERO：全屏沉浸 -->
   <section class="fz-hero">
-    <div class="wrap">
-      <div class="fz-eyebrow"><%= hero.eyebrow || 'JOEFOX Watch Factory' %></div>
-      <h1 class="fz-title"><%= gv('hero.title', factory.title || 'Our Factory') %></h1>
-      <p class="fz-sub"><%= gv('hero.subtitle', factory.subtitle || '') %></p>
-    </div>
-    <div class="fz-hero-img">
+    <div class="fz-hero-bg fz-parallax">
       <img src="<%= gv('hero.image', '/uploads/factory/production-line.jpg') %>" alt="JOEFOX watch production line">
     </div>
-    <div class="fz-stats wrap">
+    <div class="fz-hero-scrim"></div>
+    <div class="wrap fz-hero-inner">
+      <div class="fz-eyebrow reveal"><%= hero.eyebrow || t('factory.hero_eyebrow') %></div>
+      <h1 class="fz-title reveal"><%= gv('hero.title', factory.title || t('factory.hero_title')) %></h1>
+      <p class="fz-sub reveal"><%= gv('hero.subtitle', factory.subtitle || '') %></p>
+      <a href="/contact" class="btn btn-light fz-hero-cta reveal"><%= t('factory.cta_contact_btn') %></a>
+    </div>
+    <div class="fz-stats">
+      <div class="fz-stats-inner">
       <% stats.forEach(s => { %>
-        <div class="fz-stat"><strong><%= s.value %></strong><span><%= s.label %></span></div>
+        <% const sv = String(s.value||''); const svNum = sv.replace(/[^\d.]/g,''); const svSuffix = sv.replace(/[\d.,\s]/g,''); %>
+        <div class="fz-stat reveal">
+          <strong class="fz-count" data-count="<%= svNum %>" data-suffix="<%= svSuffix %>"><%= s.value %></strong>
+          <span><%= s.label %></span>
+        </div>
       <% }) %>
+      </div>
     </div>
   </section>
 
-  <!-- ABOUT -->
+  <!-- ABOUT：错位排版 -->
   <section class="fz-about">
     <div class="wrap fz-about-grid">
       <div class="fz-about-text reveal">
-        <div class="fz-eyebrow dark"><%= gv('about.eyebrow', 'About Us') %></div>
-        <h2><%= gv('about.heading', 'A comprehensive watch manufacturer') %></h2>
+        <div class="fz-eyebrow dark"><%= gv('about.eyebrow', t('factory.about_eyebrow')) %></div>
+        <h2><%= gv('about.heading', t('factory.about_heading')) %></h2>
         <p><%= gv('about.content', factory.content || '') %></p>
         <ul class="fz-pills">
           <% aboutPills.forEach(pill => { %><li><%= pill %></li><% }) %>
         </ul>
       </div>
-      <div class="fz-about-media reveal">
-        <img src="<%= gv('about.image', '/uploads/factory/craft-hands.jpg') %>" alt="Watch assembly craftsmanship">
+      <div class="fz-about-media reveal fz-parallax">
+        <img src="<%= gv('about.image', '/uploads/factory/craft-hands.jpg') %>" loading="lazy" decoding="async" alt="Watch assembly craftsmanship">
+        <span class="fz-media-caption">Since 2009 · Guangzhou, China</span>
       </div>
     </div>
   </section>
@@ -50,8 +59,8 @@
   <!-- MILESTONES -->
   <section class="fz-dark">
     <div class="wrap">
-      <div class="fz-eyebrow"><%= gv('milestones.eyebrow', 'Company Milestones') %></div>
-      <h2 class="fz-h2"><%= gv('milestones.heading', 'Our journey') %></h2>
+      <div class="fz-eyebrow"><%= gv('milestones.eyebrow', t('factory.milestones_eyebrow')) %></div>
+      <h2 class="fz-h2"><%= gv('milestones.heading', t('factory.milestones_heading')) %></h2>
       <div class="fz-timeline">
         <% (gv('milestones.items', []) || []).forEach(ms => { %>
         <div class="fz-ms reveal">
@@ -67,8 +76,8 @@
   <!-- WHY CHOOSE US -->
   <section class="fz-white">
     <div class="wrap">
-      <div class="fz-eyebrow dark"><%= gv('why.eyebrow', 'Why Choose Us') %></div>
-      <h2 class="fz-h2"><%= gv('why.heading', 'Your long-term OEM & ODM partner') %></h2>
+      <div class="fz-eyebrow dark"><%= gv('why.eyebrow', t('factory.why_eyebrow')) %></div>
+      <h2 class="fz-h2"><%= gv('why.heading', t('factory.why_heading')) %></h2>
       <div class="fz-why-grid">
         <% (gv('why.items', []) || []).forEach(w => { %>
         <div class="fz-why reveal">
@@ -81,27 +90,45 @@
     </div>
   </section>
 
-  <!-- MANUFACTURING CAPABILITIES -->
+  <!-- MANUFACTURING CAPABILITIES：杂志拼贴 -->
   <section class="fz-cap">
     <div class="wrap">
-      <div class="fz-eyebrow"><%= gv('capabilities.eyebrow', 'Manufacturing Capabilities') %></div>
-      <h2 class="fz-h2"><%= gv('capabilities.heading', 'Scalable production capacity') %></h2>
-      <div class="fz-cap-grid">
-        <% (gv('capabilities.items', []) || []).forEach(c => { %>
-        <figure class="fz-photo reveal">
-          <img src="<%= c.image %>" alt="<%= c.label %>">
+      <div class="fz-eyebrow dark"><%= gv('capabilities.eyebrow', t('factory.capabilities_eyebrow')) %></div>
+      <h2 class="fz-h2"><%= gv('capabilities.heading', t('factory.capabilities_heading')) %></h2>
+      <div class="fz-cap-collage">
+        <% (gv('capabilities.items', []) || []).forEach((c, i) => { %>
+        <figure class="fz-photo fz-cap-cell fz-cap-<%= i+1 %> reveal">
+          <img src="<%= c.image %>" loading="lazy" decoding="async" alt="<%= c.label %>">
           <figcaption><span><%= c.tag %></span><%= c.label %></figcaption>
         </figure>
         <% }) %>
       </div>
+      <% // 车间巡礼：全宽沉浸横幅，滚到哪亮到哪 %>
+      <% const tourItems = gv('tour.items', []) || []; %>
+      <% if (tourItems.length) { %>
+      <div class="fz-tour reveal">
+        <div class="fz-tour-head">
+          <div class="fz-eyebrow dark"><%= gv('tour.eyebrow', 'Inside the Workshop') %></div>
+          <h3 class="fz-tour-title"><%= gv('tour.heading', '') %></h3>
+        </div>
+        <div class="fz-tour-strip">
+          <% tourItems.forEach(t => { %>
+          <figure class="fz-tour-photo">
+            <img src="<%= t.image %>" loading="lazy" decoding="async" alt="<%= t.label %>">
+            <figcaption><span>0<%= tourItems.indexOf(t)+1 %></span><%= t.label %></figcaption>
+          </figure>
+          <% }) %>
+        </div>
+      </div>
+      <% } %>
     </div>
   </section>
 
   <!-- QUALITY MANAGEMENT -->
   <section class="fz-dark">
     <div class="wrap">
-      <div class="fz-eyebrow"><%= gv('qc.eyebrow', 'Quality Management') %></div>
-      <h2 class="fz-h2"><%= gv('qc.heading', 'Multi-layer inspection process') %></h2>
+      <div class="fz-eyebrow"><%= gv('qc.eyebrow', t('factory.qc_eyebrow')) %></div>
+      <h2 class="fz-h2"><%= gv('qc.heading', t('factory.qc_heading')) %></h2>
       <div class="fz-qc-list">
         <%
           const qcIconSvgs = [
@@ -126,8 +153,8 @@
   <!-- OEM & ODM PROCESS -->
   <section class="fz-white">
     <div class="wrap">
-      <div class="fz-eyebrow dark"><%= gv('process.eyebrow', 'OEM & ODM Process') %></div>
-      <h2 class="fz-h2"><%= gv('process.heading', 'Full-cycle brand customization') %></h2>
+      <div class="fz-eyebrow dark"><%= gv('process.eyebrow', t('factory.process_eyebrow')) %></div>
+      <h2 class="fz-h2"><%= gv('process.heading', t('factory.process_heading')) %></h2>
       <div class="fz-proc-grid">
         <% (gv('process.steps', []) || []).forEach((s, i) => { %>
         <div class="fz-proc reveal">
@@ -138,7 +165,7 @@
         <% }) %>
       </div>
       <div class="fz-custom reveal">
-        <div class="fz-eyebrow dark" style="margin-bottom:16px;"><%= gv('process.custom_label', 'Customizable Support Items') %></div>
+        <div class="fz-eyebrow dark" style="margin-bottom:16px;"><%= gv('process.custom_label', t('factory.process_custom_label')) %></div>
         <ul class="fz-pills">
           <% customItems.forEach(item => { %><li><%= item %></li><% }) %>
         </ul>
@@ -149,12 +176,12 @@
   <!-- TRUSTED BY -->
   <section class="fz-trust">
     <div class="wrap fz-trust-grid">
-      <div class="fz-trust-media reveal">
-        <img src="<%= gv('trust.image', '/uploads/factory/walmart.jpg') %>" alt="Global hypermarket partnership">
+      <div class="fz-trust-media reveal fz-parallax">
+        <img src="<%= gv('trust.image', '/uploads/factory/walmart.jpg') %>" loading="lazy" decoding="async" alt="Global hypermarket partnership">
       </div>
       <div class="fz-trust-text reveal">
-        <div class="fz-eyebrow dark"><%= gv('trust.eyebrow', 'OEM Success Stories') %></div>
-        <h2 class="fz-h2"><%= gv('trust.heading', 'Trusted by global brands') %></h2>
+        <div class="fz-eyebrow dark"><%= gv('trust.eyebrow', t('factory.trust_eyebrow')) %></div>
+        <h2 class="fz-h2"><%= gv('trust.heading', t('factory.trust_heading')) %></h2>
         <% (gv('trust.clients', []) || []).forEach(c => { %>
         <div class="fz-client">
           <h3><%= c.name %></h3>
@@ -162,6 +189,35 @@
         </div>
         <% }) %>
         <p class="fz-trust-note"><%= gv('trust.note', '') %></p>
+        <%# 认证与合规：欧洲买家第一句就会问，直接摆在信任区里 %>
+        <div class="fz-certs">
+          <div class="fz-certs-label"><%= t('factory.certs_label') %></div>
+          <div class="fz-cert-list">
+            <% const certs = gv('trust.certifications', []) || []; %>
+            <% const certIcons = [
+              '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6 42 13v11c0 10.5-7.6 16.9-18 20C13.6 40.9 6 34.5 6 24V13z"/><path d="M16 24l6 6 11-12"/></svg>',
+              '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><text x="24" y="33" text-anchor="middle" font-size="22" font-weight="700" fill="currentColor" stroke="none" font-family="Arial">CE</text></svg>',
+              '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="14" width="28" height="20" rx="2"/><path d="M18 14v-3a6 6 0 0 1 12 0v3"/><path d="M21 24h6M24 21v6"/></svg>'
+            ]; %>
+            <% if (certs.length) { %>
+              <% certs.forEach((c, ci) => { %>
+              <div class="fz-cert-card">
+                <span class="fz-cert-ic"><%- certIcons[ci % certIcons.length] %></span>
+                <div class="fz-cert-body">
+                  <strong><%= c.name %></strong>
+                  <% if (c.detail) { %><span><%= c.detail %></span><% } %>
+                </div>
+                <% if (c.score) { %><em class="fz-cert-score"><%= c.score %></em><% } %>
+              </div>
+              <% }) %>
+            <% } else { %>
+              <% String(trade.certs || '').split(/,\s*/).filter(Boolean).forEach(c => { %>
+              <span class="fz-cert"><%= c %></span>
+              <% }) %>
+            <% } %>
+          </div>
+          <p class="fz-certs-note"><%= t('factory.certs_note') %></p>
+        </div>
       </div>
     </div>
   </section>
@@ -171,8 +227,8 @@
     <div class="wrap">
       <div class="fz-dubai-head reveal">
         <div>
-          <div class="fz-eyebrow dark"><%= gv('dubai.eyebrow', 'Global Retail Presence') %></div>
-          <h2 class="fz-h2" style="margin-bottom:0;"><%= gv('dubai.heading', 'Our Dubai Showroom') %></h2>
+          <div class="fz-eyebrow dark"><%= gv('dubai.eyebrow', t('factory.dubai_eyebrow')) %></div>
+          <h2 class="fz-h2" style="margin-bottom:0;"><%= gv('dubai.heading', t('factory.dubai_heading')) %></h2>
         </div>
         <div class="fz-dubai-info">
           <p class="fz-dubai-sub"><%= gv('dubai.text', '') %></p>
@@ -190,20 +246,20 @@
         <% const dubaiImgs = gv('dubai.images', []) || []; const dubaiCaps = gv('dubai.captions', []) || []; %>
         <% if (dubaiImgs[0]) { %>
         <figure class="fz-dubai-photo featured reveal">
-          <img src="<%= dubaiImgs[0] %>" alt="JOEFOX Dubai showroom storefront, Deira">
-          <figcaption><span><%= dubaiCaps[0] || 'Storefront' %></span>Deira, Dubai · U.A.E</figcaption>
+          <img src="<%= dubaiImgs[0] %>" loading="lazy" decoding="async" alt="JOEFOX Dubai showroom storefront, Deira">
+          <figcaption><span><%= dubaiCaps[0] || t('factory.dubai_cap_1') %></span><%= t('factory.dubai_photo1_text') %></figcaption>
         </figure>
         <% } %>
         <% if (dubaiImgs[1]) { %>
         <figure class="fz-dubai-photo reveal">
-          <img src="<%= dubaiImgs[1] %>" alt="Dubai showroom retail shelves">
-          <figcaption><span><%= dubaiCaps[1] || 'Retail Shelves' %></span>Full JOEFOX range in stock</figcaption>
+          <img src="<%= dubaiImgs[1] %>" loading="lazy" decoding="async" alt="Dubai showroom retail shelves">
+          <figcaption><span><%= dubaiCaps[1] || t('factory.dubai_cap_2') %></span><%= t('factory.dubai_photo2_text') %></figcaption>
         </figure>
         <% } %>
         <% if (dubaiImgs[2]) { %>
         <figure class="fz-dubai-photo reveal">
-          <img src="<%= dubaiImgs[2] %>" alt="Dubai showroom aisle">
-          <figcaption><span><%= dubaiCaps[2] || 'Showroom Aisle' %></span>Thousands of models on display</figcaption>
+          <img src="<%= dubaiImgs[2] %>" loading="lazy" decoding="async" alt="Dubai showroom aisle">
+          <figcaption><span><%= dubaiCaps[2] || t('factory.dubai_cap_3') %></span><%= t('factory.dubai_photo3_text') %></figcaption>
         </figure>
         <% } %>
       </div>
@@ -213,43 +269,50 @@
   <!-- CTA -->
   <section class="cta-band">
     <div class="wrap reveal">
-      <h2 class="section-title"><%= gv('cta.title', 'Ready to Cooperate?') %></h2>
-      <p><%= gv('cta.text', 'Contact our sales team for a tailored quotation.') %></p>
+      <h2 class="section-title"><%= gv('cta.title', t('factory.cta_title')) %></h2>
+      <p><%= gv('cta.text', t('factory.cta_text')) %></p>
       <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
-        <a href="/contact" class="btn btn-light">Contact Us</a>
-        <a href="/sample-request" class="btn" style="background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;">Request a Sample</a>
+        <a href="/contact" class="btn btn-light"><%= t('factory.cta_contact_btn') %></a>
+        <a href="/sample-request" class="btn" style="background:transparent;border:1px solid rgba(255,255,255,.4);color:#fff;"><%= t('factory.cta_sample_btn') %></a>
       </div>
     </div>
   </section>
 </main>
 
 <style>
-  /* ===== 黑白高级调性 ===== */
+  /* ===== 黑白高级调性 · 杂志大片式 ===== */
   .factory-page{background:var(--white);}
   .factory-page section{padding:0;}
   .fz-eyebrow{font-size:.75rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:20px;}
   .fz-eyebrow.dark{color:var(--gray-500);}
   .fz-h2{font-size:clamp(1.7rem,3.6vw,2.6rem);font-weight:700;letter-spacing:-.02em;line-height:1.18;margin-bottom:44px;}
-  .fz-photo img,.fz-about-media img,.fz-hero-img img,.fz-qc-media img,.fz-trust-media img{transition:transform .6s var(--ease),box-shadow .6s var(--ease);}
+  .fz-photo img,.fz-about-media img,.fz-hero-bg img,.fz-qc-media img,.fz-trust-media img{transition:transform .6s var(--ease),box-shadow .6s var(--ease),filter .6s var(--ease);}
   .fz-photo:hover img,.fz-about-media:hover img,.fz-qc-media:hover img,.fz-trust-media:hover img{transform:scale(1.03);}
 
-  /* HERO */
-  .fz-hero{background:var(--ink);color:#fff;padding:130px 0 0 !important;}
-  .fz-title{font-size:clamp(2.2rem,5vw,3.8rem);font-weight:700;letter-spacing:-.02em;line-height:1.15;margin-bottom:22px;}
-  .fz-sub{color:rgba(255,255,255,.6);font-size:1.1rem;max-width:620px;line-height:1.65;}
-  .fz-hero-img{margin-top:64px;}
-  .fz-hero-img img{width:100%;height:min(52vh,460px);object-fit:cover;display:block;}
-  .fz-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.14);border-top:none;}
-  .fz-stat{background:var(--ink);padding:26px 18px;text-align:center;}
-  .fz-stat strong{display:block;font-size:1.7rem;font-weight:700;color:#fff;}
-  .fz-stat span{font-size:.72rem;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:.08em;}
+  /* HERO 全屏沉浸（彩色） */
+  .fz-hero{position:relative;background:var(--ink);color:#fff;padding:0 0 0 !important;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;}
+  .fz-hero-bg{position:absolute;inset:0;overflow:hidden;}
+  .fz-hero-bg img{width:100%;height:100%;object-fit:cover;}
+  .fz-hero-scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,10,14,.82) 0%,rgba(8,10,14,.5) 46%,rgba(8,10,14,.12) 100%),linear-gradient(180deg,rgba(8,10,14,.5) 0%,rgba(8,10,14,.25) 40%,rgba(8,10,14,.82) 100%);pointer-events:none;}
+  .fz-hero-inner{position:relative;z-index:2;padding-top:190px;padding-bottom:40px;max-width:920px;}
+  .fz-title{font-size:clamp(2.4rem,5.6vw,4.4rem);font-weight:700;letter-spacing:-.02em;line-height:1.08;margin-bottom:24px;text-shadow:0 2px 30px rgba(0,0,0,.45);}
+  .fz-sub{color:rgba(255,255,255,.88);font-size:1.12rem;max-width:620px;line-height:1.65;text-shadow:0 1px 18px rgba(0,0,0,.5);}
+  .fz-hero-cta{margin-top:34px;}
+  .fz-stats{position:relative;z-index:2;border-top:1px solid rgba(255,255,255,.16);}
+  .fz-stats-inner{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.16);backdrop-filter:blur(4px);max-width:1440px;margin:0 auto;width:100%;}
+  .fz-stat{background:rgba(10,12,16,.5);padding:28px 18px;text-align:center;}
+  .fz-stat strong{display:inline-block;font-size:2rem;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:.01em;}
+  .fz-count-suffix{font-style:normal;font-size:2rem;font-weight:700;color:#e8c87a;}
+  .fz-stat span{display:block;font-size:.72rem;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.08em;margin-top:6px;}
 
-  /* ABOUT */
-  .fz-about{padding:100px 0 !important;background:var(--white);}
-  .fz-about-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;}
+  /* ABOUT 错位排版 */
+  .fz-about{padding:110px 0 !important;background:var(--white);}
+  .fz-about-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:0 72px;align-items:center;}
   .fz-about-text h2{font-size:clamp(1.6rem,3.2vw,2.3rem);font-weight:700;letter-spacing:-.02em;margin-bottom:18px;}
   .fz-about-text p{color:var(--gray-700);font-size:1.05rem;line-height:1.75;}
-  .fz-about-media img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;}
+  .fz-about-media{position:relative;border-radius:8px;}
+  .fz-about-media img{width:100%;height:auto;display:block;border-radius:8px;box-shadow:0 18px 48px rgba(0,0,0,.12);}
+  .fz-media-caption{position:absolute;left:0;bottom:-38px;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gray-500);font-weight:600;}
   .fz-pills{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;padding:0;}
   .fz-pills li{font-size:.8rem;font-weight:600;letter-spacing:.04em;border:1px solid var(--gray-300);padding:8px 16px;color:var(--ink);}
 
@@ -258,7 +321,7 @@
   .fz-dark .fz-h2{color:#fff;}
   .fz-timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.14);}
   .fz-ms{background:var(--ink);padding:30px 24px 36px;}
-  .fz-year{font-size:2rem;font-weight:700;letter-spacing:-.02em;margin-bottom:12px;color:#fff;}
+  .fz-year{font-size:2rem;font-weight:700;letter-spacing:-.02em;margin-bottom:12px;color:#e8c87a;}
   .fz-year::after{content:"";display:block;width:32px;height:2px;background:#fff;margin-top:12px;}
   .fz-ms h4{font-size:.95rem;font-weight:600;margin-bottom:8px;color:#fff;}
   .fz-ms p{font-size:.85rem;line-height:1.6;color:rgba(255,255,255,.6);}
@@ -270,13 +333,24 @@
   .fz-why h4,.fz-proc h4{font-size:1.05rem;font-weight:700;margin-bottom:10px;}
   .fz-why p,.fz-proc p{font-size:.9rem;line-height:1.7;color:var(--gray-700);}
 
-  /* CAPABILITIES */
-  .fz-cap{padding:100px 0 !important;background:var(--gray-100);}
-  .fz-cap-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--gray-300);border:1px solid var(--gray-300);}
-  .fz-photo{margin:0;background:#fff;position:relative;overflow:hidden;}
-  .fz-photo img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;}
-  .fz-photo figcaption{padding:16px 18px;font-size:.85rem;font-weight:600;color:var(--ink);}
-  .fz-photo figcaption span{display:block;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gray-500);margin-bottom:4px;font-weight:600;}
+  /* CAPABILITIES 杂志拼贴（瀑布流，图片自然高度不裁切） */
+  .fz-cap{padding:110px 0 !important;background:var(--gray-100);}
+  .fz-cap-collage{columns:3;column-gap:18px;}
+  .fz-cap-cell{margin:0 0 18px;break-inside:avoid;position:relative;overflow:hidden;border-radius:8px;background:var(--gray-200);box-shadow:0 6px 24px rgba(0,0,0,.06);}
+  .fz-cap-cell img{width:100%;height:auto;display:block;transition:transform .6s var(--ease);}
+  .fz-cap-cell:hover img{transform:scale(1.03);}
+  .fz-cap-cell figcaption{position:absolute;left:0;right:0;bottom:0;padding:48px 20px 16px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.88));color:#fff;font-size:.9rem;font-weight:600;text-shadow:0 1px 8px rgba(0,0,0,.5);}
+  .fz-cap-cell figcaption span{display:block;font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:#e8c87a;margin-bottom:4px;font-weight:700;}
+  /* 车间巡礼 全宽沉浸横幅 */
+  .fz-tour{margin-top:100px;}
+  .fz-tour-head{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;margin-bottom:28px;flex-wrap:wrap;}
+  .fz-tour-title{font-size:clamp(1.5rem,3vw,2.2rem);font-weight:700;color:var(--ink);margin:0;}
+  .fz-tour-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;}
+  .fz-tour-photo{margin:0;position:relative;overflow:hidden;background:var(--gray-200);border-radius:10px;}
+  .fz-tour-photo img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;transition:transform .6s var(--ease);}
+  .fz-tour-photo:hover img{transform:scale(1.06);}
+  .fz-tour-photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.84));color:#fff;font-size:.82rem;font-weight:600;line-height:1.3;text-shadow:0 1px 8px rgba(0,0,0,.5);}
+  .fz-tour-photo figcaption span{display:block;font-size:.62rem;letter-spacing:.2em;color:#e8c87a;margin-bottom:4px;font-weight:700;}
 
   /* QC */
   .fz-qc-list{max-width:880px;}
@@ -293,13 +367,26 @@
   .fz-custom{margin-top:64px;border-top:1px solid var(--gray-300);padding-top:40px;}
 
   /* TRUST */
-  .fz-trust{padding:100px 0 !important;background:var(--white);border-top:1px solid var(--gray-200);}
+  .fz-trust{padding:110px 0 !important;background:var(--white);border-top:1px solid var(--gray-200);}
   .fz-trust-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:64px;align-items:center;}
   .fz-trust-media img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;}
   .fz-client{border-top:1px solid var(--gray-300);padding:20px 0 6px;margin-top:8px;}
   .fz-client h3{font-size:1.3rem;font-weight:700;letter-spacing:.02em;margin-bottom:6px;}
   .fz-client p{font-size:.92rem;color:var(--gray-700);line-height:1.6;}
   .fz-trust-note{margin-top:22px;font-size:.9rem;color:var(--gray-500);font-style:italic;}
+  .fz-certs{margin-top:26px;padding-top:22px;border-top:1px solid var(--gray-300);}
+  .fz-certs-label{font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gray-500);margin-bottom:12px;}
+  .fz-cert-list{display:flex;flex-direction:column;gap:10px;}
+  .fz-cert-card{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--gray-300);border-left:3px solid var(--gold);border-radius:8px;background:var(--gray-50);}
+  .fz-cert-ic{flex:0 0 44px;width:44px;height:44px;border-radius:10px;background:linear-gradient(145deg,rgba(232,200,122,.18),rgba(232,200,122,.06));border:1px solid rgba(232,200,122,.4);display:flex;align-items:center;justify-content:center;color:var(--gold-dark);}
+  .fz-cert-ic svg{width:24px;height:24px;}
+  .fz-cert-body{flex:1;display:flex;flex-direction:column;gap:3px;}
+  .fz-cert-card strong{font-size:.94rem;font-weight:700;color:var(--ink);letter-spacing:.02em;}
+  .fz-cert-score{font-style:normal;font-size:.74rem;font-weight:700;color:var(--gold-dark);background:rgba(232,200,122,.14);padding:3px 10px;border-radius:12px;white-space:nowrap;}
+  .fz-cert-card span{font-size:.8rem;color:var(--gray-600);}
+  .fz-cert-items{display:flex;flex-wrap:wrap;gap:10px;}
+  .fz-cert{display:inline-block;padding:8px 18px;border:1px solid var(--ink);border-radius:24px;font-size:.82rem;font-weight:700;letter-spacing:.06em;}
+  .fz-certs-note{margin-top:12px;font-size:.82rem;color:var(--gray-500);line-height:1.6;max-width:52ch;}
 
   /* DUBAI SHOWROOM */
   .fz-dubai{padding:100px 0 !important;background:var(--gray-100);}
@@ -313,8 +400,8 @@
   .fz-dubai-photo{margin:0;position:relative;overflow:hidden;border-radius:var(--radius);background:var(--ink);}
   .fz-dubai-photo.featured{grid-row:1/3;}
   .fz-dubai-photo.wide{grid-column:2/4;}
-  .fz-dubai-photo img{width:100%;height:100%;object-fit:cover;display:block;filter:grayscale(100%);transition:filter .55s ease,transform .55s ease;}
-  .fz-dubai-photo:hover img{filter:grayscale(0%);transform:scale(1.035);}
+  .fz-dubai-photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .55s ease;}
+  .fz-dubai-photo:hover img{transform:scale(1.035);}
   .fz-dubai-photo figcaption{position:absolute;left:0;right:0;bottom:0;padding:34px 18px 14px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-size:.85rem;font-weight:600;display:flex;flex-direction:column;gap:2px;}
   .fz-dubai-photo figcaption span{font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.75);font-weight:700;}
   .fz-dubai-photo::after{content:"";position:absolute;inset:0;border:1px solid rgba(255,255,255,.12);border-radius:var(--radius);pointer-events:none;transition:.4s;}
@@ -326,24 +413,33 @@
   .cta-band p{color:rgba(255,255,255,.72);}
 
   @media(max-width:960px){
+    .fz-hero{min-height:82vh;}
     .fz-timeline{grid-template-columns:1fr 1fr;}
     .fz-why-grid{grid-template-columns:1fr;gap:28px;}
-    .fz-cap-grid{grid-template-columns:1fr 1fr;}
+    .fz-cap-collage{columns:2;column-gap:14px;}
+    .fz-tour-strip{grid-template-columns:repeat(2,1fr);}
+    .fz-tour-photo img{aspect-ratio:4/3;}
     .fz-proc-grid{grid-template-columns:1fr 1fr;gap:28px;}
     .fz-qc-grid{grid-template-columns:1fr;}
     .fz-about-grid,.fz-trust-grid{grid-template-columns:1fr;gap:36px;}
-    .fz-stats{grid-template-columns:1fr 1fr;}
+    .fz-about-media{margin-top:0;}
+    .fz-stats-inner{grid-template-columns:1fr 1fr;}
     .fz-dubai-grid{grid-template-columns:1fr 1fr;grid-auto-rows:220px;}
     .fz-dubai-photo.featured{grid-row:auto;}
     .fz-dubai-photo.wide{grid-column:1/3;}
   }
   @media(max-width:560px){
+    .fz-hero{min-height:78vh;}
+    .fz-hero-inner{padding-top:130px;padding-bottom:44px;}
+    .fz-stat{padding:22px 12px;}
+    .fz-stat strong{font-size:1.6rem;}
+    .fz-stat span{font-size:.64rem;letter-spacing:.04em;}
     .fz-timeline{grid-template-columns:1fr;}
-    .fz-cap-grid{grid-template-columns:1fr;}
+    .fz-cap-collage{columns:1;}
+    .fz-tour-strip{grid-template-columns:1fr;gap:14px;}
+    .fz-tour-photo img{aspect-ratio:16/10;}
     .fz-proc-grid{grid-template-columns:1fr;}
-    .fz-hero{padding-top:110px;}
-    .fz-hero-img img{height:280px;}
-    .fz-about-media img{height:280px;}
+    .fz-about-media img{height:320px;}
     .fz-trust-media img{height:260px;}
     .fz-dubai-grid{grid-template-columns:1fr;grid-auto-rows:230px;}
     .fz-dubai-photo.wide{grid-column:auto;}
