@@ -23,15 +23,23 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 USER, PASS = 'admin', 'joefox2026'
 
 SLUG = 'watch-brand-cost-breakdown'
-TITLE = 'How Much Does It Really Cost to Launch a Watch Brand? A Line-by-Line Breakdown'
-EXCERPT = ('The real cost of a first watch order, line by line: sampling, tooling '
-           '(free at 2,000+ pcs, RMB 300 below), unit price from ¥15, plating surcharges, '
-           'packaging and freight — with a worked example you can copy into your own spreadsheet.')
+TITLE = 'How Much Does It Cost to Manufacture Watches? A Complete Breakdown of Wholesale and OEM Watch Costs'
+EXCERPT = ('The real cost of a watch order, line by line: sampling, tooling, movements, '
+           'case materials, plating, packaging and freight — with a worked first-order example '
+           'you can copy into your own spreadsheet.')
 CATEGORY = 'Products & Pricing'
 COVER = '/uploads/blog/blog-cover-cost-breakdown.jpg'
 
 IMAGES = [
     ('public/uploads/blog/blog-cover-cost-breakdown.jpg', 'blog/blog-cover-cost-breakdown.jpg'),
+    ('public/uploads/blog/blog-cost-tooling.jpg', 'blog/blog-cost-tooling.jpg'),
+    ('public/uploads/blog/blog-cost-materials.jpg', 'blog/blog-cost-materials.jpg'),
+    ('public/uploads/blog/blog-cost-movement.jpg', 'blog/blog-cost-movement.jpg'),
+    ('public/uploads/blog/blog-cost-water.jpg', 'blog/blog-cost-water.jpg'),
+    ('public/uploads/blog/blog-cost-plating.jpg', 'blog/blog-cost-plating.jpg'),
+    ('public/uploads/blog/blog-cost-packaging.jpg', 'blog/blog-cost-packaging.jpg'),
+    ('public/uploads/blog/blog-cost-timeline.jpg', 'blog/blog-cost-timeline.jpg'),
+    ('public/uploads/blog/blog-cost-example.jpg', 'blog/blog-cost-example.jpg'),
 ]
 
 
