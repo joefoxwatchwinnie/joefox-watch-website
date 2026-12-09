@@ -108,6 +108,12 @@ def main():
         print('更新失败')
         sys.exit(1)
 
+    # 修 oem 页正文旧时间口径：sample_lead 15-20 days、mass_lead 40-50 days
+    print('\n修 oem 页 lead time 旧口径...')
+    r = s.post(base + '/admin/oem', data={'sample_lead': '15-20 days', 'mass_lead': '40-50 days'},
+               allow_redirects=True, timeout=60)
+    print('POST /admin/oem ->', r.status_code)
+
     # 校验
     print('\n=== 校验各页 title/desc ===')
     check_paths = {
