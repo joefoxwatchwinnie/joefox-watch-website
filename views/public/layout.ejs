@@ -70,6 +70,26 @@
     "sameAs": <%- JSON.stringify(brandSameAs) %><% } %>
   }
   </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Store",
+    "@id": "<%= brandBase %>/#dubai-showroom",
+    "name": "JOEFOX Dubai Showroom — NANO WATCHES TRAINING L.L.C",
+    "image": "<%= brandBase %>/uploads/dubai/dubai-storefront.jpg",
+    "url": "<%= brandBase %>/our-factory#dubai-showroom",
+    "telephone": "+971 55 298 8532",
+    "parentOrganization": { "@id": "<%= brandBase %>/#organization" },
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Al Buteen, Deira",
+      "addressLocality": "Dubai",
+      "addressCountry": "AE"
+    },
+    "areaServed": ["AE", "SA", "QA", "KW", "BH", "OM"],
+    "description": "JOEFOX watch showroom with full range in stock in Deira, Dubai — local stock, walk-in inspection and GCC re-export."
+  }
+  </script>
   <% if (path === '/') { %>
   <script type="application/ld+json">
   {

@@ -297,10 +297,11 @@ app.get('/', (req, res) => {
   const featuredQuartz = db.getProducts().filter(p => p.series === 'quartz').slice(0, 8);
   const BEST_SELLER_IDS = ['dm-1514', 'dm-3010', 'dm-1730', 'dm-2555', 'dm-24007', 'dm-1523B'];
   const bestSellers = BEST_SELLER_IDS.map(id => db.getProducts().find(p => p.id === id)).filter(Boolean);
+  const fp = db.getFactoryPage() || {};
   const data = {
     settings, banners: db.getBanners(), highlights: db.getHighlights(),
     factory: db.getFactory(), oem: db.getOEM(), featured, featuredQuartz, bestSellers, advantages: db.getAdvantages(),
-    contact: db.getContact(), footer: db.getFooter()
+    contact: db.getContact(), footer: db.getFooter(), dubai: fp.dubai || null
   };
   const meta = db.getPage('home');
   res.render('public/index', {
@@ -405,9 +406,10 @@ app.get('/sample-request', (req, res) => {
 
 app.get('/contact', (req, res) => {
   const settings = db.getSettings();
+  const fp = db.getFactoryPage() || {};
   const data = {
     settings, contact: withLang(req, db.getContact(), 'contact'), footer: db.getFooter(),
-    products: db.getProducts(), preselect: req.query.product || ''
+    products: db.getProducts(), preselect: req.query.product || '', dubai: fp.dubai || null
   };
   const meta = db.getPage('contact');
   res.render('public/contact', { layout: 'public/layout', page: 'contact', path: req.path, meta, ...data });

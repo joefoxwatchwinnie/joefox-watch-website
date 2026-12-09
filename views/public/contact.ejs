@@ -26,6 +26,12 @@
               <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
               <div><strong><%= t('contact.label_address') %></strong><span><%= settings.address %></span></div>
             </li>
+            <% if (typeof dubai !== 'undefined' && dubai) { %>
+            <li>
+              <span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg></span>
+              <div><strong><%= t('contact.label_dubai') %></strong><span><b><%= dubai.name || 'NANO WATCHES TRAINING L.L.C' %></b> · <%= dubai.address || 'Al Buteen, Deira, Dubai, UAE' %><% if (dubai.phone) { %> · <%= dubai.phone %><% } %></span></div>
+            </li>
+            <% } %>
           </ul>
           <div class="contact-actions">
             <a href="https://wa.me/<%= settings.whatsapp.replace(/\D/g,'') %>" target="_blank" rel="noopener" class="btn btn-light">
