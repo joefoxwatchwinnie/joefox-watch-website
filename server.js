@@ -1447,7 +1447,7 @@ app.get('/admin/pages', requireAuth, (req, res) => {
 });
 
 app.post('/admin/pages', requireAuth, (req, res) => {
-  const keys = ['home', 'factory', 'oem', 'quartz', 'contact', 'dual', 'products', 'sample'];
+  const keys = ['home', 'factory', 'oem', 'quartz', 'contact', 'dual', 'products', 'sample', 'blog'];
   const updates = {};
   keys.forEach(k => {
     if (req.body[`title_${k}`] !== undefined) {
