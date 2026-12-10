@@ -20,13 +20,11 @@ EXCERPT = ('How Dubai watch wholesale works: where to buy in Deira, local stock 
            'from China, JAFZA re-export procedures, and how to plan supply for Saudi Arabia and the GCC — '
            'with a physical JOEFOX showroom in Dubai.')
 CATEGORY = 'Sourcing & Distribution'
-COVER = '/uploads/blog/blog-dubai-storefront.jpg'
+COVER = '/uploads/blog/blog-dubai-cover.jpg'
 
 IMAGES = [
+    ('public/uploads/blog/blog-dubai-cover.jpg', 'blog/blog-dubai-cover.jpg'),
     ('public/uploads/blog/blog-dubai-storefront.jpg', 'blog/blog-dubai-storefront.jpg'),
-    ('public/uploads/blog/blog-dubai-showroom.jpg', 'blog/blog-dubai-showroom.jpg'),
-    ('public/uploads/blog/blog-dubai-stock.jpg', 'blog/blog-dubai-stock.jpg'),
-    ('public/uploads/blog/blog-dubai-route.jpg', 'blog/blog-dubai-route.jpg'),
     ('public/uploads/blog/blog-dubai-inspect.jpg', 'blog/blog-dubai-inspect.jpg'),
 ]
 
