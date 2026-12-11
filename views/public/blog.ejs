@@ -26,7 +26,7 @@
         %>
 
         <% if (pinned) { %>
-        <a class="blog-feature" href="/blog/<%= pinned.slug %>" data-cat="<%= pinned.category || '' %>" data-search="<%= (pinned.title + ' ' + (pinned.category || '') + ' ' + (pinned.excerpt || '')).replace(/"/g, '&quot;') %>">
+        <a class="blog-feature" href="/blog/<%= pinned.slug %>" data-cat="<%= pinned.category || '' %>" data-slug="<%= pinned.slug %>">
           <div class="feat-img">
             <% if (pinned.image) { %>
               <img src="<%= pinned.image %>" alt="<%= pinned.title %>">
@@ -63,7 +63,7 @@
 
         <div class="blog-grid" id="blogGrid">
           <% rest.forEach(p => { %>
-          <article class="blog-card reveal" data-cat="<%= p.category || '' %>" data-search="<%= (p.title + ' ' + (p.category || '') + ' ' + (p.excerpt || '')).replace(/"/g, '&quot;') %>">
+          <article class="blog-card reveal" data-cat="<%= p.category || '' %>" data-slug="<%= p.slug %>">
             <a href="/blog/<%= p.slug %>" class="blog-card-img">
               <% if (p.image) { %>
                 <img src="<%= p.image %>" alt="<%= p.title %>" loading="lazy">
@@ -175,25 +175,54 @@
   var searchInput = document.getElementById('blogSearch');
 
   var currentFilter = 'all';
-  var currentQuery = '';
+  var hitSlugs = null;   // null = 未在搜索（不限制）；数组 = 搜索命中的 slug 集合
+  var pendingQuery = '';
+  var timer = null;
+  var seq = 0;
+
+  function slugIn(slug) {
+    return hitSlugs === null || hitSlugs.indexOf(slug) !== -1;
+  }
 
   function apply() {
     var shown = 0;
-    var q = currentQuery.trim().toLowerCase();
+    var searching = hitSlugs !== null;
     cards.forEach(function (c) {
       var catOk = (currentFilter === 'all' || c.getAttribute('data-cat') === currentFilter);
-      var searchOk = !q || (c.getAttribute('data-search') || '').toLowerCase().indexOf(q) !== -1;
+      var searchOk = !searching || slugIn(c.getAttribute('data-slug'));
       var ok = catOk && searchOk;
       c.style.display = ok ? '' : 'none';
       if (ok) shown++;
     });
     var featCatOk = currentFilter === 'all' || (feat && feat.getAttribute('data-cat') === currentFilter);
-    var featSearchOk = !q || (feat && (feat.getAttribute('data-search') || '').toLowerCase().indexOf(q) !== -1);
+    var featSearchOk = !searching || (feat && slugIn(feat.getAttribute('data-slug')));
     var featOk = featCatOk && featSearchOk;
     if (feat) feat.style.display = featOk ? '' : 'none';
 
-    if (empty) empty.hidden = !(shown === 0 && !featOk && !q);
-    if (searchEmpty) searchEmpty.hidden = !(shown === 0 && !featOk && q);
+    if (empty) empty.hidden = !(shown === 0 && !featOk && !searching);
+    if (searchEmpty) searchEmpty.hidden = !(shown === 0 && !featOk && searching);
+  }
+
+  function runSearch(q) {
+    q = (q || '').trim();
+    if (!q) {
+      hitSlugs = null;
+      apply();
+      return;
+    }
+    var mySeq = ++seq;
+    fetch('/api/blog-search?q=' + encodeURIComponent(q))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (mySeq !== seq) return; // 忽略过期响应
+        hitSlugs = d.results || [];
+        apply();
+      })
+      .catch(function () {
+        if (mySeq !== seq) return;
+        hitSlugs = [];
+        apply();
+      });
   }
 
   chips.forEach(function (b) {
@@ -207,8 +236,9 @@
 
   if (searchInput) {
     searchInput.addEventListener('input', function () {
-      currentQuery = this.value;
-      apply();
+      pendingQuery = this.value;
+      clearTimeout(timer);
+      timer = setTimeout(function () { runSearch(pendingQuery); }, 180);
     });
   }
 })();

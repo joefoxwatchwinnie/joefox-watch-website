@@ -379,6 +379,21 @@ app.get('/api/colors', (req, res) => {
   res.json(out);
 });
 
+// 博客全文搜索：匹配标题 + 摘要 + 正文(content) + 中文正文(content_zh)
+app.get('/api/blog-search', (req, res) => {
+  const q = String(req.query.q || '').trim().toLowerCase();
+  if (!q) return res.json({ results: [] });
+  const strip = (s) => String(s || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').toLowerCase();
+  const hits = db.getPosts()
+    .filter(p => {
+      const hay = strip(p.title) + ' ' + strip(p.excerpt) + ' ' + strip(p.content) + ' ' + strip(p.content_zh);
+      return hay.indexOf(q) !== -1;
+    })
+    .map(p => p.slug);
+  res.set('Cache-Control', 'no-store');
+  res.json({ results: hits });
+});
+
 app.get('/our-factory', (req, res) => {
   const settings = db.getSettings();
   const data = { settings, factory: db.getFactory(), factoryPage: withLang(req, db.getFactoryPage(), 'factory_page'), advantages: db.getAdvantages(), footer: db.getFooter() };
