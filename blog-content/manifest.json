@@ -35,6 +35,28 @@
       "pinned": false
     },
     {
+      "slug": "how-a-watch-dial-is-made-from-drawing-to-production",
+      "title": "How a Watch Dial Is Made: From Drawing to a Finished Piece",
+      "excerpt": "A dial is built in six layers, not printed as one picture. How texture, colour, printing, lume and coating are controlled — and the spec lines that keep a dial consistent across a production run.",
+      "html": "how-a-watch-dial-is-made-from-drawing-to-production.html",
+      "image": "/uploads/blog/blog-cover-dial-manufacturing.jpg",
+      "created_at": "2026-11-30T07:59:51.311Z",
+      "active": true,
+      "category": "Inside the Factory",
+      "pinned": false
+    },
+    {
+      "slug": "watch-water-resistance-30m-50m-100m-buyers-guide",
+      "title": "30 m, 50 m or 100 m: What Should Watch Buyers Actually Check?",
+      "excerpt": "Water resistance is one of the most misunderstood specifications in watches. A practical buyer's guide to ratings, sealing construction, testing and the claims that hold up after delivery.",
+      "html": "watch-water-resistance-30m-50m-100m-buyers-guide.html",
+      "image": "/assets/blog/blog-cover-water-rating.jpg",
+      "created_at": "2026-11-27T09:00:00.000Z",
+      "active": true,
+      "category": "Sourcing & Audit",
+      "pinned": false
+    },
+    {
       "slug": "oem-watch-manufacturing-process",
       "title": "OEM Watch Manufacturing Process: From Order to Sample to Finished Watch",
       "excerpt": "From confirmed order to container loading: 60–80 days. What actually happens in quotation, spec and mock-up, sampling, sample approval, the 30-day production run and dispatch — and what to decide before you ask for a price.",

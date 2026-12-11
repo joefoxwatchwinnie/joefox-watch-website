@@ -26,7 +26,7 @@
         %>
 
         <% if (pinned) { %>
-        <a class="blog-feature" href="/blog/<%= pinned.slug %>" data-cat="<%= pinned.category || '' %>">
+        <a class="blog-feature" href="/blog/<%= pinned.slug %>" data-cat="<%= pinned.category || '' %>" data-search="<%= (pinned.title + ' ' + (pinned.category || '') + ' ' + (pinned.excerpt || '')).replace(/"/g, '&quot;') %>">
           <div class="feat-img">
             <% if (pinned.image) { %>
               <img src="<%= pinned.image %>" alt="<%= pinned.title %>">
@@ -46,18 +46,24 @@
         </a>
         <% } %>
 
-        <% if (cats.length) { %>
-        <div class="cat-bar">
-          <button type="button" class="cat-chip is-on" data-filter="all"><%= t('blog.all_articles') %></button>
-          <% cats.forEach(c => { %>
-            <button type="button" class="cat-chip" data-filter="<%= c %>"><%= c %></button>
-          <% }) %>
+        <div class="blog-toolbar">
+          <div class="blog-search">
+            <svg class="blog-search-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Zm5-2.5L21 21"/></svg>
+            <input type="search" id="blogSearch" placeholder="<%= t('blog.search_placeholder') %>" autocomplete="off" aria-label="<%= t('blog.search_placeholder') %>">
+          </div>
+          <% if (cats.length) { %>
+          <div class="cat-bar">
+            <button type="button" class="cat-chip is-on" data-filter="all"><%= t('blog.all_articles') %></button>
+            <% cats.forEach(c => { %>
+              <button type="button" class="cat-chip" data-filter="<%= c %>"><%= c %></button>
+            <% }) %>
+          </div>
+          <% } %>
         </div>
-        <% } %>
 
         <div class="blog-grid" id="blogGrid">
           <% rest.forEach(p => { %>
-          <article class="blog-card reveal" data-cat="<%= p.category || '' %>">
+          <article class="blog-card reveal" data-cat="<%= p.category || '' %>" data-search="<%= (p.title + ' ' + (p.category || '') + ' ' + (p.excerpt || '')).replace(/"/g, '&quot;') %>">
             <a href="/blog/<%= p.slug %>" class="blog-card-img">
               <% if (p.image) { %>
                 <img src="<%= p.image %>" alt="<%= p.title %>" loading="lazy">
@@ -78,6 +84,7 @@
           <% }) %>
         </div>
         <div class="blog-empty" id="blogEmpty" hidden><p><%= t('blog.no_articles_in_category') %></p></div>
+        <div class="blog-empty" id="blogSearchEmpty" hidden><p><%= t('blog.no_search_results') %></p></div>
       <% } %>
     </div>
   </section>
@@ -110,8 +117,19 @@
     display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
   .feat-more{font-size:.82rem;font-weight:600;color:#c8ab6a;letter-spacing:.05em;margin-top:auto;}
 
+  /* 搜索 + 分类工具条 */
+  .blog-toolbar{display:flex;flex-direction:column;gap:18px;margin-bottom:30px;}
+  .blog-search{position:relative;max-width:520px;}
+  .blog-search-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--gray-500);pointer-events:none;}
+  .blog-search input{width:100%;padding:13px 16px 13px 46px;border:1px solid var(--gray-300);border-radius:999px;
+    font-size:.92rem;font-family:inherit;color:var(--ink);background:#fff;transition:.2s var(--ease);}
+  .blog-search input::placeholder{color:var(--gray-500);}
+  .blog-search input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(20,22,26,.06);}
+  .blog-search input::-webkit-search-cancel-button{-webkit-appearance:none;height:16px;width:16px;
+    background:var(--gray-400);border-radius:50%;cursor:pointer;}
+
   /* 分类筛选 */
-  .cat-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:28px;}
+  .cat-bar{display:flex;gap:10px;flex-wrap:wrap;}
   .cat-chip{border:1px solid var(--gray-300);background:#fff;padding:8px 16px;border-radius:999px;
     font-size:.8rem;font-weight:600;color:var(--gray-700);cursor:pointer;
     transition:.2s var(--ease);font-family:inherit;}
@@ -150,27 +168,48 @@
 <script>
 (function () {
   var chips = [].slice.call(document.querySelectorAll('.cat-chip'));
-  if (!chips.length) return;
   var feat = document.querySelector('.blog-feature');
   var cards = [].slice.call(document.querySelectorAll('#blogGrid .blog-card'));
   var empty = document.getElementById('blogEmpty');
-  function apply(f) {
+  var searchEmpty = document.getElementById('blogSearchEmpty');
+  var searchInput = document.getElementById('blogSearch');
+
+  var currentFilter = 'all';
+  var currentQuery = '';
+
+  function apply() {
     var shown = 0;
+    var q = currentQuery.trim().toLowerCase();
     cards.forEach(function (c) {
-      var ok = (f === 'all' || c.getAttribute('data-cat') === f);
+      var catOk = (currentFilter === 'all' || c.getAttribute('data-cat') === currentFilter);
+      var searchOk = !q || (c.getAttribute('data-search') || '').toLowerCase().indexOf(q) !== -1;
+      var ok = catOk && searchOk;
       c.style.display = ok ? '' : 'none';
       if (ok) shown++;
     });
-    var featOk = feat && (f === 'all' || feat.getAttribute('data-cat') === f);
+    var featCatOk = currentFilter === 'all' || (feat && feat.getAttribute('data-cat') === currentFilter);
+    var featSearchOk = !q || (feat && (feat.getAttribute('data-search') || '').toLowerCase().indexOf(q) !== -1);
+    var featOk = featCatOk && featSearchOk;
     if (feat) feat.style.display = featOk ? '' : 'none';
-    if (empty) empty.hidden = !(shown === 0 && !featOk);
+
+    if (empty) empty.hidden = !(shown === 0 && !featOk && !q);
+    if (searchEmpty) searchEmpty.hidden = !(shown === 0 && !featOk && q);
   }
+
   chips.forEach(function (b) {
     b.addEventListener('click', function () {
       chips.forEach(function (x) { x.classList.remove('is-on'); });
       b.classList.add('is-on');
-      apply(b.getAttribute('data-filter'));
+      currentFilter = b.getAttribute('data-filter');
+      apply();
     });
   });
+
+  if (searchInput) {
+    searchInput.addEventListener('input', function () {
+      currentQuery = this.value;
+      apply();
+    });
+  }
 })();
 </script>
