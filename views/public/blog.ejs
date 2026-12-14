@@ -15,7 +15,7 @@
         </div>
       <% } else { %>
         <%
-          const CAT_ORDER = ['Inside the Factory', 'Sourcing & Audit', 'OEM & Production', 'Products & Pricing'];
+          const CAT_ORDER = ['Inside the Factory', 'Sourcing & Audit', 'OEM & Production', 'Products & Pricing', 'Materials & Craftsmanship'];
           const pinned = posts.find(p => p.pinned);
           const rest = pinned ? posts.filter(p => p.id !== pinned.id) : posts;
           const cats = [...new Set(posts.map(p => (p.category || '').trim()).filter(Boolean))]
