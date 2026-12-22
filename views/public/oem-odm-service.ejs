@@ -1,8 +1,8 @@
 <main class="oem-page">
-  <!-- HERO：全屏沉浸 -->
+  <!-- 01 HERO -->
   <section class="oem-hero">
     <div class="oem-hero-bg">
-      <img src="<%= oem.image || '/uploads/oem/dial.jpg' %>" alt="JOEFOX custom watch dials">
+      <img src="<%= oem.image || '/assets/oem/dial2.jpg' %>" alt="JOEFOX custom watch manufacturing">
     </div>
     <div class="oem-hero-scrim"></div>
     <div class="wrap oem-hero-inner">
@@ -13,34 +13,114 @@
         <a href="/contact?type=oem" class="btn btn-light"><%= t('oem.cta_start') %></a>
         <a href="#oem-process" class="btn btn-ghost-light"><%= t('oem.cta_how') %></a>
       </div>
+      <p class="oem-hero-note reveal"><%= t('oem.hero_note') %></p>
     </div>
   </section>
 
-  <!-- STATS -->
+  <!-- 关键信息：四个能力模块 -->
   <section class="oem-stats">
     <div class="wrap">
       <div class="oem-highlights reveal">
         <div class="oh-item">
-          <span><%= t('oem.stat_min_label') %></span>
-          <strong><%= oem.moq %></strong>
+          <span><%= t('oem.cap1_label') %></span>
+          <strong><%= t('oem.cap1_sub') %></strong>
         </div>
         <div class="oh-item">
-          <span><%= t('oem.stat_sample_label') %></span>
-          <strong><%= t('oem.stat_sample_value_prefix') %> <%= oem.sample_lead %></strong>
+          <span><%= t('oem.cap2_label') %></span>
+          <strong><%= t('oem.cap2_sub') %></strong>
         </div>
         <div class="oh-item">
-          <span><%= t('oem.stat_mass_label') %></span>
-          <strong><%= oem.mass_lead %></strong>
+          <span><%= t('oem.cap3_label') %></span>
+          <strong><%= t('oem.cap3_sub') %></strong>
         </div>
         <div class="oh-item">
-          <span><%= t('oem.stat_year_label') %></span>
-          <strong><%= t('oem.stat_year_value') %></strong>
+          <span><%= t('oem.cap4_label') %></span>
+          <strong><%= t('oem.cap4_sub') %></strong>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- WHAT YOU CAN CUSTOMISE -->
+  <!-- 02 OEM VS ODM -->
+  <section class="oem-vs">
+    <div class="wrap">
+      <div class="sec-head center reveal">
+        <div class="eyebrow"><%= t('oem.vs_eyebrow') %></div>
+        <h2 class="section-title"><%= t('oem.vs_title') %></h2>
+        <p class="sec-sub"><%= t('oem.vs_sub') %></p>
+      </div>
+      <div class="vs-grid">
+        <div class="vs-card reveal">
+          <div class="vs-card-img"><img src="/assets/brand/catalog-flatlay.jpg" alt="Customise existing watch designs from the JOEFOX catalog" loading="lazy"></div>
+          <div class="vs-card-body">
+            <div class="vs-badge"><%= t('oem.odm_badge') %></div>
+            <h3><%= t('oem.odm_title') %></h3>
+            <p class="vs-desc"><%= t('oem.odm_desc') %></p>
+            <p class="vs-intro"><%= t('oem.odm_options_intro') %></p>
+            <ul class="vs-list">
+              <li><%= t('oem.odm_opt1') %></li>
+              <li><%= t('oem.odm_opt2') %></li>
+              <li><%= t('oem.odm_opt3') %></li>
+              <li><%= t('oem.odm_opt4') %></li>
+              <li><%= t('oem.odm_opt5') %></li>
+            </ul>
+            <p class="vs-foot"><%= t('oem.odm_foot') %></p>
+          </div>
+        </div>
+        <div class="vs-card reveal">
+          <div class="vs-card-img"><img src="/assets/brand/oem-desk.jpg" alt="Develop your own watch design from sketches" loading="lazy"></div>
+          <div class="vs-card-body">
+            <div class="vs-badge"><%= t('oem.oem_badge') %></div>
+            <h3><%= t('oem.oem_title') %></h3>
+            <p class="vs-desc"><%= t('oem.oem_desc') %></p>
+            <p class="vs-intro"><%= t('oem.oem_options_intro') %></p>
+            <ul class="vs-list">
+              <li><%= t('oem.oem_opt1') %></li>
+              <li><%= t('oem.oem_opt2') %></li>
+              <li><%= t('oem.oem_opt3') %></li>
+              <li><%= t('oem.oem_opt4') %></li>
+              <li><%= t('oem.oem_opt5') %></li>
+            </ul>
+            <p class="vs-foot"><%= t('oem.oem_foot') %></p>
+          </div>
+        </div>
+      </div>
+      <div class="vs-cta-strip reveal">
+        <p><%= t('oem.vs_cta') %></p>
+        <a href="/contact?type=oem" class="btn btn-light"><%= t('oem.vs_cta_btn') %></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 PROCESS：六步合作流程 -->
+  <section class="oem-process" id="oem-process">
+    <div class="wrap">
+      <div class="sec-head center reveal">
+        <div class="eyebrow"><%= t('oem.process_eyebrow') %></div>
+        <h2 class="section-title"><%= t('oem.process_title') %></h2>
+      </div>
+      <div class="oem-steps6">
+        <% var stepImgs = [
+             '/assets/factory/design.jpg',
+             '/assets/factory/front-desk.jpg',
+             '/assets/factory/movement.jpg',
+             '/assets/oem/oem-sampling.jpg',
+             '/assets/factory/case-assembly.jpg',
+             '/assets/factory/packing.jpg'
+           ]; %>
+        <% [1,2,3,4,5,6].forEach(function(i, idx){ %>
+        <div class="oem-step6 reveal">
+          <div class="oem-step6-img"><img src="<%= stepImgs[idx] %>" alt="<%= t('oem.process_' + i + '_title') %>" loading="lazy"></div>
+          <div class="oem-step6-num">0<%= i %></div>
+          <h4><%= t('oem.process_' + i + '_title') %></h4>
+          <p><%= t('oem.process_' + i + '_desc') %></p>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 CUSTOMISATION CAPABILITIES -->
   <section class="oem-custom">
     <div class="wrap">
       <div class="sec-head center reveal">
@@ -50,12 +130,12 @@
       </div>
       <div class="oem-tiles">
         <div class="oem-tile reveal">
-          <div class="oem-tile-img"><img src="/uploads/oem/dial2.jpg" alt="Custom dial printing and logo" loading="lazy"></div>
+          <div class="oem-tile-img"><img src="/assets/oem/dial2.jpg" alt="Custom dial printing and logo" loading="lazy"></div>
           <h4><%= t('oem.custom_1_title') %></h4>
           <p><%= t('oem.custom_1_desc') %></p>
         </div>
         <div class="oem-tile reveal">
-          <div class="oem-tile-img"><img src="/uploads/oem/engraving.jpg" alt="Caseback laser logo engraving" loading="lazy"></div>
+          <div class="oem-tile-img"><img src="/assets/oem/engraving.jpg" alt="Caseback laser logo engraving" loading="lazy"></div>
           <h4><%= t('oem.custom_2_title') %></h4>
           <p><%= t('oem.custom_2_desc') %></p>
         </div>
@@ -75,7 +155,7 @@
           <p><%= t('oem.custom_5_desc') %></p>
         </div>
         <div class="oem-tile reveal">
-          <div class="oem-tile-img"><img src="/uploads/oem/modification.jpg" alt="New case and product development" loading="lazy"></div>
+          <div class="oem-tile-img"><img src="/assets/oem/modification.jpg" alt="New case and product development" loading="lazy"></div>
           <h4><%= t('oem.custom_6_title') %></h4>
           <p><%= t('oem.custom_6_desc') %></p>
         </div>
@@ -83,24 +163,53 @@
     </div>
   </section>
 
-  <!-- BRAND PROMISE -->
-  <section class="oem-feature">
+  <!-- 05 PRODUCTION & QUALITY CONTROL -->
+  <section class="oem-qc">
     <div class="wrap">
-      <div class="feature-box reveal">
-        <div class="eyebrow"><%= t('oem.customization_eyebrow') %></div>
-        <p class="feature-line"><%= oem.content %></p>
-        <p class="tooling-note"><% t('oem.tooling_note').split(/(?<=[。.;；])\s*/).filter(Boolean).forEach(function(s){ %><span class="tn-line"><%= s %></span><% }) %></p>
-        <a href="/contact?type=oem" class="btn btn-light"><%= t('oem.cta_start') %></a>
+      <div class="sec-head center reveal">
+        <div class="eyebrow"><%= t('oem.qc_eyebrow') %></div>
+        <h2 class="section-title"><%= t('oem.qc_title') %></h2>
+        <p class="sec-sub"><%= t('oem.qc_sub') %></p>
       </div>
+      <div class="qc-cards">
+        <% var qcImgs = [
+             '/assets/factory/movement.jpg',
+             '/assets/oem/oem-mass-production.jpg',
+             '/assets/factory/qc-check.jpg',
+             '/assets/factory/water-test.jpg'
+           ]; %>
+        <% [1,2,3,4].forEach(function(i, idx){ %>
+        <div class="qc-card reveal">
+          <div class="qc-card-img"><img src="<%= qcImgs[idx] %>" alt="<%= t('oem.qc_' + i + '_t') %>" loading="lazy"></div>
+          <h4><%= t('oem.qc_' + i + '_t') %></h4>
+          <p><%= t('oem.qc_' + i + '_d') %></p>
+        </div>
+        <% }) %>
+      </div>
+      <p class="qc-note reveal"><%= t('oem.qc_note') %></p>
     </div>
   </section>
 
-  <!-- COST & LEAD TIME -->
+  <!-- 06 MOQ, SAMPLING & LEAD TIME -->
   <section class="oem-cost">
     <div class="wrap">
       <div class="sec-head center reveal">
         <div class="eyebrow"><%= t('oem.cost_eyebrow') %></div>
         <h2 class="section-title"><%= t('oem.cost_title') %></h2>
+      </div>
+      <div class="big-nums reveal">
+        <div class="big-num">
+          <div class="bn-value">100+</div>
+          <div class="bn-label"><%= t('oem.big1_label') %></div>
+        </div>
+        <div class="big-num">
+          <div class="bn-value">15–20</div>
+          <div class="bn-label"><%= t('oem.big2_label') %></div>
+        </div>
+        <div class="big-num">
+          <div class="bn-value">7–60</div>
+          <div class="bn-label"><%= t('oem.big3_label') %></div>
+        </div>
       </div>
       <div class="cost-table-wrap reveal">
         <table class="cost-table">
@@ -134,38 +243,19 @@
           </tbody>
         </table>
         <p class="cost-note"><%= t('oem.cost_note') %></p>
+        <p class="cost-note"><%= t('oem.cost_note2') %></p>
       </div>
     </div>
   </section>
 
-  <!-- PROCESS -->
-  <section class="oem-process" id="oem-process">
+  <!-- BRAND PROMISE -->
+  <section class="oem-feature">
     <div class="wrap">
-      <div class="sec-head center reveal">
-        <div class="eyebrow"><%= t('oem.process_eyebrow') %></div>
-        <h2 class="section-title"><%= t('oem.process_title') %></h2>
-      </div>
-      <div class="oem-steps">
-        <div class="oem-step reveal">
-          <div class="oem-step-num">01</div>
-          <h4><%= t('oem.process_1_title') %></h4>
-          <p><%= t('oem.process_1_desc') %></p>
-        </div>
-        <div class="oem-step reveal">
-          <div class="oem-step-num">02</div>
-          <h4><%= t('oem.process_2_title') %></h4>
-          <p><%= t('oem.process_2_desc') %></p>
-        </div>
-        <div class="oem-step reveal">
-          <div class="oem-step-num">03</div>
-          <h4><%= t('oem.process_3_title') %></h4>
-          <p><%= t('oem.process_3_desc') %></p>
-        </div>
-        <div class="oem-step reveal">
-          <div class="oem-step-num">04</div>
-          <h4><%= t('oem.process_4_title') %></h4>
-          <p><%= t('oem.process_4_desc') %></p>
-        </div>
+      <div class="feature-box reveal">
+        <div class="eyebrow"><%= t('oem.customization_eyebrow') %></div>
+        <p class="feature-line"><%= oem.content %></p>
+        <p class="tooling-note"><% t('oem.tooling_note').split(/(?<=[。.;；])\s*/).filter(Boolean).forEach(function(s){ %><span class="tn-line"><%= s %></span><% }) %></p>
+        <a href="/contact?type=oem" class="btn btn-light"><%= t('oem.cta_start') %></a>
       </div>
     </div>
   </section>
@@ -188,11 +278,20 @@
     </div>
   </section>
 
-  <!-- CTA -->
+  <!-- 07 FINAL CTA -->
   <section class="cta-band">
     <div class="wrap reveal">
       <h2 class="section-title"><%= t('oem.cta_title') %></h2>
       <p><%= t('oem.cta_desc') %></p>
+      <div class="cta-send">
+        <span class="cta-send-head"><%= t('oem.cta_send_head') %></span>
+        <ul class="cta-send-list">
+          <li><%= t('oem.cta_send1') %></li>
+          <li><%= t('oem.cta_send2') %></li>
+          <li><%= t('oem.cta_send3') %></li>
+          <li><%= t('oem.cta_send4') %></li>
+        </ul>
+      </div>
       <a href="/contact?type=oem" class="btn btn-light"><%= t('oem.cta_contact') %></a>
     </div>
   </section>
@@ -209,23 +308,57 @@
   .oem-hero-inner{position:relative;z-index:2;max-width:820px;}
   .oem-hero .eyebrow{color:var(--gold-soft);}
   .oem-hero h1{font-size:clamp(2.4rem,6vw,4.2rem);font-weight:700;letter-spacing:-.02em;line-height:1.05;margin-bottom:18px;}
-  .oem-hero p{color:rgba(255,255,255,.82);font-size:1.25rem;max-width:640px;line-height:1.55;}
+  .oem-hero p{color:rgba(255,255,255,.82);font-size:1.25rem;max-width:680px;line-height:1.55;}
   .oem-hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:32px;}
+  .oem-hero-note{font-size:.86rem !important;color:rgba(255,255,255,.62) !important;margin-top:18px;max-width:640px !important;}
   .btn-ghost-light{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);}
   .btn-ghost-light:hover{background:rgba(255,255,255,.12);border-color:#fff;}
 
-  /* STATS */
+  /* CAPABILITY MODULES */
   .oem-stats{background:var(--white);padding-top:80px;padding-bottom:0;}
   .oem-highlights{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
   .oh-item{background:var(--gray-100);border:1px solid var(--gray-300);border-radius:var(--radius);padding:30px 20px;text-align:center;}
   .oh-item span{display:block;font-size:.72rem;color:var(--gray-500);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;}
-  .oh-item strong{font-size:clamp(1.1rem,2.2vw,1.5rem);font-weight:700;color:var(--ink);}
+  .oh-item strong{font-size:clamp(.95rem,1.8vw,1.1rem);font-weight:700;color:var(--ink);line-height:1.4;}
 
-  /* CUSTOMISE TILES */
-  .oem-custom{background:var(--ivory);}
+  /* OEM VS ODM */
+  .oem-vs{background:var(--white);}
   .sec-head{margin-bottom:52px;}
   .sec-head.center{text-align:center;}
   .sec-sub{color:var(--gray-700);max-width:680px;margin:14px auto 0;font-size:1rem;line-height:1.6;}
+  .vs-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px;}
+  .vs-card{background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);overflow:hidden;transition:.3s var(--ease);}
+  .vs-card:hover{border-color:var(--ink);transform:translateY(-4px);box-shadow:0 20px 40px -25px rgba(0,0,0,.16);}
+  .vs-card-img{aspect-ratio:16/9;overflow:hidden;background:var(--gray-100);}
+  .vs-card-img img{width:100%;height:100%;object-fit:cover;transition:.5s var(--ease);}
+  .vs-card:hover .vs-card-img img{transform:scale(1.04);}
+  .vs-card-body{padding:30px 30px 26px;}
+  .vs-badge{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(179,145,90,.4);border-radius:999px;padding:5px 14px;margin-bottom:14px;}
+  .vs-card h3{font-size:1.35rem;font-weight:700;color:var(--ink);margin-bottom:10px;}
+  .vs-desc{color:var(--gray-700);font-size:.95rem;line-height:1.65;margin-bottom:16px;}
+  .vs-intro{font-size:.85rem;color:var(--gray-500);margin-bottom:10px;}
+  .vs-list{list-style:none;margin:0 0 16px;padding:0;}
+  .vs-list li{position:relative;padding:6px 0 6px 22px;color:var(--ink);font-size:.92rem;line-height:1.5;border-bottom:1px dashed var(--gray-200, #eee);}
+  .vs-list li:last-child{border-bottom:none;}
+  .vs-list li::before{content:"";position:absolute;left:4px;top:13px;width:7px;height:7px;border-radius:50%;background:var(--gold);}
+  .vs-foot{font-size:.85rem;color:var(--gray-500);line-height:1.6;}
+  .vs-cta-strip{margin-top:26px;background:var(--ink);color:#fff;border-radius:var(--radius);padding:26px 34px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;}
+  .vs-cta-strip p{margin:0;font-size:1.02rem;color:rgba(255,255,255,.88);}
+
+  /* PROCESS 6 STEPS */
+  .oem-process{background:var(--ivory);}
+  .oem-steps6{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  .oem-step6{background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);overflow:hidden;transition:.3s var(--ease);}
+  .oem-step6:hover{transform:translateY(-4px);box-shadow:0 20px 40px -28px rgba(0,0,0,.18);}
+  .oem-step6-img{aspect-ratio:4/3;overflow:hidden;background:var(--gray-100);}
+  .oem-step6-img img{width:100%;height:100%;object-fit:cover;transition:.5s var(--ease);}
+  .oem-step6:hover .oem-step6-img img{transform:scale(1.04);}
+  .oem-step6-num{font-family:'Cormorant Garamond',Georgia,serif;font-size:2.4rem;font-weight:600;color:var(--gold);line-height:1;margin:22px 24px 0;}
+  .oem-step6 h4{font-size:1.05rem;font-weight:700;margin:12px 24px 8px;color:var(--ink);}
+  .oem-step6 p{color:var(--gray-700);font-size:.88rem;line-height:1.65;margin:0 24px 24px;}
+
+  /* CUSTOMISE TILES */
+  .oem-custom{background:var(--white);}
   .oem-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
   .oem-tile{background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);overflow:hidden;transition:.3s var(--ease);}
   .oem-tile:hover{border-color:var(--ink);transform:translateY(-4px);box-shadow:0 20px 40px -25px rgba(0,0,0,.16);}
@@ -234,6 +367,30 @@
   .oem-tile:hover .oem-tile-img img{transform:scale(1.04);}
   .oem-tile h4{font-size:1.05rem;font-weight:700;margin:18px 20px 8px;color:var(--ink);}
   .oem-tile p{color:var(--gray-700);font-size:.88rem;line-height:1.62;margin:0 20px 22px;}
+
+  /* QUALITY CONTROL */
+  .oem-qc{background:var(--gray-100);}
+  .qc-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+  .qc-card{background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);overflow:hidden;}
+  .qc-card-img{aspect-ratio:4/3;overflow:hidden;background:var(--gray-100);}
+  .qc-card-img img{width:100%;height:100%;object-fit:cover;}
+  .qc-card h4{font-size:.98rem;font-weight:700;margin:16px 18px 6px;color:var(--ink);}
+  .qc-card p{color:var(--gray-700);font-size:.84rem;line-height:1.6;margin:0 18px 20px;}
+  .qc-note{text-align:center;color:var(--gray-500);font-size:.86rem;margin:26px auto 0;max-width:680px;line-height:1.6;}
+
+  /* MOQ & LEAD TIME */
+  .oem-cost{background:var(--white);}
+  .big-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:920px;margin:0 auto 34px;}
+  .big-num{background:var(--gray-100);border:1px solid var(--gray-300);border-radius:var(--radius);padding:30px 18px;text-align:center;}
+  .bn-value{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(2.6rem,5vw,3.6rem);font-weight:600;color:var(--ink);line-height:1;}
+  .bn-label{font-size:.78rem;color:var(--gray-500);text-transform:uppercase;letter-spacing:.07em;margin-top:12px;line-height:1.5;}
+  .cost-table-wrap{max-width:920px;margin:0 auto;background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);overflow:hidden;}
+  .cost-table{width:100%;border-collapse:collapse;}
+  .cost-table th{background:var(--ink);color:#fff;text-align:left;padding:16px 20px;font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;font-weight:600;}
+  .cost-table td{padding:18px 20px;border-top:1px solid var(--gray-300);font-size:.92rem;color:var(--gray-700);vertical-align:top;line-height:1.5;}
+  .cost-table td:first-child{font-weight:600;color:var(--ink);}
+  .cost-note{padding:16px 20px 4px;margin:0;font-size:.8rem;color:var(--gray-500);line-height:1.6;border-top:1px dashed var(--gray-300);background:var(--gray-100);}
+  .cost-note + .cost-note{padding-bottom:18px;border-top:none;}
 
   /* FEATURE / PROMISE */
   .oem-feature{background:var(--white);}
@@ -247,26 +404,8 @@
   .tooling-note .tn-line + .tn-line{margin-top:2px;}
   .feature-box .btn{margin-top:6px;}
 
-  /* COST TABLE */
-  .oem-cost{background:var(--gray-100);}
-  .cost-table-wrap{max-width:920px;margin:0 auto;background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);overflow:hidden;}
-  .cost-table{width:100%;border-collapse:collapse;}
-  .cost-table th{background:var(--ink);color:#fff;text-align:left;padding:16px 20px;font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;font-weight:600;}
-  .cost-table td{padding:18px 20px;border-top:1px solid var(--gray-300);font-size:.92rem;color:var(--gray-700);vertical-align:top;line-height:1.5;}
-  .cost-table td:first-child{font-weight:600;color:var(--ink);}
-  .cost-note{padding:16px 20px 18px;margin:0;font-size:.8rem;color:var(--gray-500);line-height:1.6;border-top:1px dashed var(--gray-300);background:var(--gray-100);}
-
-  /* PROCESS */
-  .oem-process{background:var(--ivory);}
-  .oem-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
-  .oem-step{background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);padding:34px 26px;position:relative;transition:.3s var(--ease);}
-  .oem-step:hover{transform:translateY(-4px);box-shadow:0 20px 40px -28px rgba(0,0,0,.18);}
-  .oem-step-num{font-family:'Cormorant Garamond',Georgia,serif;font-size:2.6rem;font-weight:600;color:var(--gold);line-height:1;margin-bottom:16px;}
-  .oem-step h4{font-size:1.05rem;font-weight:700;margin-bottom:10px;color:var(--ink);}
-  .oem-step p{color:var(--gray-700);font-size:.88rem;line-height:1.65;}
-
   /* FAQ */
-  .oem-faq{background:var(--white);}
+  .oem-faq{background:var(--ivory);}
   .wrap-narrow{max-width:860px;}
   .faq-list{border-top:1px solid var(--gray-300);}
   .faq-item{border-bottom:1px solid var(--gray-300);}
@@ -280,23 +419,34 @@
   /* CTA */
   .cta-band{background:var(--ink);color:#fff;text-align:center;}
   .cta-band .section-title{color:#fff;}
-  .cta-band p{color:rgba(255,255,255,.75);font-size:1.05rem;max-width:560px;margin:14px auto 28px;}
+  .cta-band > .wrap > p{color:rgba(255,255,255,.75);font-size:1.05rem;max-width:640px;margin:14px auto 0;}
+  .cta-send{margin:24px auto 30px;max-width:640px;text-align:center;}
+  .cta-send-head{display:block;font-size:.78rem;text-transform:uppercase;letter-spacing:.09em;color:var(--gold-soft);margin-bottom:12px;}
+  .cta-send-list{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;}
+  .cta-send-list li{position:relative;color:rgba(255,255,255,.85);font-size:.94rem;padding-left:16px;}
+  .cta-send-list li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--gold);}
 
   @media(max-width:1024px){
     .oem-highlights{grid-template-columns:repeat(2,1fr);}
-    .oem-steps{grid-template-columns:repeat(2,1fr);}
+    .oem-steps6{grid-template-columns:repeat(2,1fr);}
     .oem-tiles{grid-template-columns:repeat(2,1fr);}
+    .qc-cards{grid-template-columns:repeat(2,1fr);}
+    .vs-grid{grid-template-columns:1fr;}
   }
   @media(max-width:768px){
     .oem-page section{padding:64px 0;}
     .oem-hero{padding:130px 0 70px;min-height:auto;}
     .oem-highlights{grid-template-columns:1fr 1fr;gap:14px;}
     .oh-item{padding:22px 14px;}
-    .feature-box{padding:44px 22px;}
-    .oem-steps{grid-template-columns:1fr;}
+    .vs-card-body{padding:22px 20px 20px;}
+    .vs-cta-strip{padding:20px;}
+    .oem-steps6{grid-template-columns:1fr;}
     .oem-tiles{grid-template-columns:1fr;}
+    .qc-cards{grid-template-columns:1fr;}
+    .big-nums{grid-template-columns:1fr;gap:12px;}
     .cost-table th{padding:12px 12px;}
     .cost-table td{padding:12px 12px;font-size:.84rem;}
     .cost-note{padding:12px;}
+    .feature-box{padding:44px 22px;}
   }
 </style>

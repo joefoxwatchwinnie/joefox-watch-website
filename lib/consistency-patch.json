@@ -1,22 +1,29 @@
 {
-  "v": 3,
+  "v": 4,
   "oem_en": {
-    "title": "Your Brand. Our Manufacturing.",
-    "subtitle": "Private label and full OEM/ODM watch development from our Guangzhou factory — 100–300 pcs MOQ by style, sampling in 15–20 days.",
+    "title": "Your Brand. Our Watch Manufacturing.",
+    "subtitle": "JOEFOX provides wholesale, private label and custom watch manufacturing from our Guangzhou factory — from selecting an existing design to full OEM development, we support your project through selection, sampling, production and quality inspection.",
     "sample_lead": "15–20 days",
-    "mass_lead": "20–30 days (custom 40–50)"
+    "mass_lead": "20–30 days (custom 50–60)",
+    "content": "From a single logo on an existing model to a completely new development — we support your project through design confirmation, sampling, production and quality inspection."
   },
   "oem_zh": {
-    "title": "您的品牌，我们的制造",
-    "subtitle": "广州工厂承接私标贴牌与全新 OEM/ODM 手表开发——起订量按款式 100–300 只，打样 15–20 天。",
+    "title": "您的品牌，我们的手表制造",
+    "subtitle": "广州工厂承接批发、私标贴牌与定制手表制造——从现有款式贴牌到全新 OEM 开发，我们与您一起完成选款、打样、量产与质检全流程。",
     "sample_lead": "15–20 天",
-    "mass_lead": "20–30 天（定制 40–50 天）"
+    "mass_lead": "20–30 天（定制 50–60 天）",
+    "content": "从现有款式加一个 logo，到全新产品开发——我们与您一起完成设计确认、打样、量产与质检。"
   },
   "oem_ar": {
-    "title": "علامتك. تصنيعنا.",
-    "subtitle": "تطوير ساعات بملكية خاصة وOEM/ODM كامل من مصنعنا في قوانغتشو — الحد الأدنى 100–300 قطعة حسب الطراز، والعينات خلال 15–20 يوماً.",
+    "title": "علامتك. تصنيع ساعاتنا.",
+    "subtitle": "تقدّم JOEFOX تصنيع ساعات بالجملة والملكية الخاصة والتخصيص الكامل من مصنعنا في قوانغتشو — من اختيار تصميم موجود إلى تطوير OEM كامل، وندعم مشروعك في الاختيار والعيّنات والإنتاج وفحص الجودة.",
     "sample_lead": "15–20 يوماً",
-    "mass_lead": "20–30 يوماً (المخصص 40–50)"
+    "mass_lead": "20–30 يوماً (المخصص 50–60)",
+    "content": "من شعار واحد على طراز موجود إلى تطوير منتج جديد تماماً — ندعم مشروعك عبر تأكيد التصميم والعيّنات والإنتاج وفحص الجودة."
+  },
+  "pages_oem": {
+    "title": "OEM & ODM Watch Manufacturing | Custom Watch Factory - JOEFOX",
+    "meta_description": "OEM & ODM watch manufacturing: custom dial, logo engraving, MOQ 100–300 pcs, sampling 15–20 days. Stock models ship in 7–15 days, standard production 20–30 days, custom projects 50–60 days. Reference times, confirmed per model."
   },
   "factory_page_zh": {
     "milestones": {

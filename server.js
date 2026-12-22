@@ -51,6 +51,7 @@ const db = require('./lib/db');
     if (patch.oem_en) db.updateOEM(patch.oem_en);
     if (patch.oem_zh) db.setZh('oem_zh', Object.assign({}, db.getZh('oem_zh') || {}, patch.oem_zh));
     if (patch.oem_ar) db.setZh('oem_ar', Object.assign({}, db.getZh('oem_ar') || {}, patch.oem_ar));
+    if (patch.pages_oem) db.updatePages({ oem: Object.assign({}, db.getPage('oem'), patch.pages_oem) });
     ['factory_page_zh', 'factory_page_ar'].forEach(k => {
       const p = patch[k];
       if (!p) return;
@@ -88,7 +89,7 @@ const TRADE_DEFAULTS = {
   pack_bulk: '200 pcs / carton (poly bag, no gift box)',
   pack_note: 'Carton size, gross weight and CBM are confirmed per model, calculated from the actual product weight.',
   sample_lead: '15–20 days',
-  bulk_lead: '20–30 days after sample approval for standard orders (custom projects 40–50 days)',
+  bulk_lead: '20–30 days after sample approval for standard orders (custom projects 50–60 days)',
   bulk_note: 'The exact schedule depends on the model, colour split and order quantity.',
   // 现货款（热卖常备库存）：不需要打样，确认订单后直接出货
   ready_days: '5',
