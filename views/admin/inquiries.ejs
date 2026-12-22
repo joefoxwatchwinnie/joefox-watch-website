@@ -21,6 +21,9 @@
       <span class="hint" style="margin-left:10px;"><%= q.created_at.slice(0,16).replace('T',' ') %></span>
       <div style="margin-top:6px;font-size:.85rem;color:#555;">
         <span class="tag"><%= q.type === 'sample' ? '🎁 SAMPLE' : (q.type === 'order' ? '🧾 ORDER LIST' : (q.type === 'chat' ? '💬 LIVE CHAT' : '📩 INQUIRY')) %></span>
+        <% if (q.lead_type && q.lead_type !== 'general' && q.type === 'inquiry') { %><span class="tag" style="background:#fff3e0;color:#b45309;"><%= q.lead_type.toUpperCase() %></span><% } %>
+        <% if (q.source) { %><span class="tag" style="background:#eceff1;color:#455a64;">from <%= q.source %></span><% } %>
+        <% if (q.attachment) { %><span class="tag" style="background:#ede7f6;color:#4527a0;"><a href="<%= q.attachment %>" target="_blank" style="color:inherit;text-decoration:none;">📎 <%= q.attachment_name || 'file' %></a></span><% } %>
         <span class="tag" style="background:<%= q.status==='new' ? '#fdecea;color:#b71c1c;' : '#eef;color:#335;' %>"><%= q.status.toUpperCase() %></span>
         <% if (q.email_sent) { %><span class="tag" style="background:#e8f5e9;color:#1b5e20;">MAIL SENT</span><% } %>
       </div>

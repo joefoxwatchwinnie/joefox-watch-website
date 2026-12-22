@@ -40,9 +40,32 @@ const db = require('./lib/db');
     }
   } catch (e) { /* patch 缺失不影响启动 */ }
 })();
+
+// 数据一致性补丁 v2（2026-12-22 老板定稿口径）：zh/ar 镜像里的年份时间线（品牌 2011）、
+// 迪拜「全系列现货」收敛为「精选型号与样品」、OEM 打样/量产周期对齐 15–20 / 20–30 天。
+// 版本标记幂等——只写一次，之后老板在后台的编辑不会被覆盖。
+(function seedConsistencyPatch() {
+  try {
+    const patch = JSON.parse(fs.readFileSync(path.join(__dirname, 'lib', 'consistency-patch.json'), 'utf8'));
+    if (String(db.getZh('_consistencyV') || '') === String(patch.v)) return;
+    if (patch.oem_en) db.updateOEM(patch.oem_en);
+    if (patch.oem_zh) db.setZh('oem_zh', Object.assign({}, db.getZh('oem_zh') || {}, patch.oem_zh));
+    if (patch.oem_ar) db.setZh('oem_ar', Object.assign({}, db.getZh('oem_ar') || {}, patch.oem_ar));
+    ['factory_page_zh', 'factory_page_ar'].forEach(k => {
+      const p = patch[k];
+      if (!p) return;
+      const fp = Object.assign({}, db.getZh(k) || {});
+      if (p.milestones) fp.milestones = p.milestones;
+      if (p.dubai_text && fp.dubai) fp.dubai = Object.assign({}, fp.dubai, { text: p.dubai_text });
+      db.setZh(k, fp);
+    });
+    db.setZh('_consistencyV', String(patch.v));
+    console.log('[i18n] applied consistency patch v' + patch.v);
+  } catch (e) { /* patch 缺失不影响启动 */ }
+})();
 const { t, langs, langNames } = require('./lib/i18n');
 const { sendInquiryEmails } = require('./lib/mailer');
-const { upload, pdfUpload, uploadMixed, deleteUpload, optimizeImage, ensureMobileVariant } = require('./lib/upload');
+const { upload, pdfUpload, uploadMixed, inquiryUpload, deleteUpload, optimizeImage, ensureMobileVariant } = require('./lib/upload');
 const quote = require('./lib/quote');
 const packaging = require('./lib/packaging');
 const quotationFile = require('./lib/quotation-file');
@@ -64,8 +87,8 @@ const TRADE_DEFAULTS = {
   pack_boxed: '100 pcs / carton (each watch in a gift box)',
   pack_bulk: '200 pcs / carton (poly bag, no gift box)',
   pack_note: 'Carton size, gross weight and CBM are confirmed per model, calculated from the actual product weight.',
-  sample_lead: '15 days',
-  bulk_lead: 'Within 30 days after sample approval',
+  sample_lead: '15–20 days',
+  bulk_lead: '20–30 days after sample approval for standard orders (custom projects 40–50 days)',
   bulk_note: 'The exact schedule depends on the model, colour split and order quantity.',
   // 现货款（热卖常备库存）：不需要打样，确认订单后直接出货
   ready_days: '5',
@@ -394,6 +417,33 @@ app.get('/api/blog-search', (req, res) => {
   res.json({ results: hits });
 });
 
+// 访客统计埋点：前端页面加载后上报。记录 path / 博客 slug / 国家 / referer。
+// 国家优先用 Cloudflare 的 CF-IPCountry（免费），再 fallback 到 Accept-Language。
+app.post('/api/track', (req, res) => {
+  try {
+    const body = req.body || {};
+    const path = String(body.path || req.headers.referer || '').replace(/^https?:\/\/[^/]+/, '') || '/';
+    const slug = String(body.slug || '');
+    let country = String(req.headers['cf-ipcountry'] || '').trim().toUpperCase();
+    if (!country) {
+      // fallback：从 Accept-Language 猜地区（粗粒度）
+      const al = String(req.headers['accept-language'] || '');
+      const m = al.match(/[-,]([A-Za-z]{2})($|,|;)/) || al.match(/^([A-Za-z]{2})[-_,;]/);
+      if (m) country = m[1].toUpperCase();
+    }
+    // 只记录站内页面访问，跳过后台和 API/静态资源
+    if (path.startsWith('/admin') || path.startsWith('/api/') || /\.[a-z0-9]{2,4}$/i.test(path)) {
+      return res.json({ ok: true, skipped: true });
+    }
+    db.trackVisit({ path, slug, country, referer: req.headers.referer || '' });
+    res.set('Cache-Control', 'no-store');
+    res.json({ ok: true });
+  } catch (e) {
+    res.set('Cache-Control', 'no-store');
+    res.json({ ok: false });
+  }
+});
+
 app.get('/our-factory', (req, res) => {
   const settings = db.getSettings();
   const data = { settings, factory: db.getFactory(), factoryPage: withLang(req, db.getFactoryPage(), 'factory_page'), advantages: db.getAdvantages(), footer: db.getFooter() };
@@ -422,9 +472,10 @@ app.get('/sample-request', (req, res) => {
 app.get('/contact', (req, res) => {
   const settings = db.getSettings();
   const fp = db.getFactoryPage() || {};
+  const leadType = ['wholesale', 'oem', 'general'].includes(req.query.type) ? req.query.type : '';
   const data = {
     settings, contact: withLang(req, db.getContact(), 'contact'), footer: db.getFooter(),
-    products: db.getProducts(), preselect: req.query.product || '', dubai: fp.dubai || null
+    products: db.getProducts(), preselect: req.query.product || '', leadType, dubai: fp.dubai || null
   };
   const meta = db.getPage('contact');
   res.render('public/contact', { layout: 'public/layout', page: 'contact', path: req.path, meta, ...data });
@@ -482,6 +533,16 @@ async function createInquiry(settings, fields) {
   return inquiry;
 }
 
+// 询盘类型打标 + 来源页追踪（OEM 页、产品页等入口统一汇入 /contact）
+const LEAD_TYPES = ['general', 'wholesale', 'oem'];
+function inquirySource(req) {
+  if (req.body && req.body.source) return String(req.body.source).slice(0, 60);
+  try {
+    const ref = req.headers && req.headers.referer;
+    return ref ? new URL(ref).pathname.slice(0, 60) : '';
+  } catch (e) { return ''; }
+}
+
 async function handleInquiry(req, res, type) {
   const settings = db.getSettings();
   const v = validateContact(req.body);
@@ -490,8 +551,13 @@ async function handleInquiry(req, res, type) {
     return res.redirect(req.headers.referer || '/contact');
   }
   const product = req.body.product_id ? db.getProduct(req.body.product_id) : null;
+  const leadType = LEAD_TYPES.includes(req.body.lead_type) ? req.body.lead_type : 'general';
   await createInquiry(settings, {
     type: type || 'inquiry',
+    lead_type: leadType,
+    source: inquirySource(req),
+    attachment: req.file ? '/uploads/' + req.file.filename : null,
+    attachment_name: req.file ? req.file.originalname : '',
     ref: quote.makeRef('JF'),
     name: v.name,
     company: String(req.body.company || '').trim(),
@@ -508,7 +574,7 @@ async function handleInquiry(req, res, type) {
   res.redirect('/contact');
 }
 
-app.post('/inquiry', (req, res) => handleInquiry(req, res, 'inquiry'));
+app.post('/inquiry', inquiryUpload.single('attachment'), (req, res) => handleInquiry(req, res, 'inquiry'));
 app.post('/sample-request', (req, res) => handleInquiry(req, res, 'sample'));
 
 // ---------- 订货清单（多款合并询盘）----------
@@ -841,6 +907,66 @@ app.get('/admin', requireAuth, (req, res) => {
   });
 });
 
+// ===================== ANALYTICS (访客统计) =====================
+app.get('/admin/analytics', requireAuth, (req, res) => {
+  const visits = db.getVisits();
+  const now = new Date();
+  const dayKey = (d) => d.toISOString().slice(0, 10); // YYYY-MM-DD（UTC）
+
+  // 近 30 天趋势（按天聚合，UTC）
+  const trend = [];
+  const dayMap = {};
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(now.getTime() - i * 86400000);
+    const k = dayKey(d);
+    dayMap[k] = { date: k, count: 0 };
+  }
+  visits.forEach(v => {
+    const k = dayKey(new Date(v.time));
+    if (dayMap[k]) dayMap[k].count++;
+  });
+  for (let i = 29; i >= 0; i--) {
+    const k = dayKey(new Date(now.getTime() - i * 86400000));
+    trend.push(dayMap[k]);
+  }
+
+  const todayK = dayKey(now);
+  const yestK = dayKey(new Date(now.getTime() - 86400000));
+  const today = visits.filter(v => dayKey(new Date(v.time)) === todayK).length;
+  const yesterday = visits.filter(v => dayKey(new Date(v.time)) === yestK).length;
+
+  // 博客浏览量排行（按 slug）
+  const postViews = {};
+  visits.forEach(v => { if (v.slug) postViews[v.slug] = (postViews[v.slug] || 0) + 1; });
+  const posts = db.getAllPosts();
+  const blogRows = Object.entries(postViews)
+    .map(([slug, count]) => {
+      const p = posts.find(x => x.slug === slug);
+      return { slug, count, title: p ? p.title : slug };
+    })
+    .sort((a, b) => b.count - a.count);
+
+  // 国家分布
+  const countryMap = {};
+  visits.forEach(v => {
+    const c = (v.country || 'Unknown') || 'Unknown';
+    countryMap[c] = (countryMap[c] || 0) + 1;
+  });
+  const countries = Object.entries(countryMap)
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count);
+
+  // 总访问、独立路径数
+  const total = visits.length;
+  const uniquePaths = new Set(visits.map(v => v.path)).size;
+
+  res.render('admin/analytics', {
+    page: 'analytics', title: 'Visitor Analytics',
+    total, today, yesterday, uniquePaths,
+    trend, blogRows, countries
+  });
+});
+
 // ===================== SETTINGS =====================
 
 app.get('/admin/settings', requireAuth, (req, res) => {
@@ -1100,10 +1226,14 @@ function mergeUploadedImages(fields, files) {
 app.post('/admin/products/add', requireAuth, upload.any(), (req, res) => {
   const parsed = mergeUploadedImages(parseProductBody(req.body, null), req.files);
   const fields = parsed.fields;
+  // 支持指定 ID（同步脚本恢复产品时保留原 URL）；仅接受安全的短横线小写串
+  const customId = String(req.body.id || '').trim().toLowerCase();
+  const bodyImg = String(req.body.image || '').trim();
+  const imgOk = /^\/(uploads|assets)\/[\w\-./]+\.(jpe?g|png|gif|webp)$/i.test(bodyImg);
   const product = {
     ...fields,
-    id: 'prod-' + Math.random().toString(36).slice(2, 8),
-    image: parsed.main ? '/uploads/' + parsed.main.filename : '/assets/placeholders/product.svg',
+    id: /^[a-z0-9][a-z0-9-]{1,30}$/.test(customId) ? customId : 'prod-' + Math.random().toString(36).slice(2, 8),
+    image: parsed.main ? '/uploads/' + parsed.main.filename : (imgOk ? bodyImg : '/assets/placeholders/product.svg'),
     sort_order: parseInt(req.body.sort_order) || 999,
     active: true
   };
@@ -1406,7 +1536,7 @@ app.post('/admin/blog/:id/image', requireAuth, (req, res) => {
   if (!p) return res.status(404).json({ ok: false, error: 'Post not found' });
   const img = String(req.body.image || '').trim();
   if (!img) return res.status(400).json({ ok: false, error: 'image required' });
-  if (img.includes('..') || !/^\/uploads\/[\w\-./]+\.(jpe?g|png|gif|webp)$/i.test(img)) {
+  if (img.includes('..') || !/^\/(uploads|assets)\/[\w\-./]+\.(jpe?g|png|gif|webp)$/i.test(img)) {
     return res.status(400).json({ ok: false, error: 'bad image path' });
   }
   const updated = db.updatePost(p.id, { image: img });

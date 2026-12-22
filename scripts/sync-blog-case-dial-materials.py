@@ -17,7 +17,7 @@ EXCERPT = ('Understanding stainless steel, alloy cases, mineral glass, electropl
            'and how material selection affects watch quality, durability and wholesale pricing.')
 CATEGORY = 'Materials & Craftsmanship'
 RELATED = 'watch-brand-cost-breakdown,watch-strap-materials-steel-silicone-pu-nylon-buyers-guide'
-COVER = '/assets/blog/blog-cover-case-materials.jpg'
+COVER = '/assets/blog/blog-cover-case-materials-v2.jpg'
 
 
 def get_ids(s, base):

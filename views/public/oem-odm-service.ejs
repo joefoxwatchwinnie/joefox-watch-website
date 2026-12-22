@@ -9,6 +9,10 @@
       <div class="eyebrow reveal"><%= t('oem.eyebrow') %></div>
       <h1 class="reveal"><%= oem.title %></h1>
       <p class="reveal"><%= oem.subtitle %></p>
+      <div class="oem-hero-actions reveal">
+        <a href="/contact?type=oem" class="btn btn-light"><%= t('oem.cta_start') %></a>
+        <a href="#oem-process" class="btn btn-ghost-light"><%= t('oem.cta_how') %></a>
+      </div>
     </div>
   </section>
 
@@ -36,6 +40,49 @@
     </div>
   </section>
 
+  <!-- WHAT YOU CAN CUSTOMISE -->
+  <section class="oem-custom">
+    <div class="wrap">
+      <div class="sec-head center reveal">
+        <div class="eyebrow"><%= t('oem.custom_eyebrow') %></div>
+        <h2 class="section-title"><%= t('oem.custom_title') %></h2>
+        <p class="sec-sub"><%= t('oem.custom_sub') %></p>
+      </div>
+      <div class="oem-tiles">
+        <div class="oem-tile reveal">
+          <div class="oem-tile-img"><img src="/uploads/oem/dial2.jpg" alt="Custom dial printing and logo" loading="lazy"></div>
+          <h4><%= t('oem.custom_1_title') %></h4>
+          <p><%= t('oem.custom_1_desc') %></p>
+        </div>
+        <div class="oem-tile reveal">
+          <div class="oem-tile-img"><img src="/uploads/oem/engraving.jpg" alt="Caseback laser logo engraving" loading="lazy"></div>
+          <h4><%= t('oem.custom_2_title') %></h4>
+          <p><%= t('oem.custom_2_desc') %></p>
+        </div>
+        <div class="oem-tile reveal">
+          <div class="oem-tile-img"><img src="/assets/oem/oem-tile-case-finish.jpg" alt="Case colour and finish options" loading="lazy"></div>
+          <h4><%= t('oem.custom_3_title') %></h4>
+          <p><%= t('oem.custom_3_desc') %></p>
+        </div>
+        <div class="oem-tile reveal">
+          <div class="oem-tile-img"><img src="/assets/oem/oem-tile-straps.jpg" alt="Strap materials and colour options" loading="lazy"></div>
+          <h4><%= t('oem.custom_4_title') %></h4>
+          <p><%= t('oem.custom_4_desc') %></p>
+        </div>
+        <div class="oem-tile reveal">
+          <div class="oem-tile-img"><img src="/uploads/oem/oem-hands-indexes.jpg" alt="Custom hands and applied indexes" loading="lazy"></div>
+          <h4><%= t('oem.custom_5_title') %></h4>
+          <p><%= t('oem.custom_5_desc') %></p>
+        </div>
+        <div class="oem-tile reveal">
+          <div class="oem-tile-img"><img src="/uploads/oem/modification.jpg" alt="New case and product development" loading="lazy"></div>
+          <h4><%= t('oem.custom_6_title') %></h4>
+          <p><%= t('oem.custom_6_desc') %></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- BRAND PROMISE -->
   <section class="oem-feature">
     <div class="wrap">
@@ -43,13 +90,56 @@
         <div class="eyebrow"><%= t('oem.customization_eyebrow') %></div>
         <p class="feature-line"><%= oem.content %></p>
         <p class="tooling-note"><% t('oem.tooling_note').split(/(?<=[。.;；])\s*/).filter(Boolean).forEach(function(s){ %><span class="tn-line"><%= s %></span><% }) %></p>
-        <a href="/contact" class="btn btn-light"><%= t('oem.cta_start') %></a>
+        <a href="/contact?type=oem" class="btn btn-light"><%= t('oem.cta_start') %></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- COST & LEAD TIME -->
+  <section class="oem-cost">
+    <div class="wrap">
+      <div class="sec-head center reveal">
+        <div class="eyebrow"><%= t('oem.cost_eyebrow') %></div>
+        <h2 class="section-title"><%= t('oem.cost_title') %></h2>
+      </div>
+      <div class="cost-table-wrap reveal">
+        <table class="cost-table">
+          <thead>
+            <tr>
+              <th><%= t('oem.cost_th_type') %></th>
+              <th><%= t('oem.cost_th_moq') %></th>
+              <th><%= t('oem.cost_th_sample') %></th>
+              <th><%= t('oem.cost_th_mass') %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><%= t('oem.cost_r1_type') %></td>
+              <td><%= t('oem.cost_r1_moq') %></td>
+              <td><%= t('oem.cost_r1_sample') %></td>
+              <td><%= t('oem.cost_r1_mass') %></td>
+            </tr>
+            <tr>
+              <td><%= t('oem.cost_r2_type') %></td>
+              <td><%= t('oem.cost_r2_moq') %></td>
+              <td><%= t('oem.cost_r2_sample') %></td>
+              <td><%= t('oem.cost_r2_mass') %></td>
+            </tr>
+            <tr>
+              <td><%= t('oem.cost_r3_type') %></td>
+              <td><%= t('oem.cost_r3_moq') %></td>
+              <td><%= t('oem.cost_r3_sample') %></td>
+              <td><%= t('oem.cost_r3_mass') %></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="cost-note"><%= t('oem.cost_note') %></p>
       </div>
     </div>
   </section>
 
   <!-- PROCESS -->
-  <section class="oem-process">
+  <section class="oem-process" id="oem-process">
     <div class="wrap">
       <div class="sec-head center reveal">
         <div class="eyebrow"><%= t('oem.process_eyebrow') %></div>
@@ -80,22 +170,19 @@
     </div>
   </section>
 
-  <!-- SERVICES -->
-  <section class="oem-services">
-    <div class="wrap">
+  <!-- FAQ -->
+  <section class="oem-faq">
+    <div class="wrap wrap-narrow">
       <div class="sec-head center reveal">
-        <div class="eyebrow"><%= t('oem.offer_eyebrow') %></div>
-        <h2 class="section-title"><%= t('oem.offer_title') %></h2>
+        <div class="eyebrow"><%= t('oem.faq_eyebrow') %></div>
+        <h2 class="section-title"><%= t('oem.faq_title') %></h2>
       </div>
-      <div class="oem-grid">
-        <% oem.services.forEach((svc, idx) => { %>
-        <div class="oem-card reveal">
-          <div class="oem-img"><img src="<%= svc.image || '/assets/placeholders/product.svg' %>" alt="<%= svc.title %>" loading="lazy"></div>
-          <div class="oem-body">
-            <h4><%= svc.title %></h4>
-            <p><%= svc.desc %></p>
-          </div>
-        </div>
+      <div class="faq-list reveal">
+        <% [1,2,3,4,5,6].forEach(function(i){ %>
+        <details class="faq-item">
+          <summary><%= t('oem.faq_q' + i) %><span class="faq-chev" aria-hidden="true"></span></summary>
+          <p><%= t('oem.faq_a' + i) %></p>
+        </details>
         <% }) %>
       </div>
     </div>
@@ -106,7 +193,7 @@
     <div class="wrap reveal">
       <h2 class="section-title"><%= t('oem.cta_title') %></h2>
       <p><%= t('oem.cta_desc') %></p>
-      <a href="/contact" class="btn btn-light"><%= t('oem.cta_contact') %></a>
+      <a href="/contact?type=oem" class="btn btn-light"><%= t('oem.cta_contact') %></a>
     </div>
   </section>
 </main>
@@ -123,13 +210,30 @@
   .oem-hero .eyebrow{color:var(--gold-soft);}
   .oem-hero h1{font-size:clamp(2.4rem,6vw,4.2rem);font-weight:700;letter-spacing:-.02em;line-height:1.05;margin-bottom:18px;}
   .oem-hero p{color:rgba(255,255,255,.82);font-size:1.25rem;max-width:640px;line-height:1.55;}
+  .oem-hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:32px;}
+  .btn-ghost-light{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);}
+  .btn-ghost-light:hover{background:rgba(255,255,255,.12);border-color:#fff;}
 
   /* STATS */
   .oem-stats{background:var(--white);padding-top:80px;padding-bottom:0;}
   .oem-highlights{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
   .oh-item{background:var(--gray-100);border:1px solid var(--gray-300);border-radius:var(--radius);padding:30px 20px;text-align:center;}
   .oh-item span{display:block;font-size:.72rem;color:var(--gray-500);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;}
-  .oh-item strong{font-size:clamp(1.3rem,2.4vw,1.7rem);font-weight:700;color:var(--ink);}
+  .oh-item strong{font-size:clamp(1.1rem,2.2vw,1.5rem);font-weight:700;color:var(--ink);}
+
+  /* CUSTOMISE TILES */
+  .oem-custom{background:var(--ivory);}
+  .sec-head{margin-bottom:52px;}
+  .sec-head.center{text-align:center;}
+  .sec-sub{color:var(--gray-700);max-width:680px;margin:14px auto 0;font-size:1rem;line-height:1.6;}
+  .oem-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+  .oem-tile{background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);overflow:hidden;transition:.3s var(--ease);}
+  .oem-tile:hover{border-color:var(--ink);transform:translateY(-4px);box-shadow:0 20px 40px -25px rgba(0,0,0,.16);}
+  .oem-tile-img{aspect-ratio:4/3;overflow:hidden;background:var(--gray-100);}
+  .oem-tile-img img{width:100%;height:100%;object-fit:cover;transition:.5s var(--ease);}
+  .oem-tile:hover .oem-tile-img img{transform:scale(1.04);}
+  .oem-tile h4{font-size:1.05rem;font-weight:700;margin:18px 20px 8px;color:var(--ink);}
+  .oem-tile p{color:var(--gray-700);font-size:.88rem;line-height:1.62;margin:0 20px 22px;}
 
   /* FEATURE / PROMISE */
   .oem-feature{background:var(--white);}
@@ -143,10 +247,17 @@
   .tooling-note .tn-line + .tn-line{margin-top:2px;}
   .feature-box .btn{margin-top:6px;}
 
+  /* COST TABLE */
+  .oem-cost{background:var(--gray-100);}
+  .cost-table-wrap{max-width:920px;margin:0 auto;background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);overflow:hidden;}
+  .cost-table{width:100%;border-collapse:collapse;}
+  .cost-table th{background:var(--ink);color:#fff;text-align:left;padding:16px 20px;font-size:.78rem;text-transform:uppercase;letter-spacing:.07em;font-weight:600;}
+  .cost-table td{padding:18px 20px;border-top:1px solid var(--gray-300);font-size:.92rem;color:var(--gray-700);vertical-align:top;line-height:1.5;}
+  .cost-table td:first-child{font-weight:600;color:var(--ink);}
+  .cost-note{padding:16px 20px 18px;margin:0;font-size:.8rem;color:var(--gray-500);line-height:1.6;border-top:1px dashed var(--gray-300);background:var(--gray-100);}
+
   /* PROCESS */
   .oem-process{background:var(--ivory);}
-  .sec-head{margin-bottom:52px;}
-  .sec-head.center{text-align:center;}
   .oem-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
   .oem-step{background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);padding:34px 26px;position:relative;transition:.3s var(--ease);}
   .oem-step:hover{transform:translateY(-4px);box-shadow:0 20px 40px -28px rgba(0,0,0,.18);}
@@ -154,17 +265,17 @@
   .oem-step h4{font-size:1.05rem;font-weight:700;margin-bottom:10px;color:var(--ink);}
   .oem-step p{color:var(--gray-700);font-size:.88rem;line-height:1.65;}
 
-  /* SERVICES */
-  .oem-services{background:var(--gray-100);}
-  .oem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
-  .oem-card{background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);overflow:hidden;transition:.3s var(--ease);display:flex;flex-direction:column;}
-  .oem-card:hover{border-color:var(--ink);transform:translateY(-4px);box-shadow:0 20px 40px -25px rgba(0,0,0,.15);}
-  .oem-img{aspect-ratio:4/3;overflow:hidden;background:var(--gray-100);}
-  .oem-img img{width:100%;height:100%;object-fit:cover;}
-  .oem-img.noimg{display:flex;align-items:center;justify-content:center;color:var(--gray-500);font-size:.8rem;}
-  .oem-body{padding:20px 22px 26px;flex:1;}
-  .oem-card h4{font-size:1.05rem;font-weight:700;margin-bottom:8px;}
-  .oem-card p{color:var(--gray-700);font-size:.9rem;line-height:1.6;}
+  /* FAQ */
+  .oem-faq{background:var(--white);}
+  .wrap-narrow{max-width:860px;}
+  .faq-list{border-top:1px solid var(--gray-300);}
+  .faq-item{border-bottom:1px solid var(--gray-300);}
+  .faq-item summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 4px;font-size:1.02rem;font-weight:600;color:var(--ink);}
+  .faq-item summary::-webkit-details-marker{display:none;}
+  .faq-item[open] summary{color:var(--gold);}
+  .faq-chev{flex:0 0 10px;width:10px;height:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:.25s var(--ease);margin-right:6px;}
+  .faq-item[open] .faq-chev{transform:rotate(-135deg);}
+  .faq-item p{padding:0 4px 24px;color:var(--gray-700);font-size:.94rem;line-height:1.7;max-width:760px;}
 
   /* CTA */
   .cta-band{background:var(--ink);color:#fff;text-align:center;}
@@ -174,7 +285,7 @@
   @media(max-width:1024px){
     .oem-highlights{grid-template-columns:repeat(2,1fr);}
     .oem-steps{grid-template-columns:repeat(2,1fr);}
-    .oem-grid{grid-template-columns:repeat(2,1fr);}
+    .oem-tiles{grid-template-columns:repeat(2,1fr);}
   }
   @media(max-width:768px){
     .oem-page section{padding:64px 0;}
@@ -183,6 +294,9 @@
     .oh-item{padding:22px 14px;}
     .feature-box{padding:44px 22px;}
     .oem-steps{grid-template-columns:1fr;}
-    .oem-grid{grid-template-columns:1fr;}
+    .oem-tiles{grid-template-columns:1fr;}
+    .cost-table th{padding:12px 12px;}
+    .cost-table td{padding:12px 12px;font-size:.84rem;}
+    .cost-note{padding:12px;}
   }
 </style>

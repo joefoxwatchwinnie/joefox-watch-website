@@ -3,13 +3,13 @@ module.exports = {};
 
 module.exports['why-buy-wholesale-watches-from-joefox-factory'] = `<p class="art-lede">Most suppliers sound identical on the first call: &ldquo;we are a factory, twenty years of experience, our quality is the best&rdquo;. This page answers the questions behind those claims &mdash; what JOEFOX runs with its own machines, how quality is checked before goods leave, and how to verify any of it before you send a deposit.</p>
 
-<div class="art-tldr"><span class="art-tldr-k">In short</span><ol><li>A Guangzhou factory since 1990 &mdash; assembly, plating, dial printing and QC under one roof.</li><li>Quality is five gates, not one final inspection.</li><li>Verify before you pay: video call, sample first, 100 pcs minimum, inspection before the balance.</li></ol></div>
+<div class="art-tldr"><span class="art-tldr-k">In short</span><ol><li>A Guangzhou factory since 2009 &mdash; assembly, plating, dial printing and QC under one roof.</li><li>Quality is five gates, not one final inspection.</li><li>Verify before you pay: video call, sample first, 100 pcs minimum, inspection before the balance.</li></ol></div>
 
 <h2>What JOEFOX actually is</h2>
 
-<p>JOEFOX is a watch manufacturer in Guangzhou, China &mdash; Guangzhou JOEFOX Watch Co., Ltd., making watches since 1990. We are not a trading company that forwards your file to a third-party workshop: the assembly lines, the QC benches and the packing tables are ours, which is why we can quote a delivery date and hold to it.</p>
+<p>JOEFOX is a watch manufacturer in Guangzhou, China &mdash; Guangzhou JOEFOX Watch Co., Ltd., making watches since 2009. Watchmaking has been our trade since 1990, but the company and the JOEFOX brand were established later &mdash; the company in 2009, the brand in 2011. We are not a trading company that forwards your file to a third-party workshop: the assembly lines, the QC benches and the packing tables are ours, which is why we can quote a delivery date and hold to it.</p>
 
-<div class="art-stats"><div><b>1990</b><span>Manufacturing since</span></div><div><b>2,400 m&sup2;</b><span>Assembly &amp; testing</span></div><div><b>80+</b><span>Staff, incl. QC team</span></div><div><b>200k+</b><span>Pieces per year</span></div></div>
+<div class="art-stats"><div><b>2009</b><span>Company established</span></div><div><b>2,400 m&sup2;</b><span>Assembly &amp; testing</span></div><div><b>80+</b><span>Staff, incl. QC team</span></div><div><b>200k+</b><span>Pieces per year</span></div></div>
 
 <figure><img src="/uploads/factory/real-assembly.jpg" alt="Assembly bench — straps and cases are matched to the color sample before packing." loading="lazy"><figcaption>Assembly bench &mdash; straps and cases are matched to the colour sample before packing</figcaption></figure>
 

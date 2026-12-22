@@ -55,7 +55,7 @@
     "logo": "<%= brandBase %>/favicon-512.png",
     "image": "<%= brandBase %>/favicon-512.png",
     "email": "<%= settings.email %>",
-    "foundingDate": "1990",
+    "foundingDate": "2009",
     "slogan": "Time, Well Made",
     "identifier": { "@type": "PropertyValue", "propertyID": "Unified Social Credit Code", "value": "91440111MAD5Y66H46" },
     "address": {
@@ -1026,5 +1026,22 @@
   window.JOEFOX.paint();
   </script>
   <%- script %>
+  <script>
+  (function () {
+    try {
+      // 访客统计埋点：页面加载后上报当前路径（博客详情页额外带 slug）
+      var p = '<%= (typeof path !== "undefined") ? path : "" %>';
+      var slug = '';
+      var m = p.match(/^\/blog\/([a-z0-9\-]+)$/i);
+      if (m) slug = m[1];
+      var payload = JSON.stringify({ path: p, slug: slug });
+      if (navigator.sendBeacon) {
+        navigator.sendBeacon('/api/track', new Blob([payload], { type: 'application/json' }));
+      } else {
+        fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(function () {});
+      }
+    } catch (e) {}
+  })();
+  </script>
 </body>
 </html>
