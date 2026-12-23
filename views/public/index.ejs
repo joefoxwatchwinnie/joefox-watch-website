@@ -24,7 +24,7 @@
   <section class="cover" id="cover">
     <div class="cover-top">
       <p class="cv-kicker reveal"><%= t('home.cover_kicker') %></p>
-      <h1 class="cv-title reveal"><%= t('home.cover_title') %><em><%= t('home.cover_em') %></em></h1>
+      <h1 class="cv-title reveal"><%= t('home.cover_title') %> <em><%= t('home.cover_em') %></em></h1>
       <div class="cv-rule" aria-hidden="true"></div>
 
       <div class="cv-stage reveal">
@@ -78,7 +78,7 @@
             <p class="hero-desc"><%= banner.description %></p>
             <div class="hero-actions">
               <a href="<%= banner.cta_link %>" class="btn-hero"><%= banner.cta_text %> <span aria-hidden="true">&rarr;</span></a>
-              <a href="/oem-odm-service" class="btn-ghost">Partner with us</a>
+              <a href="/oem-odm-service" class="btn-ghost"><%= t('home.slide_cta_oem') %></a>
             </div>
           </div>
         </div>
@@ -137,8 +137,8 @@
           <span class="tl-fill" aria-hidden="true"></span>
           <button class="tl-tab is-on" type="button" role="tab" aria-selected="true" aria-controls="tl-b0"><span class="tl-y">1990</span><span class="tl-t"><%= t('home.tl_tab0') %></span></button>
           <button class="tl-tab" type="button" role="tab" aria-selected="false" aria-controls="tl-b1"><span class="tl-y">2009</span><span class="tl-t"><%= t('home.tl_tab1') %></span></button>
-          <button class="tl-tab" type="button" role="tab" aria-selected="false" aria-controls="tl-b2"><span class="tl-y">2019</span><span class="tl-t"><%= t('home.tl_tab2') %></span></button>
-          <button class="tl-tab" type="button" role="tab" aria-selected="false" aria-controls="tl-b3"><span class="tl-y">2011</span><span class="tl-t"><%= t('home.tl_tab3') %></span></button>
+          <button class="tl-tab" type="button" role="tab" aria-selected="false" aria-controls="tl-b2"><span class="tl-y">2011</span><span class="tl-t"><%= t('home.tl_tab3') %></span></button>
+          <button class="tl-tab" type="button" role="tab" aria-selected="false" aria-controls="tl-b3"><span class="tl-y">2019</span><span class="tl-t"><%= t('home.tl_tab2') %></span></button>
           <button class="tl-tab" type="button" role="tab" aria-selected="false" aria-controls="tl-b4"><span class="tl-y">2025</span><span class="tl-t"><%= t('home.tl_tab4') %></span></button>
         </div>
         <div class="tl-panel">
@@ -151,12 +151,12 @@
             <p class="tl-note"><%= t('home.tl_note1') %></p>
           </div>
           <div class="tl-body" id="tl-b2" role="tabpanel">
-            <p class="tl-lead"><span class="tl-pt"><%= t('home.tl_pt2') %></span><%= t('home.tl_lead2') %></p>
-            <p class="tl-note"><%= t('home.tl_note2') %></p>
-          </div>
-          <div class="tl-body" id="tl-b3" role="tabpanel">
             <p class="tl-lead"><span class="tl-pt"><%= t('home.tl_pt3') %></span><%= t('home.tl_lead3') %></p>
             <p class="tl-note"><%= t('home.tl_note3') %></p>
+          </div>
+          <div class="tl-body" id="tl-b3" role="tabpanel">
+            <p class="tl-lead"><span class="tl-pt"><%= t('home.tl_pt2') %></span><%= t('home.tl_lead2') %></p>
+            <p class="tl-note"><%= t('home.tl_note2') %></p>
           </div>
           <div class="tl-body" id="tl-b4" role="tabpanel">
             <p class="tl-lead"><span class="tl-pt"><%= t('home.tl_pt4') %></span><%= t('home.tl_lead4') %></p>
@@ -218,9 +218,9 @@
           <span class="tn">100 pcs with gift box &middot; 200 pcs bulk</span>
         </div>
         <div class="term reveal">
-          <span class="tk">Payment &amp; certification</span>
+          <span class="tk">Payment &amp; compliance</span>
           <span class="tv"><%= trade.payment %></span>
-          <span class="tn"><%= trade.certs %></span>
+          <span class="tn">BSCI audited factory &middot; PPWR-ready packaging for the EU</span>
         </div>
       </div>
     </div>
@@ -232,11 +232,12 @@
     <div class="wrap">
       <div class="dubai-inner reveal">
         <div class="dubai-badge">Dubai Showroom</div>
-        <h2 class="dubai-title">Local stock in Dubai — inspect in person, re-export across the GCC.</h2>
-        <p class="dubai-copy">Full JOEFOX range on display at our partner showroom <b><%= dubai.name || 'NANO WATCHES TRAINING L.L.C' %></b>, <%= dubai.address || 'Al Buteen, Deira, Dubai, UAE' %>. Walk-in inspection, local stock and GCC re-export — no sea freight for trial orders.</p>
+        <h2 class="dubai-title">Visit Our Dubai Showroom — inspect selected models in person.</h2>
+        <p class="dubai-copy">Explore a wide selection of JOEFOX watches at our partner showroom <b><%= dubai.name || 'NANO WATCHES TRAINING L.L.C' %></b>, <%= dubai.address || 'Al Buteen, Deira, Dubai, UAE' %>. Inspect samples in person and discuss your order with our local team — selected models are available for local collection and GCC re-export. Contact us to confirm availability for your specific references.</p>
         <div class="dubai-actions">
           <a href="/our-factory#dubai-showroom" class="btn-hero"><%= t('home.dubai_cta') %> <span aria-hidden="true">&rarr;</span></a>
-          <a href="<%= whatsappLink %>" target="_blank" rel="noopener" class="btn-ghost">WhatsApp <%= dubai.phone || '+971 55 298 8532' %></a>
+          <% const dubaiWa = 'https://wa.me/' + String(dubai.phone || '+971 55 298 8532').replace(/[^0-9]/g, ''); %>
+          <a href="<%= dubaiWa %>" target="_blank" rel="noopener" class="btn-ghost">WhatsApp <%= dubai.phone || '+971 55 298 8532' %></a>
         </div>
       </div>
     </div>
@@ -250,6 +251,7 @@
         <div class="shead-k"><span class="dash"></span><%= t('home.bs_kicker') %><span class="dash"></span></div>
         <h2 class="shead-t"><%= t('home.bs_title') %></h2>
         <p class="shead-p"><%= t('home.bs_p') %></p>
+        <p class="shead-note"><%= t('home.bs_price_note') %></p>
       </div>
       <div class="product-grid bs-grid">
         <% bestSellers.forEach(p => { %>
@@ -263,6 +265,7 @@
             <h3><%= p.model %> <span><%= p.name %></span></h3>
             <div class="product-meta">
               <span><%= p.title %></span>
+              <span>MOQ <%= p.moq_mono || 100 %> pcs</span>
               <span><%= (p.color_options && p.color_options.length) || p.colors %> colours</span>
               <%- include('_ship_chip', { p }) %>
             </div>
@@ -305,6 +308,12 @@
             <a href="/contact" class="btn-line"><%= t('home.mill_cta2') %></a>
           </div>
         </div>
+      </div>
+      <div class="mill-strip reveal">
+        <figure><img src="/assets/factory/dial-press.jpg" alt="Component production at the JOEFOX factory" loading="lazy"><figcaption>Component production</figcaption></figure>
+        <figure><img src="/assets/factory/movement.jpg" alt="Component inspection at the JOEFOX factory" loading="lazy"><figcaption>Component inspection</figcaption></figure>
+        <figure><img src="/assets/factory/case-assembly.jpg" alt="Watch assembly line at the JOEFOX factory" loading="lazy"><figcaption>Watch assembly</figcaption></figure>
+        <figure><img src="/assets/factory/qc-check.jpg" alt="Final quality inspection at the JOEFOX factory" loading="lazy"><figcaption>Final quality inspection</figcaption></figure>
       </div>
     </div>
   </section>
@@ -428,6 +437,38 @@
       <div class="craft-cta reveal">
         <a href="/oem-odm-service" class="btn-hero"><%= t('home.oem_cta1') %> <span aria-hidden="true">&rarr;</span></a>
         <a href="/contact" class="btn-ghost"><%= t('home.oem_cta2') %></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== CUSTOMISATION IN PRACTICE（真实定制工艺，不放客户名） ========== -->
+  <section class="sec cip" id="customisation">
+    <div class="wrap">
+      <div class="shead center reveal">
+        <div class="shead-k"><span class="dash"></span><%= t('home.cip_kicker') %><span class="dash"></span></div>
+        <h2 class="shead-t"><%= t('home.cip_title') %></h2>
+        <p class="shead-p"><%= t('home.cip_p') %></p>
+      </div>
+      <div class="cip-grid">
+        <figure class="cip-item reveal">
+          <img src="/assets/oem/dial2.jpg" alt="Custom dial printing with a client logo" loading="lazy">
+          <figcaption><b>Dial logo printing</b><span>Brand logos and dial artwork printed to spec</span></figcaption>
+        </figure>
+        <figure class="cip-item reveal">
+          <img src="/assets/oem/engraving.jpg" alt="Caseback laser engraving" loading="lazy">
+          <figcaption><b>Caseback engraving</b><span>Laser-engraved logos and markings</span></figcaption>
+        </figure>
+        <figure class="cip-item reveal">
+          <img src="/assets/oem/oem-tile-case-finish.jpg" alt="Case colour and finish options" loading="lazy">
+          <figcaption><b>Case finishes</b><span>Polished, brushed and PVD-plated cases</span></figcaption>
+        </figure>
+        <figure class="cip-item reveal">
+          <img src="/assets/oem/oem-hands-indexes.jpg" alt="Custom hands and applied indexes" loading="lazy">
+          <figcaption><b>Hands &amp; indexes</b><span>Applied markers and lume matched to the dial</span></figcaption>
+        </figure>
+      </div>
+      <div class="sec-actions reveal">
+        <a href="/oem-odm-service" class="btn-ink"><%= t('home.cip_cta') %> <span aria-hidden="true">&rarr;</span></a>
       </div>
     </div>
   </section>
@@ -743,6 +784,21 @@
   .mstat b{display:block;font-family:'Cormorant Garamond',Georgia,serif;font-size:1.85rem;font-weight:500;line-height:1;color:#14161a;}
   .mstat span{display:block;margin-top:9px;font-size:.55rem;letter-spacing:.16em;text-transform:uppercase;color:#8a8681;line-height:1.6;}
   .mill-cta{display:flex;align-items:center;gap:26px;flex-wrap:wrap;}
+  .mill-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:56px;}
+  .mill-strip figure{margin:0;}
+  .mill-strip img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover;}
+  .mill-strip figcaption{margin-top:10px;font-size:.55rem;letter-spacing:.18em;text-transform:uppercase;color:#8a8681;}
+
+  /* ============ 定制工艺展示 ============ */
+  .cip{background:#f7f5f1;}
+  .cip-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+  .cip-item{margin:0;background:#fff;border:1px solid #e5e1da;overflow:hidden;transition:.3s;}
+  .cip-item:hover{transform:translateY(-4px);box-shadow:0 20px 40px -25px rgba(0,0,0,.16);}
+  .cip-item img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover;}
+  .cip-item figcaption{padding:16px 16px 18px;display:flex;flex-direction:column;gap:4px;}
+  .cip-item b{font-size:.86rem;color:#14161a;letter-spacing:.02em;}
+  .cip-item span{font-size:.72rem;color:#8a8681;line-height:1.6;}
+  .shead-note{font-size:.72rem;color:#9b968f;margin-top:12px;letter-spacing:.02em;}
 
   /* ============ OEM ============ */
   .craft{background:#111;color:#fff;padding:104px 0;}
@@ -827,6 +883,8 @@
     .product-grid{grid-template-columns:repeat(2,1fr);}
     .bs-grid{grid-template-columns:repeat(2,1fr);}
     .mill-grid{grid-template-columns:1fr;gap:52px;}
+    .mill-strip{grid-template-columns:repeat(2,1fr);}
+    .cip-grid{grid-template-columns:repeat(2,1fr);}
     .craft-grid{grid-template-columns:1fr;gap:40px;}
     .craft-list{grid-template-columns:1fr;}
     .steps{grid-template-columns:1fr 1fr;}

@@ -51,7 +51,24 @@ const db = require('./lib/db');
     if (patch.oem_en) db.updateOEM(patch.oem_en);
     if (patch.oem_zh) db.setZh('oem_zh', Object.assign({}, db.getZh('oem_zh') || {}, patch.oem_zh));
     if (patch.oem_ar) db.setZh('oem_ar', Object.assign({}, db.getZh('oem_ar') || {}, patch.oem_ar));
-    if (patch.pages_oem) db.updatePages({ oem: Object.assign({}, db.getPage('oem'), patch.pages_oem) });
+    // pages_* 键通配：pages_oem / pages_home …（合并进对应 page meta）
+    Object.keys(patch).filter(k => k.startsWith('pages_')).forEach(k => {
+      const pageKey = k.slice(6);
+      db.updatePages({ [pageKey]: Object.assign({}, db.getPage(pageKey), patch[k]) });
+    });
+    // trade 条款覆盖（certs 拆分等）：合并进 settings.trade
+    if (patch.trade) {
+      const st = db.getSettings() || {};
+      db.updateSettings(Object.assign({}, st, { trade: Object.assign({}, st.trade || {}, patch.trade) }));
+    }
+    // banners：按 id 合并（cta 文案等）
+    if (patch.banners && Array.isArray(patch.banners)) {
+      const cur = db.getBanners() || [];
+      db.updateBanners(cur.map(b => {
+        const up = patch.banners.find(x => x.id === b.id);
+        return up ? Object.assign({}, b, up) : b;
+      }));
+    }
     ['factory_page_zh', 'factory_page_ar'].forEach(k => {
       const p = patch[k];
       if (!p) return;
@@ -87,7 +104,7 @@ function absUrl(u, base) {
 const TRADE_DEFAULTS = {
   pack_boxed: '100 pcs / carton (each watch in a gift box)',
   pack_bulk: '200 pcs / carton (poly bag, no gift box)',
-  pack_note: 'Carton size, gross weight and CBM are confirmed per model, calculated from the actual product weight.',
+  pack_note: 'Carton size, gross weight and CBM are confirmed per model, calculated from the actual product weight. PPWR-ready packaging is available for EU orders.',
   sample_lead: '15–20 days',
   bulk_lead: '20–30 days after sample approval for standard orders (custom projects 50–60 days)',
   bulk_note: 'The exact schedule depends on the model, colour split and order quantity.',
@@ -95,7 +112,7 @@ const TRADE_DEFAULTS = {
   ready_days: '5',
   ready_note: 'Stock is held for this model — no sampling needed for repeat designs.',
   payment: 'T/T (XTransfer accepted)',
-  certs: 'BSCI, PPWR'
+  certs: 'BSCI'
 };
 
 // og:image 只接受位图；SVG 占位图在社媒和 Google 里都不会显示

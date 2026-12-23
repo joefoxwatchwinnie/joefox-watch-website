@@ -1,5 +1,14 @@
 {
-  "v": 4,
+  "v": 5,
+  "trade": {
+    "certs": "BSCI"
+  },
+  "banners": [
+    { "id": "banner-1", "cta_text": "Explore collection" }
+  ],
+  "pages_home": {
+    "meta_description": "JOEFOX is a watch manufacturer with its own factory: 219 references of dual-movement sport and classic quartz watches, wholesale and OEM/ODM programs for importers, distributors and growing brands in 20+ countries. Selected models on display at our partner showroom in Deira, Dubai."
+  },
   "oem_en": {
     "title": "Your Brand. Our Watch Manufacturing.",
     "subtitle": "JOEFOX provides wholesale, private label and custom watch manufacturing from our Guangzhou factory — from selecting an existing design to full OEM development, we support your project through selection, sampling, production and quality inspection.",
