@@ -507,6 +507,58 @@
     </div>
   </section>
 
+  <!-- ========== INQUIRY FORM ========== -->
+  <section class="sec if-sec" id="inquiry">
+    <div class="wrap if-grid">
+      <div class="if-intro reveal">
+        <div class="shead-k"><span class="dash"></span><%= t('home.if_kicker') %></div>
+        <h2 class="shead-t"><%= t('home.if_title') %></h2>
+        <p class="shead-p"><%= t('home.if_p') %></p>
+        <p class="if-tip"><%= t('contact.form_tip') %></p>
+      </div>
+      <form class="if-form reveal" method="post" action="/inquiry">
+        <input type="hidden" name="source" value="home-form">
+        <div class="if-row two">
+          <div class="if-field"><label><%= t('contact.label_name') %> *</label><input type="text" name="name" required></div>
+          <div class="if-field"><label><%= t('contact.label_company') %></label><input type="text" name="company"></div>
+        </div>
+        <div class="if-row two">
+          <div class="if-field"><label><%= t('contact.label_email') %></label><input type="email" name="email" placeholder="you@company.com"></div>
+          <div class="if-field"><label>WhatsApp</label><input type="text" name="phone" placeholder="+1 555 0100"></div>
+        </div>
+        <div class="if-row two">
+          <div class="if-field"><label><%= t('contact.label_country') %></label><input type="text" name="country"></div>
+          <div class="if-field">
+            <label><%= t('contact.lead_type_label') %></label>
+            <select name="lead_type">
+              <option value="wholesale"><%= t('contact.lead_wholesale') %></option>
+              <option value="oem"><%= t('contact.lead_oem') %></option>
+              <option value="general"><%= t('contact.lead_general') %></option>
+            </select>
+          </div>
+        </div>
+        <div class="if-row">
+          <div class="if-field">
+            <label><%= t('contact.label_quantity') %></label>
+            <select name="quantity">
+              <option value=""><%= t('contact.qty_unsure') %></option>
+              <option>100–300 pcs</option>
+              <option>300–500 pcs</option>
+              <option>500–1,000 pcs</option>
+              <option>1,000–2,000 pcs</option>
+              <option>2,000–5,000 pcs</option>
+              <option>5,000+ pcs</option>
+            </select>
+          </div>
+        </div>
+        <div class="if-row">
+          <div class="if-field"><label><%= t('contact.label_message') %> *</label><textarea name="message" rows="4" required placeholder="<%= t('contact.placeholder_message') %>"></textarea></div>
+        </div>
+        <button type="submit" class="btn-ink if-submit"><%= t('contact.send_inquiry') %> <span aria-hidden="true">&rarr;</span></button>
+      </form>
+    </div>
+  </section>
+
 </main>
 
 <style>
@@ -982,6 +1034,32 @@
     .house-facts{grid-template-columns:1fr;}
     .house-fact + .house-fact{border-left:0;padding-left:0;border-top:1px solid rgba(15,17,20,.08);padding-top:14px;margin-top:14px;}
     .shead-t{font-size:1.6rem;}
+  }
+
+  /* ============ 首页底部询价表单 ============ */
+  .if-sec{background:#0d0f12;color:#fff;padding:96px 0 100px;}
+  .if-sec .shead-k{color:var(--gold-soft);}
+  .if-sec .shead-t{color:#efe9dc;}
+  .if-sec .shead-p{color:rgba(239,233,220,.72);max-width:520px;}
+  .if-tip{margin-top:22px;font-size:.82rem;color:rgba(239,233,220,.5);border-left:2px solid var(--gold);padding-left:12px;line-height:1.6;}
+  .if-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:start;}
+  .if-form{background:#14171c;border:1px solid rgba(239,233,220,.08);padding:34px 34px 30px;border-radius:4px;}
+  .if-row{display:grid;gap:18px;margin-bottom:18px;}
+  .if-row.two{grid-template-columns:1fr 1fr;}
+  .if-field{display:flex;flex-direction:column;gap:7px;}
+  .if-field label{font-size:.68rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(239,233,220,.6);}
+  .if-field input,.if-field select,.if-field textarea{background:#0b0d10;border:1px solid rgba(239,233,220,.16);color:#efe9dc;
+    padding:12px 14px;font:inherit;font-size:.95rem;border-radius:2px;transition:border-color .2s;}
+  .if-field input:focus,.if-field select:focus,.if-field textarea:focus{outline:none;border-color:var(--gold);}
+  .if-field select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,rgba(239,233,220,.55) 50%),linear-gradient(135deg,rgba(239,233,220,.55) 50%,transparent 50%);
+    background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;}
+  .if-field textarea{resize:vertical;min-height:104px;}
+  .if-submit{width:100%;justify-content:center;margin-top:6px;}
+  @media (max-width:900px){
+    .if-sec{padding:72px 0 76px;}
+    .if-grid{grid-template-columns:1fr;gap:44px;}
+    .if-row.two{grid-template-columns:1fr;}
+    .if-form{padding:26px 22px 24px;}
   }
 </style>
 
