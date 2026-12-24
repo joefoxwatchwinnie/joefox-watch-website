@@ -9,7 +9,6 @@
   const hero = gv('hero', {});
   const stats = gv('stats', factory.stats || []);
   const aboutPills = Array.isArray(gv('about.pills', [])) ? gv('about.pills', []) : [];
-  const customItems = Array.isArray(gv('process.custom_items', [])) ? gv('process.custom_items', []) : [];
   const qcImages = gv('qc.images', []);
 %>
 <main class="factory-page">
@@ -146,29 +145,6 @@
           <div><h4><%= s.title %></h4><p><%= s.text %></p></div>
         </div>
         <% }) %>
-      </div>
-    </div>
-  </section>
-
-  <!-- OEM & ODM PROCESS -->
-  <section class="fz-white">
-    <div class="wrap">
-      <div class="fz-eyebrow dark"><%= gv('process.eyebrow', t('factory.process_eyebrow')) %></div>
-      <h2 class="fz-h2"><%= gv('process.heading', t('factory.process_heading')) %></h2>
-      <div class="fz-proc-grid">
-        <% (gv('process.steps', []) || []).forEach((s, i) => { %>
-        <div class="fz-proc reveal">
-          <div class="fz-num">0<%= i+1 %></div>
-          <h4><%= s.title %></h4>
-          <p><%= s.text %></p>
-        </div>
-        <% }) %>
-      </div>
-      <div class="fz-custom reveal">
-        <div class="fz-eyebrow dark" style="margin-bottom:16px;"><%= gv('process.custom_label', t('factory.process_custom_label')) %></div>
-        <ul class="fz-pills">
-          <% customItems.forEach(item => { %><li><%= item %></li><% }) %>
-        </ul>
       </div>
     </div>
   </section>
@@ -330,8 +306,8 @@
   .fz-white{padding:100px 0 !important;background:var(--white);}
   .fz-why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;border-top:1px solid var(--gray-300);padding-top:40px;}
   .fz-num{font-size:2.4rem;font-weight:300;letter-spacing:-.02em;color:var(--gray-300);margin-bottom:14px;font-variant-numeric:tabular-nums;}
-  .fz-why h4,.fz-proc h4{font-size:1.05rem;font-weight:700;margin-bottom:10px;}
-  .fz-why p,.fz-proc p{font-size:.9rem;line-height:1.7;color:var(--gray-700);}
+  .fz-why h4{font-size:1.05rem;font-weight:700;margin-bottom:10px;}
+  .fz-why p{font-size:.9rem;line-height:1.7;color:var(--gray-700);}
 
   /* CAPABILITIES 杂志拼贴（瀑布流，图片自然高度不裁切） */
   .fz-cap{padding:110px 0 !important;background:var(--gray-100);}
@@ -361,10 +337,6 @@
   .qc-ic svg{width:28px;height:28px;color:#e8c87a;}
   .fz-qc-step h4{font-size:1.05rem;font-weight:600;color:#fff;margin-bottom:6px;}
   .fz-qc-step p{font-size:.88rem;line-height:1.65;color:rgba(255,255,255,.62);max-width:560px;}
-
-  /* PROCESS */
-  .fz-proc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:40px;border-top:1px solid var(--gray-300);padding-top:40px;}
-  .fz-custom{margin-top:64px;border-top:1px solid var(--gray-300);padding-top:40px;}
 
   /* TRUST */
   .fz-trust{padding:110px 0 !important;background:var(--white);border-top:1px solid var(--gray-200);}
@@ -419,7 +391,6 @@
     .fz-cap-collage{columns:2;column-gap:14px;}
     .fz-tour-strip{grid-template-columns:repeat(2,1fr);}
     .fz-tour-photo img{aspect-ratio:4/3;}
-    .fz-proc-grid{grid-template-columns:1fr 1fr;gap:28px;}
     .fz-qc-grid{grid-template-columns:1fr;}
     .fz-about-grid,.fz-trust-grid{grid-template-columns:1fr;gap:36px;}
     .fz-about-media{margin-top:0;}
@@ -438,7 +409,6 @@
     .fz-cap-collage{columns:1;}
     .fz-tour-strip{grid-template-columns:1fr;gap:14px;}
     .fz-tour-photo img{aspect-ratio:16/10;}
-    .fz-proc-grid{grid-template-columns:1fr;}
     .fz-about-media img{height:320px;}
     .fz-trust-media img{height:260px;}
     .fz-dubai-grid{grid-template-columns:1fr;grid-auto-rows:230px;}

@@ -27,16 +27,18 @@ const db = require('./lib/db');
   try {
     const patch = JSON.parse(fs.readFileSync(path.join(__dirname, 'lib', 'factory-page-patch.json'), 'utf8'));
     const fp = db.getFactoryPage() || {};
-    if (!fp._fpPatchV) {
+    if (String(fp._fpPatchV || '') !== String(patch.v)) {
+      if (patch.hero) fp.hero = patch.hero;
+      if (patch.why) fp.why = patch.why;
       if (patch.capabilities) fp.capabilities = patch.capabilities;
       if (patch.trust_certifications) {
         fp.trust = fp.trust || {};
         fp.trust.certifications = patch.trust_certifications;
       }
       if (patch.tour) fp.tour = patch.tour;
-      fp._fpPatchV = 1;
+      fp._fpPatchV = patch.v;
       db.updateFactoryPage(fp);
-      console.log('[factory] seeded factory-page patch (capabilities/tour/certifications)');
+      console.log('[factory] seeded factory-page patch v' + patch.v + ' (hero/why/capabilities/tour/certifications)');
     }
   } catch (e) { /* patch 缺失不影响启动 */ }
 })();
@@ -73,6 +75,10 @@ const db = require('./lib/db');
       const p = patch[k];
       if (!p) return;
       const fp = Object.assign({}, db.getZh(k) || {});
+      if (p.hero) fp.hero = p.hero;
+      if (p.why) fp.why = p.why;
+      if (p.capabilities) fp.capabilities = p.capabilities;
+      if (p.tour) fp.tour = p.tour;
       if (p.milestones) fp.milestones = p.milestones;
       if (p.dubai_text && fp.dubai) fp.dubai = Object.assign({}, fp.dubai, { text: p.dubai_text });
       db.setZh(k, fp);

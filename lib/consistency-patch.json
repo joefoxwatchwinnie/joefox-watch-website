@@ -1,31 +1,34 @@
 {
-  "v": 5,
+  "v": 6,
   "trade": {
     "certs": "BSCI"
   },
   "banners": [
-    { "id": "banner-1", "cta_text": "Explore collection" }
+    {
+      "id": "banner-1",
+      "cta_text": "Explore collection"
+    }
   ],
   "pages_home": {
     "meta_description": "JOEFOX is a watch manufacturer with its own factory: 219 references of dual-movement sport and classic quartz watches, wholesale and OEM/ODM programs for importers, distributors and growing brands in 20+ countries. Selected models on display at our partner showroom in Deira, Dubai."
   },
   "oem_en": {
-    "title": "Your Brand. Our Watch Manufacturing.",
-    "subtitle": "JOEFOX provides wholesale, private label and custom watch manufacturing from our Guangzhou factory — from selecting an existing design to full OEM development, we support your project through selection, sampling, production and quality inspection.",
+    "title": "From Your Vision to Your Watch.",
+    "subtitle": "From product design and custom branding to sampling and bulk production — we help bring your watch ideas to life, backed by our own Guangzhou factory.",
     "sample_lead": "15–20 days",
     "mass_lead": "20–30 days (custom 50–60)",
     "content": "From a single logo on an existing model to a completely new development — we support your project through design confirmation, sampling, production and quality inspection."
   },
   "oem_zh": {
-    "title": "您的品牌，我们的手表制造",
-    "subtitle": "广州工厂承接批发、私标贴牌与定制手表制造——从现有款式贴牌到全新 OEM 开发，我们与您一起完成选款、打样、量产与质检全流程。",
+    "title": "从您的构想到您的腕表",
+    "subtitle": "从产品设计、品牌定制到打样与量产——依托广州自有工厂，把您的手表构想变为现实。",
     "sample_lead": "15–20 天",
     "mass_lead": "20–30 天（定制 50–60 天）",
     "content": "从现有款式加一个 logo，到全新产品开发——我们与您一起完成设计确认、打样、量产与质检。"
   },
   "oem_ar": {
-    "title": "علامتك. تصنيع ساعاتنا.",
-    "subtitle": "تقدّم JOEFOX تصنيع ساعات بالجملة والملكية الخاصة والتخصيص الكامل من مصنعنا في قوانغتشو — من اختيار تصميم موجود إلى تطوير OEM كامل، وندعم مشروعك في الاختيار والعيّنات والإنتاج وفحص الجودة.",
+    "title": "من رؤيتك إلى ساعتك.",
+    "subtitle": "من تصميم المنتج والتخصيص بعلامتك إلى العيّنات والإنتاج الكبير — نحوّل فكرة ساعتك إلى واقع، بدعم مصنعنا في قوانغتشو.",
     "sample_lead": "15–20 يوماً",
     "mass_lead": "20–30 يوماً (المخصص 50–60)",
     "content": "من شعار واحد على طراز موجود إلى تطوير منتج جديد تماماً — ندعم مشروعك عبر تأكيد التصميم والعيّنات والإنتاج وفحص الجودة."
@@ -39,25 +42,239 @@
       "eyebrow": "发展历程",
       "heading": "从批发作坊到认证的全球供应商",
       "items": [
-        { "year": "2009", "title": "公司成立", "text": "专注批发手表业务，建成完整生产线，进入中东市场。" },
-        { "year": "2011", "title": "JOEFOX 品牌注册", "text": "JOEFOX 品牌注册，自有品牌 + OEM 制造双轨模式，产品出口 20 多个国家。" },
-        { "year": "2019", "title": "全球大卖场 OEM", "text": "成为沃尔玛、德国 Lidl 及全球大卖场的认证批量供应商——大批量订单能力得到验证。" },
-        { "year": "2025", "title": "认证科技型中小企业", "text": "广东省科技型中小企业。自主表壳与表盘精密技术，升级高端制表工艺。" }
+        {
+          "year": "2009",
+          "title": "公司成立",
+          "text": "专注批发手表业务，建成完整生产线，进入中东市场。"
+        },
+        {
+          "year": "2011",
+          "title": "JOEFOX 品牌注册",
+          "text": "JOEFOX 品牌注册，自有品牌 + OEM 制造双轨模式，产品出口 20 多个国家。"
+        },
+        {
+          "year": "2019",
+          "title": "全球大卖场 OEM",
+          "text": "成为沃尔玛、德国 Lidl 及全球大卖场的认证批量供应商——大批量订单能力得到验证。"
+        },
+        {
+          "year": "2025",
+          "title": "认证科技型中小企业",
+          "text": "广东省科技型中小企业。自主表壳与表盘精密技术，升级高端制表工艺。"
+        }
       ]
     },
-    "dubai_text": "JOEFOX 精选型号与样品在合作伙伴展厅 NANO WATCHES TRAINING L.L.C 现货陈列——欢迎到迪拜德拉区亲临看样；具体可本地提货的款式请与我们提前确认。"
+    "dubai_text": "JOEFOX 精选型号与样品在合作伙伴展厅 NANO WATCHES TRAINING L.L.C 现货陈列——欢迎到迪拜德拉区亲临看样；具体可本地提货的款式请与我们提前确认。",
+    "hero": {
+      "eyebrow": "广州三奕电子有限公司 · JOEFOX 制表工厂",
+      "title": "以经验为本，以精度驱动",
+      "subtitle": "专业腕表制造工厂——生产、品质管控与可靠交付一体化。",
+      "image": "/uploads/factory/hero-grade.jpg"
+    },
+    "why": {
+      "eyebrow": "为什么选择我们",
+      "heading": "看得见的制造实力，经得起验厂",
+      "items": [
+        {
+          "no": "01",
+          "title": "自主研发与模具",
+          "text": "表壳设计、模具开发与表盘制作均在自有厂内完成——我们卖的表，就是我们自己造的表。"
+        },
+        {
+          "no": "02",
+          "title": "一体化生产线",
+          "text": "从零部件加工到装配、包装全流程自有完成，品质更一致、交期更可控。"
+        },
+        {
+          "no": "03",
+          "title": "规模化按时交付",
+          "text": "年产能 20 万只以上，长期服务国际连锁商超——订单经得起审核，排期做得到，交付可复制。"
+        }
+      ]
+    },
+    "capabilities": {
+      "eyebrow": "制造能力",
+      "heading": "面向全球大订单的可扩展产能",
+      "items": [
+        {
+          "tag": "设计",
+          "label": "自有表盘与表壳设计",
+          "image": "/assets/factory/design.jpg"
+        },
+        {
+          "tag": "静电测试",
+          "label": "静电放电（ESD）测试",
+          "image": "/assets/factory/esd-test.jpg"
+        },
+        {
+          "tag": "防水测试",
+          "label": "防水性能压力测试",
+          "image": "/assets/factory/water-test.jpg"
+        },
+        {
+          "tag": "表壳",
+          "label": "表壳与组件装配",
+          "image": "/assets/factory/case-assembly.jpg"
+        },
+        {
+          "tag": "机芯",
+          "label": "机芯装配与调试",
+          "image": "/assets/factory/movement.jpg"
+        },
+        {
+          "tag": "仓储",
+          "label": "成品与组件库存",
+          "image": "/assets/factory/warehouse.jpg"
+        }
+      ]
+    },
+    "tour": {
+      "eyebrow": "车间巡礼",
+      "heading": "真实呈现广州工厂车间",
+      "items": [
+        {
+          "label": "前台与接待区",
+          "image": "/assets/factory/front-desk.jpg"
+        },
+        {
+          "label": "表盘冲压与贴合",
+          "image": "/assets/factory/dial-press.jpg"
+        },
+        {
+          "label": "表盘丝印与移印",
+          "image": "/assets/factory/dial-printing.jpg"
+        },
+        {
+          "label": "质检与走时检测",
+          "image": "/assets/factory/qc-check.jpg"
+        },
+        {
+          "label": "包装与发货",
+          "image": "/assets/factory/packing.jpg"
+        }
+      ]
+    }
   },
   "factory_page_ar": {
     "milestones": {
       "eyebrow": "محطات الشركة",
       "heading": "من ورشة جملة إلى مورّد عالمي معتمد",
       "items": [
-        { "year": "2009", "title": "تأسيس الشركة", "text": "التركيز على تجارة الساعات بالجملة، وبناء خطوط إنتاج كاملة، والدخول إلى أسواق الشرق الأوسط." },
-        { "year": "2011", "title": "تسجيل علامة JOEFOX", "text": "تسجيل علامة JOEFOX التجارية، نموذج مزدوج: علامتنا الخاصة + تصنيع OEM. التصدير إلى أكثر من 20 دولة." },
-        { "year": "2019", "title": "OEM للهايبرماركت العالمية", "text": "مورّد بالجملة معتمد لولمارت وLidl الألمانية والهايبرماركت العالمية — قدرة مثبتة على الطلبات الكبيرة." },
-        { "year": "2025", "title": "شركة تقنية معتمدة", "text": "مؤسسة تقنية متوسطة في قوانغدونغ. تقنيات دقيقة خاصة للهياكل والمينا، وترقية حرفية صناعة الساعات الفاخرة." }
+        {
+          "year": "2009",
+          "title": "تأسيس الشركة",
+          "text": "التركيز على تجارة الساعات بالجملة، وبناء خطوط إنتاج كاملة، والدخول إلى أسواق الشرق الأوسط."
+        },
+        {
+          "year": "2011",
+          "title": "تسجيل علامة JOEFOX",
+          "text": "تسجيل علامة JOEFOX التجارية، نموذج مزدوج: علامتنا الخاصة + تصنيع OEM. التصدير إلى أكثر من 20 دولة."
+        },
+        {
+          "year": "2019",
+          "title": "OEM للهايبرماركت العالمية",
+          "text": "مورّد بالجملة معتمد لولمارت وLidl الألمانية والهايبرماركت العالمية — قدرة مثبتة على الطلبات الكبيرة."
+        },
+        {
+          "year": "2025",
+          "title": "شركة تقنية معتمدة",
+          "text": "مؤسسة تقنية متوسطة في قوانغدونغ. تقنيات دقيقة خاصة للهياكل والمينا، وترقية حرفية صناعة الساعات الفاخرة."
+        }
       ]
     },
-    "dubai_text": "موديلات وعينات مختارة من JOEFOX متوفرة ومعروضة في صالة عرض شركائنا NANO WATCHES TRAINING L.L.C — زورونا في ديرة، دبي لرؤية الساعات على الطبيعة، ويُرجى تأكيد الموديلات المتاحة للسحب المحلي مسبقاً."
+    "dubai_text": "موديلات وعينات مختارة من JOEFOX متوفرة ومعروضة في صالة عرض شركائنا NANO WATCHES TRAINING L.L.C — زورونا في ديرة، دبي لرؤية الساعات على الطبيعة، ويُرجى تأكيد الموديلات المتاحة للسحب المحلي مسبقاً.",
+    "hero": {
+      "eyebrow": "شركة قوانغتشو سانيي للإلكترونيات · مصنع JOEFOX للساعات",
+      "title": "خبرة تصنع الأساس. دقة تقود الطريق.",
+      "subtitle": "مصنع متخصص لصناعة الساعات — إنتاج ومراقبة جودة وتسليم موثوق في مكان واحد.",
+      "image": "/uploads/factory/hero-grade.jpg"
+    },
+    "why": {
+      "eyebrow": "لماذا تختارنا",
+      "heading": "قوة تصنيع ملموسة تصمد أمام التدقيق",
+      "items": [
+        {
+          "no": "01",
+          "title": "البحث والتطوير والقوالب داخل المصنع",
+          "text": "تصميم الهياكل وصناعة القوالب وتطوير الميناء تتم جميعها داخل مصنعنا — ما نبيعه نصنعه بأنفسنا."
+        },
+        {
+          "no": "02",
+          "title": "خطوط إنتاج متكاملة",
+          "text": "من تشغيل المكونات إلى التجميع والتغليف تحت سقف واحد — جودة أكثر اتساقاً ومواعيد تسليم أكثر قابلية للتحكم."
+        },
+        {
+          "no": "03",
+          "title": "تسليم واسع النطاق في الموعد",
+          "text": "طاقة إنتاجية سنوية تتجاوز 200,000 ساعة وخدمة طويلة الأمد لسلاسل المتاجر الكبرى — طلبات تتحمل التدقيق وجدولة قابلة للتكرار."
+        }
+      ]
+    },
+    "capabilities": {
+      "eyebrow": "القدرات التصنيعية",
+      "heading": "طاقة إنتاجية قابلة للتوسع للطلبات العالمية الكبيرة",
+      "items": [
+        {
+          "tag": "R&D",
+          "label": "تصميم الميناء والهياكل داخلياً",
+          "image": "/assets/factory/design.jpg"
+        },
+        {
+          "tag": "ESD",
+          "label": "اختبار التفريغ الكهروستاتيكي",
+          "image": "/assets/factory/esd-test.jpg"
+        },
+        {
+          "tag": "ماء",
+          "label": "اختبار ضغط مقاومة الماء",
+          "image": "/assets/factory/water-test.jpg"
+        },
+        {
+          "tag": "هيكل",
+          "label": "تجميع الهياكل والمكونات",
+          "image": "/assets/factory/case-assembly.jpg"
+        },
+        {
+          "tag": "حركة",
+          "label": "تركيب الحركات وضبطها",
+          "image": "/assets/factory/movement.jpg"
+        },
+        {
+          "tag": "مخزن",
+          "label": "مخزون المنتجات والمكونات",
+          "image": "/assets/factory/warehouse.jpg"
+        }
+      ]
+    },
+    "tour": {
+      "eyebrow": "جولة في الورشة",
+      "heading": "نظرة حقيقية على أرضية مصنعنا في قوانغتشو",
+      "items": [
+        {
+          "label": "الاستقبال",
+          "image": "/assets/factory/front-desk.jpg"
+        },
+        {
+          "label": "كبس الميناء والتركيب",
+          "image": "/assets/factory/dial-press.jpg"
+        },
+        {
+          "label": "طباعة الميناء",
+          "image": "/assets/factory/dial-printing.jpg"
+        },
+        {
+          "label": "فحص الجودة والدقة",
+          "image": "/assets/factory/qc-check.jpg"
+        },
+        {
+          "label": "التغليف والشحن",
+          "image": "/assets/factory/packing.jpg"
+        }
+      ]
+    }
+  },
+  "pages_factory": {
+    "title": "Watch Factory & Manufacturing | JOEFOX Watch Manufacturer in China",
+    "meta_description": "JOEFOX watch factory in Guangzhou — company est. 2009, JOEFOX brand since 2011, watchmaking trade since 1990. Integrated production, strict quality control and reliable bulk delivery."
   }
 }

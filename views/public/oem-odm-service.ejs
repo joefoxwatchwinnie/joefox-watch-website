@@ -2,7 +2,7 @@
   <!-- 01 HERO -->
   <section class="oem-hero">
     <div class="oem-hero-bg">
-      <img src="<%= oem.image || '/assets/oem/dial2.jpg' %>" alt="JOEFOX custom watch manufacturing">
+      <img src="<%= oem.image || '/assets/oem/oem-mass-production.jpg' %>" alt="JOEFOX custom watch manufacturing">
     </div>
     <div class="oem-hero-scrim"></div>
     <div class="wrap oem-hero-inner">
@@ -100,17 +100,8 @@
         <h2 class="section-title"><%= t('oem.process_title') %></h2>
       </div>
       <div class="oem-steps6">
-        <% var stepImgs = [
-             '/assets/factory/design.jpg',
-             '/assets/factory/front-desk.jpg',
-             '/assets/factory/movement.jpg',
-             '/assets/oem/oem-sampling.jpg',
-             '/assets/factory/case-assembly.jpg',
-             '/assets/factory/packing.jpg'
-           ]; %>
-        <% [1,2,3,4,5,6].forEach(function(i, idx){ %>
+        <% [1,2,3,4,5,6].forEach(function(i){ %>
         <div class="oem-step6 reveal">
-          <div class="oem-step6-img"><img src="<%= stepImgs[idx] %>" alt="<%= t('oem.process_' + i + '_title') %>" loading="lazy"></div>
           <div class="oem-step6-num">0<%= i %></div>
           <h4><%= t('oem.process_' + i + '_title') %></h4>
           <p><%= t('oem.process_' + i + '_desc') %></p>
@@ -163,34 +154,7 @@
     </div>
   </section>
 
-  <!-- 05 PRODUCTION & QUALITY CONTROL -->
-  <section class="oem-qc">
-    <div class="wrap">
-      <div class="sec-head center reveal">
-        <div class="eyebrow"><%= t('oem.qc_eyebrow') %></div>
-        <h2 class="section-title"><%= t('oem.qc_title') %></h2>
-        <p class="sec-sub"><%= t('oem.qc_sub') %></p>
-      </div>
-      <div class="qc-cards">
-        <% var qcImgs = [
-             '/assets/factory/movement.jpg',
-             '/assets/oem/oem-mass-production.jpg',
-             '/assets/factory/qc-check.jpg',
-             '/assets/factory/water-test.jpg'
-           ]; %>
-        <% [1,2,3,4].forEach(function(i, idx){ %>
-        <div class="qc-card reveal">
-          <div class="qc-card-img"><img src="<%= qcImgs[idx] %>" alt="<%= t('oem.qc_' + i + '_t') %>" loading="lazy"></div>
-          <h4><%= t('oem.qc_' + i + '_t') %></h4>
-          <p><%= t('oem.qc_' + i + '_d') %></p>
-        </div>
-        <% }) %>
-      </div>
-      <p class="qc-note reveal"><%= t('oem.qc_note') %></p>
-    </div>
-  </section>
-
-  <!-- 06 MOQ, SAMPLING & LEAD TIME -->
+  <!-- 05 MOQ, SAMPLING & LEAD TIME -->
   <section class="oem-cost">
     <div class="wrap">
       <div class="sec-head center reveal">
@@ -350,9 +314,6 @@
   .oem-steps6{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
   .oem-step6{background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);overflow:hidden;transition:.3s var(--ease);}
   .oem-step6:hover{transform:translateY(-4px);box-shadow:0 20px 40px -28px rgba(0,0,0,.18);}
-  .oem-step6-img{aspect-ratio:4/3;overflow:hidden;background:var(--gray-100);}
-  .oem-step6-img img{width:100%;height:100%;object-fit:cover;transition:.5s var(--ease);}
-  .oem-step6:hover .oem-step6-img img{transform:scale(1.04);}
   .oem-step6-num{font-family:'Cormorant Garamond',Georgia,serif;font-size:2.4rem;font-weight:600;color:var(--gold);line-height:1;margin:22px 24px 0;}
   .oem-step6 h4{font-size:1.05rem;font-weight:700;margin:12px 24px 8px;color:var(--ink);}
   .oem-step6 p{color:var(--gray-700);font-size:.88rem;line-height:1.65;margin:0 24px 24px;}
@@ -368,18 +329,8 @@
   .oem-tile h4{font-size:1.05rem;font-weight:700;margin:18px 20px 8px;color:var(--ink);}
   .oem-tile p{color:var(--gray-700);font-size:.88rem;line-height:1.62;margin:0 20px 22px;}
 
-  /* QUALITY CONTROL */
-  .oem-qc{background:var(--gray-100);}
-  .qc-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
-  .qc-card{background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);overflow:hidden;}
-  .qc-card-img{aspect-ratio:4/3;overflow:hidden;background:var(--gray-100);}
-  .qc-card-img img{width:100%;height:100%;object-fit:cover;}
-  .qc-card h4{font-size:.98rem;font-weight:700;margin:16px 18px 6px;color:var(--ink);}
-  .qc-card p{color:var(--gray-700);font-size:.84rem;line-height:1.6;margin:0 18px 20px;}
-  .qc-note{text-align:center;color:var(--gray-500);font-size:.86rem;margin:26px auto 0;max-width:680px;line-height:1.6;}
-
   /* MOQ & LEAD TIME */
-  .oem-cost{background:var(--white);}
+  .oem-cost{background:var(--ivory);}
   .big-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:920px;margin:0 auto 34px;}
   .big-num{background:var(--gray-100);border:1px solid var(--gray-300);border-radius:var(--radius);padding:30px 18px;text-align:center;}
   .bn-value{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(2.6rem,5vw,3.6rem);font-weight:600;color:var(--ink);line-height:1;}
@@ -430,7 +381,6 @@
     .oem-highlights{grid-template-columns:repeat(2,1fr);}
     .oem-steps6{grid-template-columns:repeat(2,1fr);}
     .oem-tiles{grid-template-columns:repeat(2,1fr);}
-    .qc-cards{grid-template-columns:repeat(2,1fr);}
     .vs-grid{grid-template-columns:1fr;}
   }
   @media(max-width:768px){
@@ -442,7 +392,6 @@
     .vs-cta-strip{padding:20px;}
     .oem-steps6{grid-template-columns:1fr;}
     .oem-tiles{grid-template-columns:1fr;}
-    .qc-cards{grid-template-columns:1fr;}
     .big-nums{grid-template-columns:1fr;gap:12px;}
     .cost-table th{padding:12px 12px;}
     .cost-table td{padding:12px 12px;font-size:.84rem;}

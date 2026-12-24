@@ -1,4 +1,32 @@
 {
+  "v": 2,
+  "hero": {
+    "eyebrow": "Guangzhou Sanyi Electronics Co., Ltd. · JOEFOX Watch Factory",
+    "title": "Built on Experience. Driven by Precision.",
+    "subtitle": "A dedicated watch manufacturing facility with integrated production, quality control and reliable delivery capabilities.",
+    "image": "/uploads/factory/hero-grade.jpg"
+  },
+  "why": {
+    "eyebrow": "Why Choose Us",
+    "heading": "Manufacturing strength, order after order.",
+    "items": [
+      {
+        "no": "01",
+        "title": "In-house R&D and tooling",
+        "text": "Case design, tooling and dial development are handled inside our own facility — what we sell is what we make."
+      },
+      {
+        "no": "02",
+        "title": "Integrated production lines",
+        "text": "Component machining, assembly and packing under one roof — consistent quality and shorter, controllable lead times."
+      },
+      {
+        "no": "03",
+        "title": "Delivery at scale, on schedule",
+        "text": "Annual capacity above 200,000 watches and long-run hypermarket supply partnerships — audited, dated and repeatable."
+      }
+    ]
+  },
   "capabilities": {
     "eyebrow": "Manufacturing Capabilities",
     "heading": "Scalable production capacity for large-volume global orders",
@@ -29,9 +57,9 @@
         "image": "/assets/factory/movement.jpg"
       },
       {
-        "tag": "Dial Print",
-        "label": "Dial printing & pad transfer",
-        "image": "/assets/factory/dial-printing.jpg"
+        "tag": "Warehouse",
+        "label": "Stock & component inventory",
+        "image": "/assets/factory/warehouse.jpg"
       }
     ]
   },
@@ -61,20 +89,20 @@
         "image": "/assets/factory/front-desk.jpg"
       },
       {
+        "label": "Dial press & lamination",
+        "image": "/assets/factory/dial-press.jpg"
+      },
+      {
+        "label": "Dial printing & pad transfer",
+        "image": "/assets/factory/dial-printing.jpg"
+      },
+      {
         "label": "QC & timing inspection",
         "image": "/assets/factory/qc-check.jpg"
       },
       {
         "label": "Packing & dispatch",
         "image": "/assets/factory/packing.jpg"
-      },
-      {
-        "label": "Warehouse & inventory",
-        "image": "/assets/factory/warehouse.jpg"
-      },
-      {
-        "label": "Dial press & lamination",
-        "image": "/assets/factory/dial-press.jpg"
       }
     ]
   }
