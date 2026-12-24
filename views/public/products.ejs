@@ -32,6 +32,14 @@
         <span class="result-count"><%= products.length %> <%= t('catalog.results') %></span>
       </form>
 
+      <div class="strap-strip reveal">
+        <img src="/assets/oem/strap-options.png" alt="JOEFOX strap options: metal, silicone, leather and steel bead straps" loading="lazy">
+        <div>
+          <div class="ss-kicker"><%= t('plp.strap_kicker') %></div>
+          <p><%= t('plp.strap_text') %></p>
+        </div>
+      </div>
+
       <div class="catalog-grid">
         <% products.forEach(p => {
           const minTier = p.tiers && p.tiers.length ? p.tiers[p.tiers.length-1] : null;
@@ -102,6 +110,11 @@
   .filter-bar input{flex:1;min-width:180px;}
   .result-count{font-size:.85rem;color:var(--gray-500);margin-left:auto;}
 
+  .strap-strip{display:flex;align-items:center;gap:18px;background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);padding:12px 16px;margin-bottom:22px;}
+  .strap-strip img{width:84px;height:84px;object-fit:contain;flex:0 0 84px;border-radius:6px;}
+  .ss-kicker{font-size:.66rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gray-500);margin-bottom:4px;}
+  .strap-strip p{margin:0;font-size:.88rem;color:var(--gray-700);line-height:1.55;}
+
   .catalog-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;}
   .product-card{background:#fff;border:1px solid var(--gray-300);border-radius:var(--radius);overflow:hidden;transition:.3s var(--ease);display:flex;flex-direction:column;}
   .product-card:hover{transform:translateY(-4px);box-shadow:0 18px 44px rgba(0,0,0,.1);border-color:var(--gray-500);}
@@ -129,6 +142,9 @@
     section{padding:56px 0;}
     .page-hero{padding:120px 0 56px;}
     .catalog-grid{grid-template-columns:repeat(2,1fr);gap:14px;}
+    .strap-strip{gap:12px;padding:10px 12px;}
+    .strap-strip img{width:64px;height:64px;flex-basis:64px;}
+    .strap-strip p{font-size:.8rem;}
   }
   @media(max-width:520px){.catalog-grid{grid-template-columns:1fr;}}
 </style>
