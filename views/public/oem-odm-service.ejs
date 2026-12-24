@@ -154,6 +154,20 @@
     </div>
   </section>
 
+  <!-- STRAP & MATERIAL OPTIONS（2026 目录真实物料） -->
+  <section class="oem-straps">
+    <div class="wrap os-grid">
+      <figure class="os-fig reveal">
+        <img src="/assets/oem/strap-options.png" alt="JOEFOX 2026 strap options: metal, silicone, leather and steel bead straps" loading="lazy">
+      </figure>
+      <div class="os-text reveal">
+        <div class="eyebrow"><%= t('oem.straps_kicker') %></div>
+        <h2 class="os-title"><%= t('oem.straps_title') %></h2>
+        <p class="os-p"><%= t('oem.straps_p') %></p>
+      </div>
+    </div>
+  </section>
+
   <!-- 05 MOQ, SAMPLING & LEAD TIME -->
   <section class="oem-cost">
     <div class="wrap">
@@ -329,6 +343,14 @@
   .oem-tile h4{font-size:1.05rem;font-weight:700;margin:18px 20px 8px;color:var(--ink);}
   .oem-tile p{color:var(--gray-700);font-size:.88rem;line-height:1.62;margin:0 20px 22px;}
 
+  /* STRAP & MATERIAL OPTIONS */
+  .oem-straps{background:var(--gray-100);}
+  .os-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;}
+  .os-fig{margin:0;border-radius:var(--radius);overflow:hidden;box-shadow:0 24px 56px -28px rgba(0,0,0,.2);background:#fff;}
+  .os-fig img{width:100%;height:auto;display:block;}
+  .os-title{font-size:clamp(1.6rem,3vw,2.3rem);font-weight:700;letter-spacing:-.02em;line-height:1.2;color:var(--ink);margin:14px 0 18px;}
+  .os-p{color:var(--gray-700);font-size:1rem;line-height:1.7;max-width:52ch;}
+
   /* MOQ & LEAD TIME */
   .oem-cost{background:var(--ivory);}
   .big-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:920px;margin:0 auto 34px;}
@@ -381,6 +403,7 @@
     .oem-highlights{grid-template-columns:repeat(2,1fr);}
     .oem-steps6{grid-template-columns:repeat(2,1fr);}
     .oem-tiles{grid-template-columns:repeat(2,1fr);}
+    .os-grid{grid-template-columns:1fr;gap:32px;}
     .vs-grid{grid-template-columns:1fr;}
   }
   @media(max-width:768px){
