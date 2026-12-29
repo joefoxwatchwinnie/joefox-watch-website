@@ -50,7 +50,7 @@
   // 产品级 ready_days 可覆盖全局默认值（例如某款要 7 天）。
   // ---------------------------------------------------------------
   const isStock = product.stock_ready === true || product.stock_ready === '1' || product.stock_ready === 'on';
-  const readyDays = String(product.ready_days || trade.ready_days || '5');
+  const readyDays = String(product.ready_days || trade.ready_days || '7–15');
   const faqs = isStock
     ? [
         {

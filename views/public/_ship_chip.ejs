@@ -1,5 +1,5 @@
 <%# 现货款标签：产品卡片上的一行绿色小字。数据来自 product.stock_ready %>
-<% const _days = (p && p.ready_days) || (typeof trade !== 'undefined' && trade && trade.ready_days) || 5; %>
+<% const _days = (p && p.ready_days) || (typeof trade !== 'undefined' && trade && trade.ready_days) || '7–15'; %>
 <% if (p && (p.stock_ready === true || p.stock_ready === '1' || p.stock_ready === 'on')) { %>
 <span class="chip-ship" title="Stock model — dispatched within <%= _days %> days">Ready to ship · <%= _days %> days</span>
 <% } %>

@@ -36,9 +36,10 @@ const db = require('./lib/db');
         fp.trust.certifications = patch.trust_certifications;
       }
       if (patch.tour) fp.tour = patch.tour;
+      if (patch.qc_step5 && fp.qc && Array.isArray(fp.qc.steps) && fp.qc.steps[4]) fp.qc.steps[4] = patch.qc_step5;
       fp._fpPatchV = patch.v;
       db.updateFactoryPage(fp);
-      console.log('[factory] seeded factory-page patch v' + patch.v + ' (hero/why/capabilities/tour/certifications)');
+      console.log('[factory] seeded factory-page patch v' + patch.v + ' (hero/why/capabilities/tour/certifications/qc)');
     }
   } catch (e) { /* patch 缺失不影响启动 */ }
 })();
@@ -115,7 +116,7 @@ const TRADE_DEFAULTS = {
   bulk_lead: '20–30 days after sample approval for standard orders (custom projects 50–60 days)',
   bulk_note: 'The exact schedule depends on the model, colour split and order quantity.',
   // 现货款（热卖常备库存）：不需要打样，确认订单后直接出货
-  ready_days: '5',
+  ready_days: '7–15',
   ready_note: 'Stock is held for this model — no sampling needed for repeat designs.',
   payment: 'T/T (XTransfer accepted)',
   certs: 'BSCI'

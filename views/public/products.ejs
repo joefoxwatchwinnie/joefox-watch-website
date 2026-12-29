@@ -48,7 +48,7 @@
           <div class="pc-img">
             <img src="<%= p.image %>" alt="<%= p.model %> <%= p.name %> — wholesale <%= p.series === 'quartz' ? 'quartz watch' : 'dual-movement watch' %>" loading="lazy" onerror="this.src='/assets/placeholders/product.svg'">
             <% if (p.colors) { %><span class="pc-colors"><%= p.colors %> <%= t('plp.colors_suffix') %></span><% } %>
-            <% if (p.stock_ready === true || p.stock_ready === '1' || p.stock_ready === 'on') { %><span class="pc-ship" title="<%= t('plp.stock_title_prefix') %> <%= p.ready_days || trade.ready_days || 5 %> <%= t('plp.days') %>"><%= t('plp.ready_to_ship') %></span><% } %>
+            <% if (p.stock_ready === true || p.stock_ready === '1' || p.stock_ready === 'on') { %><span class="pc-ship" title="<%= t('plp.stock_title_prefix') %> <%= p.ready_days || trade.ready_days || '7–15' %> <%= t('plp.days') %>"><%= t('plp.ready_to_ship') %></span><% } %>
             <%- include('_card_colors', { p }) %>
           </div>
           <div class="pc-body">
