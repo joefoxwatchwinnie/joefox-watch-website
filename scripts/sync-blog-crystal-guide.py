@@ -20,7 +20,7 @@ EXCERPT = ('Compare mineral glass and sapphire crystal for watches. Explore scra
            'durability, clarity, impact performance and cost to pick the right crystal for your watch line.')
 CATEGORY = 'Materials & Craftsmanship'
 RELATED = 'watch-water-resistance-30m-50m-100m-buyers-guide,how-to-evaluate-a-watch-sample-before-bulk-order'
-COVER = '/assets/blog/blog-cover-crystal-guide.jpg'
+COVER = '/uploads/blog/blog-cover-crystal-guide.jpg'
 
 
 def get_ids(s, base):
