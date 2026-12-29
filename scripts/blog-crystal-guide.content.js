@@ -18,7 +18,7 @@ module.exports = {
 </ul>
 <p>Mineral glass can still scratch when it comes into contact with harder substances. Its toughness varies a lot based on thickness, tempering and construction. For value-focused watch lines, it remains a reliable, practical solution.</p>
 
-<figure><img src="/uploads/blog/blog-crystal-mineral-range.jpg" alt="JOEFOX digital, dual-movement and classic quartz watches with mineral glass crystals" loading="lazy"></figure>
+<figure><img src="/uploads/blog/blog-crystal-mineral-range-v2.jpg" alt="Digital, dual-movement and classic quartz watches with mineral glass crystals" loading="lazy"></figure>
 
 <h2>2. What Is Sapphire Crystal?</h2>
 <p>Sapphire crystal is a synthetic sapphire cultivated specifically for watchmaking, famous for exceptional scratch resistance.</p>
@@ -52,7 +52,7 @@ module.exports = {
 <h3>Sport &amp; Outdoor Watches</h3>
 <p>Sport watches demand more than just a scratch-resistant crystal. Case structure, crystal thickness, gaskets, water sealing and overall shock resistance all work together.</p>
 <p>Do not judge a sport watch by crystal material alone. Always verify full specs and test standards with your supplier before confirming.</p>
-<figure><img src="/uploads/blog/blog-crystal-seal-test.jpg" alt="Water resistance pressure testing equipment at the JOEFOX factory" loading="lazy"></figure>
+<figure><img src="/uploads/blog/blog-crystal-seal-test-v2.jpg" alt="Water resistance pressure testing tank at a watch factory" loading="lazy"></figure>
 <h3>Premium &amp; Business Dress Watches</h3>
 <p>For polished business watches and upscale dress models, sapphire crystal adds meaningful perceived value. Its scratch resistance keeps the refined dial and polished case looking sharp over time. When paired with quality cases, movements and finishing, it strongly supports a higher market position.</p>
 
@@ -65,13 +65,13 @@ module.exports = {
 <li><b>Optical performance</b><span>Review samples under different lighting. Reflections and glare directly affect how buyers judge quality.</span></li>
 <li><b>Full product testing</b><span>A crystal material does not automatically guarantee water resistance or shock resistance. Confirm the complete watch's test requirements.</span></li>
 </ol>
-<figure><img src="/uploads/blog/blog-crystal-inspection.jpg" alt="Inspector checking a watch under an inspection lamp at the JOEFOX bench" loading="lazy"></figure>
+<figure><img src="/uploads/blog/blog-crystal-inspection-v2.jpg" alt="Inspector checking a watch under an inspection lamp" loading="lazy"></figure>
 
 <h2>6. Why the Full Watch Specification Matters</h2>
 <p>A watch is a system of parts and craftsmanship. The crystal is only one component. Case finishing, dial printing, movement stability, strap comfort and assembly quality all define the final product experience.</p>
 <p>For importers, distributors and private-label brands, the best practice is to evaluate the full specification before mass production. A clear spec sheet also ensures your approved pre-production sample and bulk goods match consistently.</p>
 <div class="art-note"><span class="art-note-k">JOEFOX current configuration</span><p>All 219 references in the JOEFOX catalogue are fitted with mineral glass &mdash; listed as <i>Mineral Glass</i> on the 74 dual-movement models and <i>Mineral Crystal</i> on the 145 quartz models. Sapphire crystal is not a stock option across our current range; if your programme requires a different crystal specification, discuss feasibility, quantity and lead time with our team before building a quotation around it.</p></div>
-<figure><img src="/uploads/blog/blog-crystal-assembly.jpg" alt="Watch assembly stations inside the JOEFOX Guangzhou factory" loading="lazy"></figure>
+<figure><img src="/uploads/blog/blog-crystal-assembly-v2.jpg" alt="Watch assembly bench: gloved hands setting a movement with tweezers" loading="lazy"></figure>
 
 <h2>Frequently Asked Questions</h2>
 <div class="art-faq">

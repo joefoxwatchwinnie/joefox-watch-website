@@ -20,7 +20,7 @@ EXCERPT = ('Compare mineral glass and sapphire crystal for watches. Explore scra
            'durability, clarity, impact performance and cost to pick the right crystal for your watch line.')
 CATEGORY = 'Materials & Craftsmanship'
 RELATED = 'watch-water-resistance-30m-50m-100m-buyers-guide,how-to-evaluate-a-watch-sample-before-bulk-order'
-COVER = '/uploads/blog/blog-cover-crystal-guide.jpg'
+COVER = '/uploads/blog/blog-cover-crystal-guide-v2.jpg'
 
 
 def get_ids(s, base):
@@ -81,8 +81,8 @@ def main():
               '1. What Is Mineral Glass?', '2. What Is Sapphire Crystal?',
               '3. Side-by-Side Comparison', '4. Matching Crystal to Your Watch Line',
               '5. Five Points to Confirm Before Ordering', '6. Why the Full Watch Specification Matters',
-              'blog-cover-crystal-guide.jpg', 'blog-crystal-mineral-range.jpg',
-              'blog-crystal-assembly.jpg', 'blog-crystal-seal-test.jpg', 'blog-crystal-inspection.jpg',
+              'blog-cover-crystal-guide-v2.jpg', 'blog-crystal-mineral-range-v2.jpg',
+              'blog-crystal-assembly-v2.jpg', 'blog-crystal-seal-test-v2.jpg', 'blog-crystal-inspection-v2.jpg',
               'Explore Watch Collections', 'Discuss an OEM/ODM Project',
               '/oem-odm-service', '/products', 'Materials &amp; Craftsmanship']
     miss = []
