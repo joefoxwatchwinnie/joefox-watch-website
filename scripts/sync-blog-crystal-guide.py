@@ -82,7 +82,7 @@ def main():
               '3. Side-by-Side Comparison', '4. Matching Crystal to Your Watch Line',
               '5. Five Points to Confirm Before Ordering', '6. Why the Full Watch Specification Matters',
               'blog-cover-crystal-guide-v2.jpg', 'blog-crystal-mineral-range-v2.jpg',
-              'blog-crystal-assembly-v2.jpg', 'blog-crystal-seal-test-v2.jpg', 'blog-crystal-inspection-v2.jpg',
+              'blog-crystal-assembly-v3.jpg', 'blog-crystal-seal-test-v2.jpg', 'blog-crystal-inspection-v2.jpg',
               'Explore Watch Collections', 'Discuss an OEM/ODM Project',
               '/oem-odm-service', '/products', 'Materials &amp; Craftsmanship']
     miss = []

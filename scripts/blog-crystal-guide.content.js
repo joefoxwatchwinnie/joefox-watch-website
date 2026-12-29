@@ -71,7 +71,7 @@ module.exports = {
 <p>A watch is a system of parts and craftsmanship. The crystal is only one component. Case finishing, dial printing, movement stability, strap comfort and assembly quality all define the final product experience.</p>
 <p>For importers, distributors and private-label brands, the best practice is to evaluate the full specification before mass production. A clear spec sheet also ensures your approved pre-production sample and bulk goods match consistently.</p>
 <div class="art-note"><span class="art-note-k">JOEFOX current configuration</span><p>All 219 references in the JOEFOX catalogue are fitted with mineral glass &mdash; listed as <i>Mineral Glass</i> on the 74 dual-movement models and <i>Mineral Crystal</i> on the 145 quartz models. Sapphire crystal is not a stock option across our current range; if your programme requires a different crystal specification, discuss feasibility, quantity and lead time with our team before building a quotation around it.</p></div>
-<figure><img src="/uploads/blog/blog-crystal-assembly-v2.jpg" alt="Watch assembly bench: gloved hands setting a movement with tweezers" loading="lazy"></figure>
+<figure><img src="/uploads/blog/blog-crystal-assembly-v3.jpg" alt="Watch assembly bench: gloved hands setting a movement with tweezers" loading="lazy"></figure>
 
 <h2>Frequently Asked Questions</h2>
 <div class="art-faq">
