@@ -135,6 +135,7 @@
             <span class="pd-ship-dot"></span>
             <% if (isStock) { %><%= t('pdp.in_stock') %> · <%= t('pdp.dispatched_within') %> <%= readyDays %> <%= t('pdp.days') %><% } else { %><%= t('pdp.made_to_order') %> · <%= t('pdp.sampling') %> <%= trade.sample_lead %><% } %>
           </div>
+          <p class="pd-lead"><%= t('pdp.lead_summary') %> <%= trade.bulk_lead %></p>
 
           <% if (product.tiers && product.tiers.length) { %>
           <div class="tier-table">
@@ -293,6 +294,24 @@
             <% if (product.specs && product.specs.crystal) { %><tr><td><%= t('pdp.spec_crystal') %></td><td><%= product.specs.crystal %></td></tr><% } %>
             <tr><td><%= t('common.moq') %></td><td><%= t('pdp.spec_monochrome') %> <%= product.moq_mono || 100 %> <%= t('pdp.pcs') %><%= product.moq_mixed ? ' · ' + t('pdp.spec_mixed_color') + ' ' + product.moq_mixed + ' ' + t('pdp.pcs') : '' %></td></tr>
           </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <%# 选型速览：补上「适合什么市场」与「定制边界」，不重复上方参数与下方 FAQ %>
+  <section class="brief-section">
+    <div class="wrap">
+      <div class="brief-grid reveal">
+        <div class="brief-card">
+          <div class="brief-k"><%= t('pdp.brief_fit_k') %></div>
+          <h3><%= t('pdp.brief_fit_t') %></h3>
+          <p><%= t(product.series === 'dual-movement' ? 'pdp.fit_dual' : 'pdp.fit_quartz') %></p>
+        </div>
+        <div class="brief-card">
+          <div class="brief-k"><%= t('pdp.brief_custom_k') %></div>
+          <h3><%= t('pdp.brief_custom_t') %></h3>
+          <p><%= t('pdp.brief_custom_p') %></p>
         </div>
       </div>
     </div>
@@ -520,6 +539,13 @@
   .pd-ship-dot{width:7px;height:7px;border-radius:50%;background:var(--gray-500);flex:none;}
   .pd-ship--stock{border-color:rgba(10,143,77,.28);background:rgba(10,143,77,.07);color:#0a6b3c;}
   .pd-ship--stock .pd-ship-dot{background:#0a8f4d;}
+  .pd-lead{font-size:.78rem;color:var(--gray-500);line-height:1.6;margin:-8px 0 16px;}
+  .brief-section{padding:0 0 12px;}
+  .brief-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+  .brief-card{background:var(--gray-100);border:1px solid var(--gray-300);border-radius:var(--radius);padding:24px 26px;}
+  .brief-k{font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:8px;}
+  .brief-card h3{font-size:1.02rem;font-weight:700;margin-bottom:8px;color:var(--ink);}
+  .brief-card p{font-size:.88rem;line-height:1.7;color:var(--gray-700);margin:0;}
   .pd-info h1{font-size:clamp(1.7rem,4vw,2.5rem);font-weight:700;letter-spacing:-.02em;line-height:1.1;}
   .pd-title{font-size:.95rem;color:var(--gray-500);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 18px;}
   .tier-table{background:var(--gray-100);border:1px solid var(--gray-300);border-radius:var(--radius);padding:20px 22px;margin-bottom:16px;}
@@ -662,7 +688,7 @@
 
   @media(max-width:900px){
     .pd-section{padding:118px 0 40px;}
-    .pd-grid,.pd-lower,.inquiry-grid{grid-template-columns:1fr;gap:26px;}
+    .pd-grid,.pd-lower,.inquiry-grid,.brief-grid{grid-template-columns:1fr;gap:26px;}
     .rel-grid{grid-template-columns:repeat(2,1fr);}
     .frow.two{grid-template-columns:1fr;}
     /* 手机端固定底栏，比浮动的 WhatsApp 按钮更好点 */

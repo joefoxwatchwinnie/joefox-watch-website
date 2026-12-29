@@ -70,11 +70,7 @@
             <% if(banner.subtitle){ %>
               <div class="hero-kicker"><span class="kc"></span><span><%= banner.subtitle %></span></div>
             <% } %>
-            <% if (idx === 0) { %>
-              <h1 class="hero-title"><%= line1 %><% if(line2){ %><em><%= line2 %></em><% } %></h1>
-            <% } else { %>
-              <h2 class="hero-title"><%= line1 %><% if(line2){ %><em><%= line2 %></em><% } %></h2>
-            <% } %>
+            <h2 class="hero-title"><%= line1 %><% if(line2){ %><em><%= line2 %></em><% } %></h2>
             <p class="hero-desc"><%= banner.description %></p>
             <div class="hero-actions">
               <a href="<%= banner.cta_link %>" class="btn-hero"><%= banner.cta_text %> <span aria-hidden="true">&rarr;</span></a>

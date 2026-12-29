@@ -1,16 +1,29 @@
 {
-  "v": 6,
+  "v": 8,
   "trade": {
     "certs": "BSCI"
   },
   "banners": [
     {
       "id": "banner-1",
-      "cta_text": "Explore collection"
+      "title": "Flexible Customisation.|Built for Your Market.",
+      "subtitle": "JOEFOX · Wholesale & OEM/ODM · Guangzhou",
+      "description": "219 references across dual-movement, quartz and sport collections, backed by our own Guangzhou factory. Stock models, private-label and custom development for importers and distributors in 20+ countries.",
+      "cta_text": "Explore collection",
+      "cta_link": "/products"
+    },
+    {
+      "id": "banner-2",
+      "title": "Analogue hands.|Digital precision.",
+      "subtitle": "Dual-Movement · 74 References",
+      "description": "Hands on the dial and a digital module behind the same glass — the arrangement the house is known for. Seventy-four references for different markets and styles.",
+      "cta_text": "Browse dual-movement",
+      "cta_link": "/products?series=dual-movement"
     }
   ],
   "pages_home": {
-    "meta_description": "JOEFOX is a watch manufacturer with its own factory: 219 references of dual-movement sport and classic quartz watches, wholesale and OEM/ODM programs for importers, distributors and growing brands in 20+ countries. Selected models on display at our partner showroom in Deira, Dubai."
+    "meta_description": "JOEFOX is a watch manufacturer in Guangzhou (company est. 2009, brand since 2011, watchmaking trade since 1990): 219 references of dual-movement, quartz and sport watches, wholesale and OEM/ODM programs for importers and distributors in 20+ countries.",
+    "title": "JOEFOX — Watch Collections & Manufacturing | Wholesale & OEM/ODM"
   },
   "oem_en": {
     "title": "From Your Vision to Your Watch.",

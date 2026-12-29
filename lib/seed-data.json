@@ -24145,7 +24145,7 @@
     },
     "factory": {
       "title": "Our Factory | JOEFOX Watch Manufacturer in China",
-      "meta_description": "17 years of watch manufacturing experience. Discover JOEFOX factory capabilities, production capacity and strict quality control."
+      "meta_description": "JOEFOX watch factory in Guangzhou — company est. 2009, JOEFOX brand since 2011, watchmaking trade since 1990. Integrated production, strict quality control and reliable bulk delivery."
     },
     "oem": {
       "title": "OEM & ODM Service | Custom Watch Manufacturing - JOEFOX",
@@ -24198,7 +24198,7 @@
   "advantages": [
     {
       "id": "adv-1",
-      "title": "17 Years Watch Manufacturing Experience",
+      "title": "Watch Manufacturing Since 2009",
       "desc": "Deep expertise from movement sourcing to final assembly and export.",
       "sort_order": 1
     },
@@ -24229,8 +24229,8 @@
   ],
   "factory_page": {
     "hero": {
-      "eyebrow": "Guangzhou Sanyee Electronics Co., Ltd. · JOEFOX Watch Factory",
-      "title": "17 Years of Watch R&D & Manufacturing",
+      "eyebrow": "Guangzhou Sanyi Electronics Co., Ltd. · JOEFOX Watch Factory",
+      "title": "Built on Experience. Driven by Precision.",
       "subtitle": "Serving global brands, retailers and cross-border e-commerce partners — from product development and engineering to mass production and worldwide delivery.",
       "image": "/uploads/factory/production-line.jpg"
     },
@@ -24477,7 +24477,7 @@
       "id": "banner-2",
       "title": "Watch OEM & ODM Custom Manufacturing Service",
       "subtitle": "手表 OEM&ODM 定制代工服务",
-      "description": "Custom dials, logo engraving, appearance modification and full private-label solutions backed by 17 years of watchmaking expertise.",
+      "description": "Custom dials, logo engraving, appearance modification and full private-label solutions backed by our Guangzhou factory — company est. 2009, JOEFOX brand since 2011.",
       "image": "/assets/placeholders/banner-2.svg",
       "cta_text": "Inquire Now",
       "cta_link": "/oem-odm-service",
