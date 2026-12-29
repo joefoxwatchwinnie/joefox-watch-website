@@ -14,11 +14,10 @@ import requests
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 USER, PASS = 'admin', 'joefox2026'
-SLUG = 'mineral-glass-vs-sapphire-crystal-watch-buyers-guide'
+SLUG = 'mineral-glass-vs-sapphire-crystal'
 TITLE = 'Mineral Glass vs Sapphire Crystal: Which Watch Crystal Is Right for Your Collection?'
-EXCERPT = ('A practical wholesale comparison of mineral glass and sapphire crystal — '
-           'scratch resistance, impact behaviour, cost and what JOEFOX actually fits across '
-           'its 219 references, plus a five-point crystal checklist for your RFQ.')
+EXCERPT = ('Compare mineral glass and sapphire crystal for watches. Explore scratch resistance, '
+           'durability, clarity, impact performance and cost to pick the right crystal for your watch line.')
 CATEGORY = 'Materials & Craftsmanship'
 RELATED = 'watch-water-resistance-30m-50m-100m-buyers-guide,how-to-evaluate-a-watch-sample-before-bulk-order'
 COVER = '/assets/blog/blog-cover-crystal-guide.jpg'
@@ -77,14 +76,15 @@ def main():
     print('  校验 %s  %d bytes' % (page.status_code, len(page.text)), flush=True)
     if page.status_code != 200:
         sys.exit('详情页非 200')
-    checks = ['art-lede', 'art-tldr', 'art-faq', '219 references',
-              'Mineral Glass', 'Mineral Crystal', 'We do not currently offer a sapphire-crystal option',
+    checks = ['art-lede', 'art-note', 'art-faq', '219 references',
+              'Mineral Glass', 'Mineral Crystal', 'Sapphire crystal is not a stock option',
+              '1. What Is Mineral Glass?', '2. What Is Sapphire Crystal?',
+              '3. Side-by-Side Comparison', '4. Matching Crystal to Your Watch Line',
+              '5. Five Points to Confirm Before Ordering', '6. Why the Full Watch Specification Matters',
               'blog-cover-crystal-guide.jpg', 'blog-crystal-mineral-range.jpg',
               'blog-crystal-assembly.jpg', 'blog-crystal-seal-test.jpg', 'blog-crystal-inspection.jpg',
-              '/blog/watch-water-resistance-30m-50m-100m-buyers-guide',
-              '/blog/how-to-evaluate-a-watch-sample-before-bulk-order',
-              '/sample-request', '/inquiry', '/oem-odm-service', '/products?series=dual-movement',
-              'Materials &amp; Craftsmanship']
+              'Explore Watch Collections', 'Discuss an OEM/ODM Project',
+              '/oem-odm-service', '/products', 'Materials &amp; Craftsmanship']
     miss = []
     for ck in checks:
         ok = ck in page.text
