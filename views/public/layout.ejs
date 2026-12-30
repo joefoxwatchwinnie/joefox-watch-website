@@ -1032,6 +1032,180 @@
 
   window.JOEFOX.paint();
   </script>
+
+  <style>
+  /* Quick View 快速预览弹窗：首页/目录卡片通用 */
+  .qv-modal{position:fixed;inset:0;z-index:210;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .qv-modal[hidden]{display:none;}
+  .qv-backdrop{position:absolute;inset:0;background:rgba(12,14,17,.62);cursor:pointer;}
+  .qv-dialog{position:relative;z-index:1;background:#fff;width:100%;max-width:780px;display:grid;grid-template-columns:1fr 1fr;
+    max-height:min(640px,92vh);overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.4);animation:qvIn .28s var(--ease);}
+  @keyframes qvIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+  .qv-media{background:#f4f2ed;display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:340px;}
+  .qv-media img{width:100%;height:100%;object-fit:cover;display:block;}
+  .qv-info{padding:28px 26px 24px;display:flex;flex-direction:column;overflow:auto;}
+  .qv-close{position:absolute;top:12px;right:12px;z-index:2;width:36px;height:36px;border-radius:50%;
+    background:rgba(255,255,255,.92);border:0;font-size:1.25rem;line-height:1;cursor:pointer;color:#14161a;
+    box-shadow:0 4px 14px rgba(0,0,0,.16);display:flex;align-items:center;justify-content:center;transition:.2s var(--ease);}
+  .qv-close:hover{background:var(--ink);color:#fff;}
+  .qv-model{font-size:.58rem;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:#a39e97;}
+  .qv-name{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.7rem;font-weight:600;line-height:1.2;color:#14161a;margin:8px 0 2px;}
+  .qv-title{font-size:.72rem;color:#8d8983;text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px;}
+  .qv-price{font-family:'Cormorant Garamond',Georgia,serif;font-size:1.15rem;color:#55524e;margin-bottom:6px;}
+  .qv-price b{font-weight:600;}
+  .qv-price:empty{display:none;}
+  .qv-meta{font-size:.62rem;letter-spacing:.07em;text-transform:uppercase;color:#8d8983;display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px;}
+  .qv-sur{color:#a06a2c;}
+  .qv-colors{display:flex;flex-wrap:wrap;gap:9px;margin:2px 0 6px;}
+  .qv-colors:empty{display:none;}
+  .qv-dot{width:24px;height:24px;border-radius:50%;border:2px solid #fff;outline:1px solid #cdc9c2;cursor:pointer;padding:0;transition:.15s var(--ease);}
+  .qv-dot:hover{transform:scale(1.12);}
+  .qv-dot.sel{outline:2px solid var(--gold,#b3915a);border-color:#fff;}
+  .qv-color-label{font-size:.72rem;color:#75716c;margin:0 0 12px;min-height:1em;}
+  .qv-actions{display:flex;align-items:center;gap:12px;margin-top:auto;padding-top:16px;flex-wrap:wrap;}
+  .qv-details{display:inline-flex;align-items:center;gap:10px;background:var(--ink,#14161a);color:#fff;text-decoration:none;
+    font-size:.62rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:13px 22px;transition:.25s var(--ease);}
+  .qv-details:hover{background:var(--gold,#b3915a);color:#fff;}
+  .qv-add{border:1px solid var(--gray-300,#d7d3cd);background:#fff;color:var(--ink,#14161a);border-radius:999px;font-family:inherit;
+    font-size:.7rem;font-weight:700;padding:8px 14px;cursor:pointer;transition:.2s var(--ease);white-space:nowrap;}
+  .qv-add:hover{background:var(--ink,#14161a);color:#fff;border-color:var(--ink,#14161a);}
+  .qv-add.on{background:#e3f5e9;border-color:#b5e5c9;color:#157a41;}
+  @media(max-width:700px){
+    .qv-dialog{grid-template-columns:1fr;max-height:94vh;overflow:auto;}
+    .qv-media{aspect-ratio:4/5;min-height:0;}
+    .qv-name{font-size:1.4rem;}
+    .qv-info{padding:20px 18px 20px;}
+  }
+  </style>
+
+  <div class="qv-modal" id="qvModal" hidden>
+    <div class="qv-backdrop" data-qv-close></div>
+    <div class="qv-dialog" role="dialog" aria-modal="true" aria-label="<%= t('common.quick_view') %>">
+      <button type="button" class="qv-close" data-qv-close aria-label="<%= t('qv.close') %>">&times;</button>
+      <div class="qv-media"><img id="qvImg" src="" alt=""></div>
+      <div class="qv-info">
+        <div class="qv-model" id="qvModel"></div>
+        <h3 class="qv-name" id="qvName"></h3>
+        <p class="qv-title" id="qvTitle"></p>
+        <div class="qv-price" id="qvPrice"></div>
+        <div class="qv-meta"><span id="qvMoq"></span><span class="qv-sur" id="qvSur"></span></div>
+        <div class="qv-colors" id="qvColors"></div>
+        <p class="qv-color-label" id="qvColorLabel"></p>
+        <div class="qv-actions">
+          <a href="#" class="qv-details" id="qvDetails"><%= t('common.view_details') %> <span aria-hidden="true">&rarr;</span></a>
+          <button type="button" class="qv-add" id="qvAdd">+ <%= t('common.add_to_list') %></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+  /* Quick View：点卡片放大镜打开，读 data-* 渲染；色点换图；加清单走 JOEFOX.add（含所选色 sur） */
+  (function () {
+    var modal = document.getElementById('qvModal');
+    if (!modal) return;
+    var FROM = <%- JSON.stringify(t('plp.from')) %>;
+    var PER_PC = <%- JSON.stringify(t('plp.per_pc')) %>;
+    var PCS = <%- JSON.stringify(t('plp.pcs')) %>;
+    var MOQ_LBL = <%- JSON.stringify(t('common.moq')) %>;
+    var ADDED = <%- JSON.stringify(t('ui.added') || t('common.add_to_list')) %>;
+    var ADD_LBL = <%- JSON.stringify(t('common.add_to_list')) %>;
+    var img = document.getElementById('qvImg');
+    var elModel = document.getElementById('qvModel');
+    var elName = document.getElementById('qvName');
+    var elTitle = document.getElementById('qvTitle');
+    var elPrice = document.getElementById('qvPrice');
+    var elMoq = document.getElementById('qvMoq');
+    var elSur = document.getElementById('qvSur');
+    var elColors = document.getElementById('qvColors');
+    var elColorLabel = document.getElementById('qvColorLabel');
+    var elDetails = document.getElementById('qvDetails');
+    var addBtn = document.getElementById('qvAdd');
+    var cur = null;
+
+    function syncAddBtn() {
+      addBtn.classList.toggle('on', !!(cur && window.JOEFOX.has(cur.id, cur.color)));
+      addBtn.innerHTML = addBtn.classList.contains('on') ? '✓ ' + ADDED : '+ ' + ADD_LBL;
+    }
+    function renderColors() {
+      elColors.innerHTML = '';
+      elColorLabel.textContent = '';
+      var list = (cur && cur.colors) || [];
+      if (!list.length) { elColors.hidden = true; return; }
+      elColors.hidden = false;
+      list.forEach(function (c, i) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'qv-dot' + (c.tt ? ' tt' : '') + (i === cur.ci ? ' sel' : '');
+        if (!c.tt) b.style.background = c.hex || '#CCC';
+        else b.style.background = 'linear-gradient(135deg,#c9a86a 50%,#f0e6d2 50%)';
+        b.title = c.label + (c.sur ? ' · +¥' + c.sur + '/pc (RMB)' : '');
+        b.setAttribute('aria-label', c.label);
+        b.addEventListener('click', function () {
+          cur.ci = i; cur.sur = c.sur || 0; cur.color = c.label || ''; cur.image = c.image || cur.image;
+          img.src = c.image; img.alt = cur.model + ' ' + cur.name + ' — ' + c.label;
+          elSur.textContent = c.sur ? '+¥' + c.sur + '/pc (RMB)' : '';
+          elColorLabel.textContent = c.label;
+          syncAddBtn();
+          renderColors();
+        });
+        elColors.appendChild(b);
+      });
+      var sel = list[cur.ci];
+      if (sel) elColorLabel.textContent = sel.label;
+    }
+    function open(card) {
+      var d = card.dataset;
+      var colors = [];
+      try { colors = JSON.parse(decodeURIComponent(d.colors || '[]')) || []; } catch (e) {}
+      cur = {
+        id: d.id, model: d.model, name: d.name,
+        image: d.img, moq: d.moq,
+        tiers: window.JOEFOX.tiersFrom(d.tiers),
+        colors: colors, ci: 0, sur: 0, color: ''
+      };
+      img.src = d.img; img.alt = d.model + ' ' + d.name;
+      elModel.textContent = d.model;
+      elName.textContent = d.name;
+      elTitle.textContent = d.title || '';
+      elTitle.hidden = !d.title;
+      elPrice.innerHTML = d.price ? FROM + ' <b>' + d.price + '</b>' + PER_PC : '';
+      elMoq.textContent = MOQ_LBL + ': ' + d.moq + ' ' + PCS;
+      elSur.textContent = '';
+      elDetails.href = d.url;
+      syncAddBtn();
+      renderColors();
+      modal.hidden = false;
+      document.body.style.overflow = 'hidden';
+    }
+    function close() {
+      modal.hidden = true;
+      document.body.style.overflow = '';
+      cur = null;
+    }
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest('.qv-btn');
+      if (btn) {
+        e.preventDefault(); e.stopPropagation();
+        var card = btn.closest('[data-qv]');
+        if (card) open(card);
+        return;
+      }
+      if (!modal.hidden && e.target.closest('[data-qv-close]')) { e.preventDefault(); close(); }
+    }, true);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !modal.hidden) close();
+    });
+    addBtn.addEventListener('click', function () {
+      if (!cur) return;
+      window.JOEFOX.add({
+        id: cur.id, model: cur.model, name: cur.name, image: cur.image,
+        color: cur.color, qty: parseInt(cur.moq, 10) || 100, sur: cur.sur || 0,
+        box: 'none', box_label: '', tiers: cur.tiers
+      });
+      syncAddBtn();
+    });
+  })();
+  </script>
   <%- script %>
   <script>
   (function () {
