@@ -316,6 +316,11 @@
     }
 
     /* 卡片色块预览（悬停展开，点色块换主图） */
+    /* 卡片第二张实拍图：hover 交叉淡入 + 主图轻微放大（200–300ms，不跳动） */
+    .pc-alt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.02);transition:opacity .28s var(--ease),transform .28s var(--ease);pointer-events:none;z-index:1;}
+    .product-card:hover .pc-alt,.product-card:focus-within .pc-alt{opacity:1;transform:scale(1);}
+    .product-card:hover .product-image img:not(.pc-alt),.product-card:hover .pc-img img:not(.pc-alt){transform:scale(1.03);}
+    .product-image img:not(.pc-alt),.pc-img img:not(.pc-alt){transition:transform .28s var(--ease),opacity .25s;}
     .card-colors{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;padding:9px 10px;background:rgba(255,255,255,.96);backdrop-filter:blur(4px);border-top:1px solid rgba(0,0,0,.07);opacity:0;transform:translateY(100%);transition:.28s var(--ease);pointer-events:none;max-height:76px;overflow:hidden;z-index:3;}
     .product-card:hover .card-colors,.product-card:focus-within .card-colors{opacity:1;transform:none;pointer-events:auto;}
     .card-cdot{width:17px;height:17px;border-radius:50%;background:var(--fill,#CCC);border:2px solid var(--ring,#999);cursor:pointer;padding:0;flex:0 0 auto;box-shadow:inset 0 1px 2px rgba(255,255,255,.55),0 1px 2px rgba(0,0,0,.15);transition:transform .15s;}
@@ -737,6 +742,8 @@
       if (!card) return;
       const img = card.querySelector('.product-image img, .pc-img img');
       if (img && dot.dataset.img) {
+        const alt = card.querySelector('.pc-alt');
+        if (alt && alt.src !== img.src) alt.src = img.src; // hover 交替图改为之前的照片
         img.style.opacity = 0;
         const src = dot.dataset.img;
         setTimeout(() => { img.src = src; img.style.transition = 'opacity .25s'; img.style.opacity = 1; }, 60);

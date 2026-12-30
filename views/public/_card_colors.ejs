@@ -1,4 +1,6 @@
 <% if (p.color_options && p.color_options.length) { %>
+<% const altImg = p.color_options.map(c => c.image).find(im => im && im !== p.image); %>
+<% if (altImg) { %><img class="pc-alt" src="<%= altImg %>" alt="" loading="lazy" onerror="this.remove()"><% } %>
 <div class="card-colors" aria-label="Color preview">
   <% const shown = p.color_options.slice(0, 10); %>
   <% shown.forEach(c => { const tt = c.bc === 'two-tone-gold'; %>
