@@ -45,18 +45,18 @@ const db = require('./lib/db');
   } catch (e) { /* patch 缺失不影响启动 */ }
 })();
 
-// 数据修复播种 v1（2026-12-30 老板定稿口径）：
+// 数据修复播种 v1+v2（2026-12-30 老板定稿口径）：
 // ① specs.case 剥离表带文案（表带信息在 strap 字段）
 // ② moq_mixed 全站统一 300（每色 100、混色单总数 ≥300）
 // ③ 日历机芯/钢带加价注明 RMB
-// ④ 色名去重后缀 (n) → · Style n
+// ④ 色名去重后缀 (n) → · Style n\n// v2: ⑤ 摘除 dm-24007 相册孤儿粉色图 c08（粉色款已删，图成孤儿）
 // 版本标记幂等，跑一次即停。
 (function seedDataFix() {
   try {
-    if (String(db.getZh('_dataFixV') || '') === '1') return;
+    if ((parseInt(String(db.getZh('_dataFixV') || '0'), 10) || 0) >= 2) return;
     const CASE_STRAP = /,\s*[^,]*strap\s*$/i;
     const RMB = /extra\s*[\uFFE5\u00A5]\s*(\d+)\s*per\s*piece/i;
-    let nCase = 0, nMoq = 0, nRmb = 0, nLab = 0;
+    let nCase = 0, nMoq = 0, nRmb = 0, nLab = 0, nGal = 0;
     db.update(data => {
       (data.products || []).forEach(p => {
         const sp = p.specs || {};
@@ -75,8 +75,18 @@ const db = require('./lib/db');
       });
       return null;
     });
-    db.setZh('_dataFixV', '1');
-    console.log('[data-fix] v1 applied: case=' + nCase + ' moq=' + nMoq + ' rmb=' + nRmb + ' labels=' + nLab);
+    db.update(data => {
+      (data.products || []).forEach(p => {
+        if (p.id === 'dm-24007' && Array.isArray(p.gallery)) {
+          const before = p.gallery.length;
+          p.gallery = p.gallery.filter(g => g !== '/uploads/products/24007-c08.jpg');
+          if (p.gallery.length !== before) nGal++;
+        }
+      });
+      return null;
+    });
+    db.setZh('_dataFixV', '2');
+    console.log('[data-fix] v2 applied: case=' + nCase + ' moq=' + nMoq + ' rmb=' + nRmb + ' labels=' + nLab + ' orphanGallery=' + nGal);
   } catch (e) { console.error('[data-fix] failed:', e.message); }
 })();
 

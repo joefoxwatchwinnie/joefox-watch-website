@@ -95,7 +95,6 @@
           <% heroBanners.forEach((_, idx) => { %>
             <button class="dot <%= idx === 0 ? 'active' : '' %>" data-index="<%= idx %>" aria-label="Slide <%= idx + 1 %>"><span>0<%= idx + 1 %></span></button>
           <% }) %>
-          <span class="hero-count">/ 0<%= heroBanners.length %></span>
         </div>
         <% } %>
       </div>
@@ -653,7 +652,6 @@
   .hero-nums .dot:hover{color:rgba(255,255,255,.75);}
   .hero-nums .dot.active{color:#fff;}
   .hero-nums .dot.active::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:1px;background:var(--gold-soft);}
-  .hero-count{font-size:.62rem;letter-spacing:.14em;color:rgba(255,255,255,.28);}
 
   /* ============ 共用标题 ============ */
   .sec{padding:104px 0;}
