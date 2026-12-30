@@ -37,11 +37,47 @@ const db = require('./lib/db');
       }
       if (patch.tour) fp.tour = patch.tour;
       if (patch.qc_step5 && fp.qc && Array.isArray(fp.qc.steps) && fp.qc.steps[4]) fp.qc.steps[4] = patch.qc_step5;
+      if (patch.qc_step4 && fp.qc && Array.isArray(fp.qc.steps) && fp.qc.steps[3]) fp.qc.steps[3] = patch.qc_step4;
       fp._fpPatchV = patch.v;
       db.updateFactoryPage(fp);
       console.log('[factory] seeded factory-page patch v' + patch.v + ' (hero/why/capabilities/tour/certifications/qc)');
     }
   } catch (e) { /* patch 缺失不影响启动 */ }
+})();
+
+// 数据修复播种 v1（2026-12-30 老板定稿口径）：
+// ① specs.case 剥离表带文案（表带信息在 strap 字段）
+// ② moq_mixed 全站统一 300（每色 100、混色单总数 ≥300）
+// ③ 日历机芯/钢带加价注明 RMB
+// ④ 色名去重后缀 (n) → · Style n
+// 版本标记幂等，跑一次即停。
+(function seedDataFix() {
+  try {
+    if (String(db.getZh('_dataFixV') || '') === '1') return;
+    const CASE_STRAP = /,\s*[^,]*strap\s*$/i;
+    const RMB = /extra\s*[\uFFE5\u00A5]\s*(\d+)\s*per\s*piece/i;
+    let nCase = 0, nMoq = 0, nRmb = 0, nLab = 0;
+    db.update(data => {
+      (data.products || []).forEach(p => {
+        const sp = p.specs || {};
+        if (typeof sp.case === 'string' && CASE_STRAP.test(sp.case)) {
+          const strapPart = (sp.case.match(/,\s*([^,]*strap)\s*$/i) || [])[1] || '';
+          sp.case = sp.case.replace(CASE_STRAP, '').trim();
+          if (strapPart && !sp.strap) sp.strap = strapPart.trim();
+          nCase++;
+        }
+        if (String(p.moq_mixed || '') !== '300') { p.moq_mixed = '300'; nMoq++; }
+        if (p.japanese_option && RMB.test(p.japanese_option)) { p.japanese_option = p.japanese_option.replace(RMB, 'extra \u00A5$1/pc (RMB)'); nRmb++; }
+        if (typeof sp.strap === 'string' && RMB.test(sp.strap)) { sp.strap = sp.strap.replace(RMB, 'extra \u00A5$1/pc (RMB)'); nRmb++; }
+        (p.color_options || []).forEach(c => {
+          if (c.label && /\((\d+)\)\s*$/.test(c.label)) { c.label = c.label.replace(/\((\d+)\)\s*$/, '\u00B7 Style $1'); nLab++; }
+        });
+      });
+      return null;
+    });
+    db.setZh('_dataFixV', '1');
+    console.log('[data-fix] v1 applied: case=' + nCase + ' moq=' + nMoq + ' rmb=' + nRmb + ' labels=' + nLab);
+  } catch (e) { console.error('[data-fix] failed:', e.message); }
 })();
 
 // 数据一致性补丁 v2（2026-12-22 老板定稿口径）：zh/ar 镜像里的年份时间线（品牌 2011）、

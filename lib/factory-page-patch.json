@@ -1,5 +1,5 @@
 {
-  "v": 3,
+  "v": 4,
   "hero": {
     "eyebrow": "Guangzhou Sanyi Electronics Co., Ltd. · JOEFOX Watch Factory",
     "title": "Built on Experience. Driven by Precision.",
@@ -109,5 +109,9 @@
   "qc_step5": {
     "title": "Finished Goods Inspection",
     "text": "Every watch is inspected by hand before packing — nothing ships unverified."
+  },
+  "qc_step4": {
+    "title": "Timing Accuracy Test",
+    "text": "Each movement is checked against our internal timing tolerances before assembly approval."
   }
 }
