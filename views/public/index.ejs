@@ -25,6 +25,7 @@
     <div class="cover-top">
       <p class="cv-kicker reveal"><%= t('home.cover_kicker') %></p>
       <h1 class="cv-title reveal"><%= t('home.cover_title') %> <em><%= t('home.cover_em') %></em></h1>
+      <p class="cv-tagline reveal"><%= t('home.cover_tagline') %></p>
       <div class="cv-rule" aria-hidden="true"></div>
 
       <div class="cv-stage reveal">
@@ -41,8 +42,8 @@
       <div class="cv-flourish reveal" aria-hidden="true"><i></i></div>
       <p class="cv-copy reveal"><%= t('home.cover_sub') %></p>
       <div class="cv-cta reveal">
-        <a href="#best-sellers" class="btn-ink"><%= t('home.cover_cta1') %> <span aria-hidden="true">&rarr;</span></a>
-        <a href="/oem-odm-service" class="btn-line"><%= t('home.cover_cta2') %></a>
+        <a href="/products" class="btn-ink"><%= t('home.cover_cta1') %> <span aria-hidden="true">&rarr;</span></a>
+        <a href="/our-factory" class="btn-line"><%= t('home.cover_cta2') %></a>
       </div>
     </div>
   </section>
@@ -564,6 +565,8 @@
   .cv-title{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;
     font-size:clamp(30px,4.2vw,52px);line-height:1.12;letter-spacing:.18em;color:#efe9dc;text-transform:uppercase;}
   .cv-title em{font-style:italic;font-weight:400;color:var(--gold-soft);letter-spacing:.04em;}
+  .cv-tagline{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:400;
+    font-size:clamp(15px,1.5vw,19px);letter-spacing:.14em;color:rgba(239,233,220,.82);margin-top:14px;}
   .cv-rule{width:54px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:30px auto 0;}
 
   /* 叠放拼贴：黑白配角四角错落，彩色主图压在最上 */
